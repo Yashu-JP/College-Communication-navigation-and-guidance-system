@@ -1,0 +1,216 @@
+<!-- Admin & Faculty Login -->
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin &amp; Faculty Login — 1% NEWS</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'deep-cherry-red': '#73070E',
+        'dark-maroon-brown': '#611A15',
+        'soft-blush-nude': '#C69789',
+        'off-white': '#E8E4E1',
+        'primary': '#73070E',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#FFDAD6',
+        'on-primary-container': '#410003',
+        'secondary': '#611A15',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#FFEDEA',
+        'on-secondary-container': '#400203',
+        'tertiary': '#C69789',
+        'on-tertiary': '#2F140B',
+        'tertiary-container': '#FFEDE8',
+        'on-tertiary-container': '#2F140B',
+        'surface': '#E8E4E1',
+        'surface-container-lowest': '#FEFCFA',
+        'surface-container-low': '#F4F0ED',
+        'surface-container': '#FFFFFF',
+        'surface-container-high': '#E6E2DF',
+        'on-surface': '#1C1B1A',
+        'on-surface-variant': '#58413F',
+        'outline': '#8C716E',
+        'outline-variant': '#DFBFBC',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'success': '#2E6B47',
+        'on-success': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'page-margin': '20px',
+        'section': '28px',
+      },
+      fontFamily: {
+        'display': ['"Crimson Pro"', 'sans-serif'],
+        'headline': ['"Crimson Pro"', 'sans-serif'],
+        'title': ['"Lato"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'label': ['"Lato"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '700' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@600;700&amp;family=Lato:wght@400;700&amp;family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-md mx-auto bg-surface flex flex-col justify-between px-page-margin py-gutter-xl" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Brand Header -->
+    <header class="flex flex-col items-center text-center gap-gutter-sm pt-gutter-md">
+      <div class="w-12 h-12 rounded-md bg-secondary text-on-secondary flex items-center justify-center shadow-sm">
+        <span class="material-symbols-outlined text-headline-md" aria-hidden="true">admin_panel_settings</span>
+      </div>
+      <div>
+        <span data-design-text-token="label-sm" class="inline-block font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-secondary-container text-on-secondary-container border border-outline-variant mb-gutter-xs">Faculty &amp; Admin Portal</span>
+        <h1 data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile text-on-surface">DBIT Admin Access</h1>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">For admin-approved teachers and campus staff.</p>
+      </div>
+    </header>
+
+    <!-- Admin Login Card -->
+    <main class="my-auto py-gutter-lg flex flex-col gap-gutter-lg">
+      <section class="rounded-md bg-surface-container border border-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+        <form id="admin-login-form" onsubmit="handleAdminSignIn(event)" class="flex flex-col gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="admin-email" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Faculty or admin email ID</label>
+            <input id="admin-email" type="email" required autocomplete="email" placeholder="Enter approved faculty email ID" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-0">
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="admin-code" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Admin approval ID</label>
+            <input id="admin-code" type="text" required placeholder="Enter institutional approval code" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-mono text-mono-sm text-on-surface placeholder:text-outline focus:border-primary focus:ring-0">
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="admin-password" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Password</label>
+            <div class="relative flex items-center">
+              <input id="admin-password" type="password" required autocomplete="current-password" placeholder="Enter your password" class="w-full rounded-DEFAULT border border-outline-variant bg-surface-container-lowest pl-gutter-md pr-11 py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-0">
+              <button type="button" onclick="toggleAdminPassword(this)" aria-label="Show password" class="absolute right-2 w-8 h-8 rounded-full text-on-surface-variant hover:text-primary flex items-center justify-center">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+          </div>
+
+          <p id="admin-login-status" data-design-text-token="label-sm" class="hidden font-label text-label-sm text-error"></p>
+
+          <button type="submit" class="w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-secondary">
+            <span data-design-text-token="label-lg">Enter Admin Panel</span>
+          </button>
+        </form>
+      </section>
+
+      <!-- Access Restriction & Role Switch -->
+      <div class="rounded-md bg-surface-container-lowest border border-outline-variant px-gutter-md py-gutter-sm flex items-start gap-gutter-sm">
+        <span class="material-symbols-outlined text-title-md text-primary shrink-0 mt-0.5" aria-hidden="true">shield_person</span>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Students cannot access teacher portfolios or admin tools. Only admin-approved faculty may sign in here.</p>
+      </div>
+
+      <div class="text-center">
+        <a href="../student-login/StudentLogin.html" data-design-text-token="label-lg" class="font-label text-label-lg text-primary hover:underline">Student account? Switch to Student Login</a>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="text-center pb-gutter-sm">
+      <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">Don Bosco Institute of Technology · Bengaluru</p>
+    </footer>
+  </div>
+
+  <script>
+    function toggleAdminPassword(btn) {
+      const input = document.getElementById('admin-password');
+      const icon = btn.querySelector('span');
+      if (!input || !icon) return;
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      icon.textContent = show ? 'visibility_off' : 'visibility';
+      btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+    }
+
+    async function handleAdminSignIn(e) {
+      e.preventDefault();
+      const email = document.getElementById('admin-email').value.trim();
+      const code = document.getElementById('admin-code').value.trim();
+      const pw = document.getElementById('admin-password').value;
+      const status = document.getElementById('admin-login-status');
+      if (!email || !code || !pw) return;
+
+      if (status) status.classList.add('hidden');
+
+      try {
+        const res = await fetch('/api/auth/admin/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, adminCode: code, password: pw }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          if (status) {
+            status.textContent = data.error || 'Admin sign-in failed.';
+            status.classList.remove('hidden');
+          }
+          return;
+        }
+        window.location.href = data.redirectTo || '../admin-panel/AdminPanel.html';
+      } catch (err) {
+        if (status) {
+          status.textContent = 'Network error signing in. Please try again.';
+          status.classList.remove('hidden');
+        }
+      }
+    }
+  </script>
+
+
+</body></html>

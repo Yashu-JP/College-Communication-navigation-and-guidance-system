@@ -1,0 +1,463 @@
+<!-- Clubs & Chapters -->
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clubs &amp; Chapters — 1% NEWS</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'deep-cherry-red': '#73070E',
+        'dark-maroon-brown': '#611A15',
+        'soft-blush-nude': '#C69789',
+        'off-white': '#E8E4E1',
+        'primary': '#73070E',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#FFDAD6',
+        'on-primary-container': '#410003',
+        'secondary': '#611A15',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#FFEDEA',
+        'on-secondary-container': '#400203',
+        'tertiary': '#C69789',
+        'on-tertiary': '#2F140B',
+        'tertiary-container': '#FFEDE8',
+        'on-tertiary-container': '#2F140B',
+        'surface': '#E8E4E1',
+        'surface-container-lowest': '#FEFCFA',
+        'surface-container-low': '#F4F0ED',
+        'surface-container': '#FFFFFF',
+        'surface-container-high': '#E6E2DF',
+        'on-surface': '#1C1B1A',
+        'on-surface-variant': '#58413F',
+        'outline': '#8C716E',
+        'outline-variant': '#DFBFBC',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'success': '#2E6B47',
+        'on-success': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'page-margin': '20px',
+        'section': '28px',
+      },
+      fontFamily: {
+        'display': ['"Crimson Pro"', 'sans-serif'],
+        'headline': ['"Crimson Pro"', 'sans-serif'],
+        'title': ['"Lato"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'label': ['"Lato"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '700' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@600;700&amp;family=Lato:wght@400;700&amp;family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-md mx-auto bg-surface flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Shared Top App Bar -->
+    <header class="sticky top-0 z-20 bg-surface border-b border-outline-variant px-page-margin py-gutter-md flex items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-sm">
+        <div class="w-8 h-8 rounded-sm bg-primary text-on-primary flex items-center justify-center shrink-0">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">1%</span>
+        </div>
+        <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">1% NEWS</span>
+      </div>
+      <!-- COMPONENT: button-icon -->
+      <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Open campus notifications" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container text-on-surface border border-outline-variant transition-colors duration-state-change ease-state-change hover:bg-tertiary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">notifications</span>
+      </button>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-page-margin pt-gutter-lg pb-24 flex flex-col gap-gutter-xl">
+
+      <!-- Header & Category Filters -->
+      <section class="flex flex-col gap-gutter-md">
+        <div>
+          <h1 data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile text-on-surface">Clubs &amp; Chapters</h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Active student communities at DBIT Bengaluru.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-gutter-sm" role="group" aria-label="Filter clubs by category">
+          <!-- COMPONENT: chip-filter-selected -->
+          <button data-component-id="chip-filter-selected" data-component-type="chip" data-component-variant="filter" data-filter="all" aria-pressed="true" type="button" onclick="filterClubs(&#39;all&#39;, this)" class="filter-btn inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-lg">All</span>
+          </button>
+          <!-- COMPONENT: chip-action -->
+          <button data-component-id="chip-action" data-component-type="chip" data-component-variant="filter" data-filter="technical" aria-pressed="false" type="button" onclick="filterClubs(&#39;technical&#39;, this)" class="filter-btn inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-surface-container border border-outline-variant text-on-surface-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-tertiary-container">
+            <span data-design-text-token="label-lg">Technical</span>
+          </button>
+          <button data-component-id="chip-action" data-component-type="chip" data-component-variant="filter" data-filter="cultural" aria-pressed="false" type="button" onclick="filterClubs(&#39;cultural&#39;, this)" class="filter-btn inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-surface-container border border-outline-variant text-on-surface-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-tertiary-container">
+            <span data-design-text-token="label-lg">Cultural</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Active Clubs List (Receiver & Applicant View) -->
+      <section id="clubs-list" class="flex flex-col gap-gutter-md">
+        <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Active chapters</h2>
+        <div id="clubs-empty" class="rounded-md bg-surface-container-lowest border border-outline-variant p-gutter-xl flex flex-col items-center text-center gap-gutter-xs">
+          <span class="material-symbols-outlined text-headline-md text-on-surface-variant" aria-hidden="true">groups</span>
+          <p data-design-text-token="title-md" class="font-title text-title-md text-on-surface">No clubs published yet</p>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Chapters added by campus admins will appear here.</p>
+        </div>
+      </section>
+
+      <!-- Club Profile & Membership Approval Section -->
+      <section id="club-profile-panel" class="rounded-md bg-surface-container-lowest border border-outline-variant p-gutter-lg flex flex-col gap-gutter-lg">
+        <header class="flex items-center gap-gutter-md pb-gutter-md border-b border-outline-variant">
+          <div id="profile-avatar" class="w-12 h-12 rounded-full bg-secondary-container text-on-secondary-container border border-outline-variant flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">groups</span>
+          </div>
+          <div class="min-w-0 flex-1">
+            <h2 id="profile-club-name" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Club profile</h2>
+            <p id="profile-club-handle" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">Select a club above to inspect details</p>
+          </div>
+          <span id="profile-club-cat" data-design-text-token="label-sm" class="hidden font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-tertiary-container text-on-tertiary-container"></span>
+        </header>
+
+        <!-- Three-Part Club Description -->
+        <div class="flex flex-col gap-gutter-md">
+          <div class="rounded-DEFAULT bg-surface-container p-gutter-md flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-wide">What the club does</span>
+            <p id="profile-does" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Not specified yet.</p>
+          </div>
+          <div class="rounded-DEFAULT bg-surface-container p-gutter-md flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-wide">Specialty</span>
+            <p id="profile-specialty" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Not specified yet.</p>
+          </div>
+          <div class="rounded-DEFAULT bg-surface-container p-gutter-md flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-wide">Role in college</span>
+            <p id="profile-role" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Not specified yet.</p>
+          </div>
+        </div>
+
+        <!-- Leader & Core Team (N Members with Photos) -->
+        <div class="flex flex-col gap-gutter-sm pt-gutter-sm border-t border-outline-variant">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Leader &amp; core team</h3>
+            <span id="profile-team-count" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">0 members</span>
+          </div>
+          <div id="profile-team-grid" class="flex flex-col gap-gutter-sm">
+            <div class="rounded-DEFAULT border border-outline-variant bg-surface p-gutter-md flex items-center gap-gutter-md">
+              <div class="w-10 h-10 rounded-full bg-surface-container-high text-on-surface-variant flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">person</span>
+              </div>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">No leader or core team members listed yet.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Apply / Request Approval Section -->
+        <div class="flex flex-col gap-gutter-sm pt-gutter-sm border-t border-outline-variant">
+          <div>
+            <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Apply to join</h3>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Send a membership request for club lead approval.</p>
+          </div>
+          <form id="club-apply-form" onsubmit="submitJoinRequest(event)" class="flex flex-col gap-gutter-sm">
+            <div class="grid grid-cols-2 gap-gutter-sm">
+              <input id="apply-name-input" type="text" required placeholder="Your name" aria-label="Applicant name" class="rounded-DEFAULT border border-outline-variant bg-surface px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-0">
+              <input id="apply-usn-input" type="text" required placeholder="USN &amp; year" aria-label="USN and year" class="rounded-DEFAULT border border-outline-variant bg-surface px-gutter-md py-gutter-sm font-mono text-mono-sm text-on-surface placeholder:text-outline focus:border-primary focus:ring-0">
+            </div>
+            <input id="apply-note-input" type="text" placeholder="Role or interest note (optional)" aria-label="Role or interest note" class="rounded-DEFAULT border border-outline-variant bg-surface px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-0">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span id="apply-status-text" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">No request submitted yet.</span>
+              <button type="submit" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full bg-primary text-on-primary font-label text-label-lg shrink-0 hover:bg-secondary">
+                <span data-design-text-token="label-lg">Request approval</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Shared Bottom Navigation -->
+    <nav aria-label="Primary navigation" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-20 bg-surface-container border-t border-outline-variant px-gutter-sm py-gutter-sm grid grid-cols-5 items-center">
+      <a href="../student-home/StudentHome.html" class="flex flex-col items-center gap-gutter-xs py-gutter-xs text-on-surface-variant hover:text-primary">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">home</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Home</span>
+      </a>
+      <a href="ClubsDirectory.html" aria-current="page" class="flex flex-col items-center gap-gutter-xs py-gutter-xs text-primary">
+        <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">groups</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Clubs</span>
+      </a>
+      <a href="../faculty-directory/FacultyDirectory.html" class="flex flex-col items-center gap-gutter-xs py-gutter-xs text-on-surface-variant hover:text-primary">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">school</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Faculty</span>
+      </a>
+      <a href="../noticeboard/Noticeboard.html" class="flex flex-col items-center gap-gutter-xs py-gutter-xs text-on-surface-variant hover:text-primary">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">campaign</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Notices</span>
+      </a>
+      <a href="../campus-map/CampusMap.html" class="flex flex-col items-center gap-gutter-xs py-gutter-xs text-on-surface-variant hover:text-primary">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">map</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Map</span>
+      </a>
+    </nav>
+  </div>
+
+  <script>
+    const clubsStore = [];
+    let selectedClubId = null;
+
+    function toggleAddClub(btn) {
+      const form = document.getElementById('add-club-form');
+      if (!form) return;
+      const isHidden = form.classList.toggle('hidden');
+      const label = btn.querySelector('[data-design-text-token]');
+      if (label) label.textContent = isHidden ? 'Add club' : 'Close';
+    }
+
+    function previewMemberFile(input) {
+      const status = input.parentElement.querySelector('[data-photo-status]');
+      if (!status) return;
+      status.textContent = input.files && input.files[0] ? input.files[0].name.slice(0, 14) : '';
+    }
+
+    function addMemberRow() {
+      const list = document.getElementById('member-inputs-list');
+      const row = document.createElement('div');
+      row.className = 'member-input-row rounded-DEFAULT border border-outline-variant bg-surface-container-lowest p-gutter-sm flex flex-col gap-gutter-xs';
+      row.innerHTML =
+        '<div class="grid grid-cols-2 gap-gutter-xs">' +
+          '<input type="text" required data-member-name placeholder="Member name" aria-label="Core member name" class="rounded-DEFAULT border border-outline-variant bg-surface px-gutter-sm py-gutter-xs font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-0" />' +
+          '<input type="text" required data-member-role placeholder="Role & year" aria-label="Core member role and year" class="rounded-DEFAULT border border-outline-variant bg-surface px-gutter-sm py-gutter-xs font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-0" />' +
+        '</div>' +
+        '<div class="flex items-center justify-between gap-gutter-xs">' +
+          '<label class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-on-surface-variant cursor-pointer">' +
+            '<span class="material-symbols-outlined text-title-sm text-primary" aria-hidden="true">photo_camera</span>' +
+            '<span>Upload photo</span>' +
+            '<input type="file" accept="image/*" data-member-photo class="sr-only" onchange="previewMemberFile(this)" />' +
+            '<span data-photo-status class="font-mono text-mono-sm text-on-surface-variant"></span>' +
+          '</label>' +
+          '<button type="button" onclick="this.closest(\'.member-input-row\').remove()" class="font-label text-label-sm text-primary hover:underline">Remove</button>' +
+        '</div>';
+      list.appendChild(row);
+    }
+
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve) => {
+        if (!file) { resolve(''); return; }
+        const reader = new FileReader();
+        reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : '');
+        reader.onerror = () => resolve('');
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function addNewClub(e) {
+      e.preventDefault();
+      const name = document.getElementById('club-name-input').value.trim();
+      const handleRaw = document.getElementById('club-handle-input').value.trim();
+      const cat = document.getElementById('club-cat-input').value;
+      const does = document.getElementById('club-does-input').value.trim();
+      const specialty = document.getElementById('club-specialty-input').value.trim();
+      const role = document.getElementById('club-role-input').value.trim();
+      if (!name || !handleRaw) return;
+
+      const handle = handleRaw.startsWith('@') ? handleRaw : '@' + handleRaw;
+      const rows = Array.from(document.querySelectorAll('#member-inputs-list .member-input-row'));
+      const members = [];
+      for (const row of rows) {
+        const mName = row.querySelector('[data-member-name]').value.trim();
+        const mRole = row.querySelector('[data-member-role]').value.trim();
+        const fileInput = row.querySelector('[data-member-photo]');
+        const photoUrl = await readFileAsDataUrl(fileInput.files && fileInput.files[0]);
+        if (mName) members.push({ name: mName, role: mRole || 'Core Member', photoUrl });
+      }
+
+      const club = {
+        id: 'club-' + Date.now(),
+        name,
+        handle,
+        cat,
+        does,
+        specialty,
+        role,
+        members,
+        requests: []
+      };
+      clubsStore.push(club);
+
+      const emptyEl = document.getElementById('clubs-empty');
+      if (emptyEl) emptyEl.classList.add('hidden');
+
+      const initials = name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+      const catLabel = cat.charAt(0).toUpperCase() + cat.slice(1);
+
+      const card = document.createElement('article');
+      card.dataset.componentId = 'card-action';
+      card.dataset.componentType = 'card';
+      card.dataset.componentVariant = 'action';
+      card.dataset.category = cat;
+      card.className = 'club-card rounded-md bg-surface-container border border-outline-variant p-gutter-lg flex flex-col gap-gutter-sm cursor-pointer transition-colors hover:bg-surface-container-high';
+      card.onclick = () => openClubProfile(club.id);
+      card.innerHTML =
+        '<div class="flex items-center gap-gutter-md">' +
+          '<div data-component-id="avatar-initials" data-component-type="avatar" data-component-variant="initials" role="img" class="w-12 h-12 rounded-full bg-secondary-container text-on-secondary-container border border-outline-variant flex items-center justify-center shrink-0">' +
+            '<span data-design-text-token="title-md" class="font-title text-title-md"></span>' +
+          '</div>' +
+          '<div class="min-w-0 flex-1">' +
+            '<h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface"></h3>' +
+            '<p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary"></p>' +
+          '</div>' +
+          '<span data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-tertiary-container text-on-tertiary-container"></span>' +
+        '</div>' +
+        '<p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant"></p>' +
+        '<div class="flex items-center justify-between pt-gutter-xs">' +
+          '<span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">' + members.length + ' core team member(s)</span>' +
+          '<span data-design-text-token="label-lg" class="font-label text-label-lg text-primary">Open profile</span>' +
+        '</div>';
+
+      card.querySelector('[data-component-type="avatar"] span').textContent = initials;
+      card.querySelector('h3').textContent = name;
+      card.querySelector('p.font-mono').textContent = handle;
+      card.querySelector('span.rounded-full').textContent = catLabel;
+      card.querySelector('p.text-on-surface-variant').textContent = does;
+
+      document.getElementById('clubs-list').appendChild(card);
+      openClubProfile(club.id);
+
+      e.target.reset();
+      e.target.classList.add('hidden');
+      const addBtnLabel = document.querySelector('[onclick="toggleAddClub(this)"] [data-design-text-token]');
+      if (addBtnLabel) addBtnLabel.textContent = 'Add club';
+    }
+
+    function openClubProfile(clubId) {
+      const club = clubsStore.find((c) => c.id === clubId);
+      if (!club) return;
+      selectedClubId = clubId;
+
+      const initials = club.name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+      document.getElementById('profile-avatar').innerHTML = '<span data-design-text-token="title-md" class="font-title text-title-md">' + initials + '</span>';
+      document.getElementById('profile-club-name').textContent = club.name;
+      document.getElementById('profile-club-handle').textContent = club.handle;
+      const catEl = document.getElementById('profile-club-cat');
+      catEl.textContent = club.cat.charAt(0).toUpperCase() + club.cat.slice(1);
+      catEl.classList.remove('hidden');
+
+      document.getElementById('profile-does').textContent = club.does || 'Not specified yet.';
+      document.getElementById('profile-specialty').textContent = club.specialty || 'Not specified yet.';
+      document.getElementById('profile-role').textContent = club.role || 'Not specified yet.';
+
+      document.getElementById('profile-team-count').textContent = club.members.length + ' member(s)';
+      const grid = document.getElementById('profile-team-grid');
+      grid.innerHTML = '';
+      if (club.members.length === 0) {
+        grid.innerHTML = '<p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">No leader or core team members listed yet.</p>';
+      } else {
+        club.members.forEach((m) => {
+          const item = document.createElement('div');
+          item.className = 'rounded-DEFAULT border border-outline-variant bg-surface p-gutter-sm flex items-center gap-gutter-md';
+          const avatarHtml = m.photoUrl
+            ? '<img src="' + m.photoUrl + '" alt="' + m.name + '" class="w-11 h-11 rounded-full object-cover border border-outline-variant shrink-0" />'
+            : '<div class="w-11 h-11 rounded-full bg-secondary-container text-on-secondary-container border border-outline-variant flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-title-md" aria-hidden="true">person</span></div>';
+          item.innerHTML = avatarHtml +
+            '<div class="min-w-0 flex-1">' +
+              '<p data-design-text-token="title-md" class="font-title text-title-md text-on-surface truncate"></p>' +
+              '<p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant truncate"></p>' +
+            '</div>';
+          item.querySelector('p.font-title').textContent = m.name;
+          item.querySelector('p.font-label').textContent = m.role;
+          grid.appendChild(item);
+        });
+      }
+
+      const statusEl = document.getElementById('apply-status-text');
+      statusEl.textContent = club.requests.length > 0
+        ? club.requests.length + ' request(s) pending approval'
+        : 'No request submitted yet.';
+
+      document.getElementById('club-profile-panel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function submitJoinRequest(e) {
+      e.preventDefault();
+      const name = document.getElementById('apply-name-input').value.trim();
+      const usn = document.getElementById('apply-usn-input').value.trim();
+      const note = document.getElementById('apply-note-input').value.trim();
+      if (!name || !usn) return;
+
+      const statusEl = document.getElementById('apply-status-text');
+      if (selectedClubId) {
+        const club = clubsStore.find((c) => c.id === selectedClubId);
+        if (club) {
+          club.requests.push({ name, usn, note });
+          statusEl.textContent = 'Pending approval for ' + club.name + ' (' + club.requests.length + ')';
+        }
+      } else {
+        statusEl.textContent = 'Request recorded · Select a club to assign';
+      }
+      e.target.reset();
+    }
+
+    function filterClubs(category, activeBtn) {
+      document.querySelectorAll('.filter-btn').forEach((b) => {
+        const isActive = b === activeBtn;
+        b.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+        b.className = isActive
+          ? 'filter-btn inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change'
+          : 'filter-btn inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-surface-container border border-outline-variant text-on-surface-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-tertiary-container';
+      });
+      document.querySelectorAll('.club-card').forEach((card) => {
+        const match = category === 'all' || card.dataset.category === category;
+        card.classList.toggle('hidden', !match);
+      });
+    }
+  </script>
+
+
+</body></html>

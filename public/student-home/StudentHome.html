@@ -1,0 +1,334 @@
+<!-- Student Home -->
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Home — 1% NEWS</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'deep-cherry-red': '#73070E',
+        'dark-maroon-brown': '#611A15',
+        'soft-blush-nude': '#C69789',
+        'off-white': '#E8E4E1',
+        'primary': '#73070E',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#FFDAD6',
+        'on-primary-container': '#410003',
+        'secondary': '#611A15',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#FFEDEA',
+        'on-secondary-container': '#400203',
+        'tertiary': '#C69789',
+        'on-tertiary': '#2F140B',
+        'tertiary-container': '#FFEDE8',
+        'on-tertiary-container': '#2F140B',
+        'surface': '#E8E4E1',
+        'surface-container-lowest': '#FEFCFA',
+        'surface-container-low': '#F4F0ED',
+        'surface-container': '#FFFFFF',
+        'surface-container-high': '#E6E2DF',
+        'on-surface': '#1C1B1A',
+        'on-surface-variant': '#58413F',
+        'outline': '#8C716E',
+        'outline-variant': '#DFBFBC',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'success': '#2E6B47',
+        'on-success': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'page-margin': '20px',
+        'section': '28px',
+      },
+      fontFamily: {
+        'display': ['"Crimson Pro"', 'sans-serif'],
+        'headline': ['"Crimson Pro"', 'sans-serif'],
+        'title': ['"Lato"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'label': ['"Lato"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '700' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@600;700&amp;family=Lato:wght@400;700&amp;family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-md mx-auto bg-surface flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Shared Top App Bar -->
+    <header class="sticky top-0 z-20 bg-surface border-b border-outline-variant px-page-margin py-gutter-md flex items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-sm">
+        <div class="w-8 h-8 rounded-sm bg-primary text-on-primary flex items-center justify-center shrink-0">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">1%</span>
+        </div>
+        <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">1% NEWS</span>
+      </div>
+      <!-- COMPONENT: button-icon -->
+      <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Open campus notifications" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container text-on-surface border border-outline-variant transition-colors duration-state-change ease-state-change hover:bg-tertiary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">notifications</span>
+      </button>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-page-margin pt-gutter-lg pb-24 flex flex-col gap-gutter-xl">
+
+      <!-- 1. Student Profile Summary (Empty State) -->
+      <!-- COMPONENT: card-elevated -->
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded-md bg-surface-container border border-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <!-- COMPONENT: avatar-editable -->
+          <button type="button" data-component-id="avatar-editable" data-component-type="avatar" data-component-variant="editable" aria-label="Upload student avatar" class="relative w-16 h-16 rounded-full border-2 border-outline-variant bg-surface-container-low flex items-center justify-center shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+            <span class="material-symbols-outlined text-headline-md text-outline" aria-hidden="true">person</span>
+            <span class="absolute bottom-0 right-0 w-5 h-5 rounded-full bg-primary text-on-primary flex items-center justify-center" aria-hidden="true">
+              <span class="material-symbols-outlined text-label-sm">edit</span>
+            </span>
+          </button>
+
+          <div class="min-w-0 flex-1 flex flex-col gap-gutter-xs">
+            <h1 data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile text-on-surface text-balance">Student Name</h1>
+            <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">Year · Branch · USN</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 gap-gutter-xs pt-gutter-xs border-t border-outline-variant">
+          <div class="flex items-center gap-gutter-sm text-on-surface-variant">
+            <span class="material-symbols-outlined text-body-lg text-outline" aria-hidden="true">mail</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md">Add college email ID</span>
+          </div>
+          <div class="flex items-center gap-gutter-sm text-on-surface-variant">
+            <span class="material-symbols-outlined text-body-lg text-outline" aria-hidden="true">call</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm">Add phone number</span>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-gutter-sm">
+          <!-- COMPONENT: chip-with-icon -->
+          <button data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-surface-container-low text-on-surface-variant border border-outline-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-tertiary-container">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">code</span>
+            <span data-design-text-token="label-lg">GitHub</span>
+          </button>
+          <button data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-surface-container-low text-on-surface-variant border border-outline-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-tertiary-container">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">work</span>
+            <span data-design-text-token="label-lg">LinkedIn</span>
+          </button>
+          <button data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-surface-container-low text-on-surface-variant border border-outline-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-tertiary-container">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">alternate_email</span>
+            <span data-design-text-token="label-lg">Socials</span>
+          </button>
+        </div>
+      </article>
+
+      <!-- 2. Graph-Sheet Activity Streak (Empty State) -->
+      <!-- COMPONENT: card-elevated -->
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded-md bg-surface-container border border-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+        <header class="flex items-center justify-between gap-gutter-sm">
+          <div>
+            <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Activity streak</h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Weekly campus sessions</p>
+          </div>
+          <div class="flex items-center gap-gutter-xs">
+            <button type="button" onclick="setChartMode(&#39;line&#39;, this)" aria-pressed="true" class="chart-mode-btn px-gutter-sm py-gutter-xs rounded-full bg-primary text-on-primary font-label text-label-sm">
+              <span data-design-text-token="label-sm">Line</span>
+            </button>
+            <button type="button" onclick="setChartMode(&#39;bar&#39;, this)" aria-pressed="false" class="chart-mode-btn px-gutter-sm py-gutter-xs rounded-full bg-surface-container-low border border-outline-variant text-on-surface-variant font-label text-label-sm">
+              <span data-design-text-token="label-sm">Bar</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- Empty Graph-Sheet SVG -->
+        <div class="w-full rounded-DEFAULT bg-surface-container-lowest border border-outline-variant p-gutter-sm">
+          <svg viewBox="0 0 300 130" class="w-full h-auto" role="img" aria-label="Empty activity graph sheet awaiting student sessions">
+            <line x1="28" y1="20" x2="290" y2="20" stroke="#E8E4E1" stroke-width="1"></line>
+            <line x1="28" y1="45" x2="290" y2="45" stroke="#E8E4E1" stroke-width="1"></line>
+            <line x1="28" y1="70" x2="290" y2="70" stroke="#E8E4E1" stroke-width="1"></line>
+            <line x1="28" y1="95" x2="290" y2="95" stroke="#DFBFBC" stroke-width="1"></line>
+
+            <line x1="50" y1="15" x2="50" y2="95" stroke="#E8E4E1" stroke-width="1"></line>
+            <line x1="98" y1="15" x2="98" y2="95" stroke="#E8E4E1" stroke-width="1"></line>
+            <line x1="146" y1="15" x2="146" y2="95" stroke="#E8E4E1" stroke-width="1"></line>
+            <line x1="194" y1="15" x2="194" y2="95" stroke="#E8E4E1" stroke-width="1"></line>
+            <line x1="242" y1="15" x2="242" y2="95" stroke="#E8E4E1" stroke-width="1"></line>
+            <line x1="290" y1="15" x2="290" y2="95" stroke="#E8E4E1" stroke-width="1"></line>
+
+            <text x="20" y="23" text-anchor="end" font-family="Spline Sans Mono, monospace" font-size="8" fill="#58413F">10</text>
+            <text x="20" y="58" text-anchor="end" font-family="Spline Sans Mono, monospace" font-size="8" fill="#58413F">5</text>
+            <text x="20" y="98" text-anchor="end" font-family="Spline Sans Mono, monospace" font-size="8" fill="#58413F">0</text>
+
+            <g id="chart-line-view">
+              <line x1="36" y1="95" x2="276" y2="95" stroke="#8C716E" stroke-width="2" stroke-dasharray="4 4"></line>
+            </g>
+            <g id="chart-bar-view" class="hidden">
+              <line x1="36" y1="95" x2="276" y2="95" stroke="#8C716E" stroke-width="2" stroke-dasharray="4 4"></line>
+            </g>
+
+            <text x="160" y="60" text-anchor="middle" font-family="Lato, sans-serif" font-size="10" fill="#8C716E">No activity recorded yet</text>
+          </svg>
+        </div>
+
+        <footer class="flex items-center justify-between gap-gutter-sm pt-gutter-xs">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">0 sessions logged</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">0d streak</span>
+        </footer>
+      </article>
+
+      <!-- 3. Resume Upload & Quick Editor (Empty State) -->
+      <!-- COMPONENT: card-action -->
+      <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="rounded-md bg-surface-container border border-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+        <header class="flex items-start justify-between gap-gutter-sm">
+          <div>
+            <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Resume</h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">No file uploaded</p>
+          </div>
+        </header>
+        <footer class="flex flex-wrap items-center gap-gutter-sm">
+          <!-- COMPONENT: button-with-icon -->
+          <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" onclick="document.getElementById(&#39;resume-toast&#39;).classList.remove(&#39;hidden&#39;)" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-full bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">upload_file</span>
+            <span data-design-text-token="label-lg">Upload PDF</span>
+          </button>
+          <!-- COMPONENT: button-secondary -->
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-full bg-secondary-container text-on-secondary-container border border-outline-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-primary-container">
+            <span data-design-text-token="label-lg">Edit summary</span>
+          </button>
+        </footer>
+        <p id="resume-toast" class="hidden font-body text-body-md text-primary" data-design-text-token="body-md">Select a PDF file (max 5 MB) to upload.</p>
+      </article>
+
+      <!-- 4. Campus Modules Launcher -->
+      <section class="flex flex-col gap-gutter-md">
+        <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Explore campus</h2>
+        <div class="grid grid-cols-2 gap-gutter-md items-stretch">
+          <!-- COMPONENT: card-interactive -->
+          <a href="../faculty-directory/FacultyDirectory.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full rounded-md bg-surface-container-lowest border border-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md transition-colors duration-state-change ease-state-change hover:bg-tertiary-container">
+            <span class="material-symbols-outlined text-headline-md text-primary" aria-hidden="true">school</span>
+            <div>
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Faculty</h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Profiles &amp; chat</p>
+            </div>
+          </a>
+
+          <a href="../clubs-directory/ClubsDirectory.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full rounded-md bg-surface-container-lowest border border-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md transition-colors duration-state-change ease-state-change hover:bg-tertiary-container">
+            <span class="material-symbols-outlined text-headline-md text-primary" aria-hidden="true">groups</span>
+            <div>
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Clubs</h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Chapters &amp; teams</p>
+            </div>
+          </a>
+
+          <a href="../live-recordings/LiveRecordings.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full rounded-md bg-surface-container-lowest border border-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md transition-colors duration-state-change ease-state-change hover:bg-tertiary-container">
+            <span class="material-symbols-outlined text-headline-md text-primary" aria-hidden="true">podcasts</span>
+            <div>
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Recordings</h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Events &amp; podcasts</p>
+            </div>
+          </a>
+
+          <a href="../campus-map/CampusMap.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full rounded-md bg-surface-container-lowest border border-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md transition-colors duration-state-change ease-state-change hover:bg-tertiary-container">
+            <span class="material-symbols-outlined text-headline-md text-primary" aria-hidden="true">map</span>
+            <div>
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">2D Map</h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">DBIT navigation</p>
+            </div>
+          </a>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Shared Bottom Navigation -->
+    <nav aria-label="Primary navigation" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-20 bg-surface-container border-t border-outline-variant px-gutter-sm py-gutter-sm grid grid-cols-5 items-center">
+      <a href="StudentHome.html" aria-current="page" class="flex flex-col items-center gap-gutter-xs py-gutter-xs text-primary">
+        <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">home</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Home</span>
+      </a>
+      <a href="../clubs-directory/ClubsDirectory.html" class="flex flex-col items-center gap-gutter-xs py-gutter-xs text-on-surface-variant hover:text-primary">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">groups</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Clubs</span>
+      </a>
+      <a href="../faculty-directory/FacultyDirectory.html" class="flex flex-col items-center gap-gutter-xs py-gutter-xs text-on-surface-variant hover:text-primary">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">school</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Faculty</span>
+      </a>
+      <a href="../noticeboard/Noticeboard.html" class="flex flex-col items-center gap-gutter-xs py-gutter-xs text-on-surface-variant hover:text-primary">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">campaign</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Notices</span>
+      </a>
+      <a href="../campus-map/CampusMap.html" class="flex flex-col items-center gap-gutter-xs py-gutter-xs text-on-surface-variant hover:text-primary">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">map</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Map</span>
+      </a>
+    </nav>
+  </div>
+
+  <script>
+    function setChartMode(mode, activeBtn) {
+      const lineView = document.getElementById('chart-line-view');
+      const barView = document.getElementById('chart-bar-view');
+      if (lineView && barView) {
+        lineView.classList.toggle('hidden', mode !== 'line');
+        barView.classList.toggle('hidden', mode !== 'bar');
+      }
+      document.querySelectorAll('.chart-mode-btn').forEach((b) => {
+        const isActive = b === activeBtn;
+        b.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+        b.className = isActive
+          ? 'chart-mode-btn px-gutter-sm py-gutter-xs rounded-full bg-primary text-on-primary font-label text-label-sm'
+          : 'chart-mode-btn px-gutter-sm py-gutter-xs rounded-full bg-surface-container-low border border-outline-variant text-on-surface-variant font-label text-label-sm';
+      });
+    }
+  </script>
+
+
+</body></html>

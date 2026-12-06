@@ -1,0 +1,423 @@
+<!-- Student Login -->
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Login — 1% NEWS</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'deep-cherry-red': '#73070E',
+        'dark-maroon-brown': '#611A15',
+        'soft-blush-nude': '#C69789',
+        'off-white': '#E8E4E1',
+        'primary': '#73070E',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#FFDAD6',
+        'on-primary-container': '#410003',
+        'secondary': '#611A15',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#FFEDEA',
+        'on-secondary-container': '#400203',
+        'tertiary': '#C69789',
+        'on-tertiary': '#2F140B',
+        'tertiary-container': '#FFEDE8',
+        'on-tertiary-container': '#2F140B',
+        'surface': '#E8E4E1',
+        'surface-container-lowest': '#FEFCFA',
+        'surface-container-low': '#F4F0ED',
+        'surface-container': '#FFFFFF',
+        'surface-container-high': '#E6E2DF',
+        'on-surface': '#1C1B1A',
+        'on-surface-variant': '#58413F',
+        'outline': '#8C716E',
+        'outline-variant': '#DFBFBC',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'success': '#2E6B47',
+        'on-success': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'page-margin': '20px',
+        'section': '28px',
+      },
+      fontFamily: {
+        'display': ['"Crimson Pro"', 'sans-serif'],
+        'headline': ['"Crimson Pro"', 'sans-serif'],
+        'title': ['"Lato"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'label': ['"Lato"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '700' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@600;700&amp;family=Lato:wght@400;700&amp;family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-md mx-auto bg-surface flex flex-col justify-between px-page-margin py-gutter-xl" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Brand Header -->
+    <header class="flex flex-col items-center text-center gap-gutter-sm pt-gutter-md">
+      <div class="w-12 h-12 rounded-md bg-primary text-on-primary flex items-center justify-center shadow-sm">
+        <span data-design-text-token="headline-md" class="font-headline text-headline-md">1%</span>
+      </div>
+      <div>
+        <h1 data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile text-on-surface">1% NEWS</h1>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Student portal for verified DBIT Bengaluru members.</p>
+      </div>
+    </header>
+
+    <!-- Main Auth Card -->
+    <main class="my-auto py-gutter-lg flex flex-col gap-gutter-lg">
+      <section class="rounded-md bg-surface-container border border-outline-variant p-gutter-lg flex flex-col gap-gutter-lg">
+
+        <!-- Mode Switcher: Sign In / Verify & Set Password -->
+        <div class="grid grid-cols-2 gap-gutter-xs rounded-full bg-surface-container-low p-1 border border-outline-variant" role="tablist" aria-label="Authentication mode">
+          <button id="tab-signin" type="button" role="tab" aria-selected="true" onclick="switchAuthTab(&#39;signin&#39;)" class="px-gutter-md py-gutter-xs rounded-full bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-lg">Sign in</span>
+          </button>
+          <button id="tab-setup" type="button" role="tab" aria-selected="false" onclick="switchAuthTab(&#39;setup&#39;)" class="px-gutter-md py-gutter-xs rounded-full text-on-surface-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:text-primary">
+            <span data-design-text-token="label-lg">Set up access</span>
+          </button>
+        </div>
+
+        <!-- Panel 1: Sign In -->
+        <form id="panel-signin" onsubmit="handleSignIn(event)" class="flex flex-col gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="login-identifier" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">College email ID, username, or email</label>
+            <input id="login-identifier" type="text" required autocomplete="username" placeholder="Enter college email ID or username" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-0">
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="login-password" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">App password</label>
+            <div class="relative flex items-center">
+              <input id="login-password" type="password" required autocomplete="current-password" placeholder="Enter your app password" class="w-full rounded-DEFAULT border border-outline-variant bg-surface-container-lowest pl-gutter-md pr-11 py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-0">
+              <button type="button" onclick="togglePasswordVisibility(&#39;login-password&#39;, this)" aria-label="Show password" class="absolute right-2 w-8 h-8 rounded-full text-on-surface-variant hover:text-primary flex items-center justify-center">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+          </div>
+
+          <p id="signin-status" data-design-text-token="label-sm" class="hidden font-label text-label-sm text-primary"></p>
+
+          <button type="submit" class="w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-secondary">
+            <span data-design-text-token="label-lg">Sign in</span>
+          </button>
+
+          <div class="flex items-center gap-gutter-sm py-gutter-xs">
+            <div class="h-px flex-1 bg-outline-variant"></div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">or</span>
+            <div class="h-px flex-1 bg-outline-variant"></div>
+          </div>
+
+          <!-- Google Account Login -->
+          <button type="button" onclick="handleGoogleLogin()" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-tertiary-container">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#73070E" d="M21.8 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.5c-.2 1.2-1 2.3-2 3v2.5h3.2c1.9-1.7 3.1-4.3 3.1-7.3z"></path>
+              <path fill="#611A15" d="M12 22c2.7 0 5-.9 6.7-2.5l-3.2-2.5c-.9.6-2.1 1-3.5 1-2.7 0-4.9-1.8-5.7-4.2H3v2.6C4.7 19.8 8.1 22 12 22z"></path>
+              <path fill="#C69789" d="M6.3 13.8c-.2-.6-.3-1.2-.3-1.8s.1-1.2.3-1.8V7.6H3C2.4 9 2 10.4 2 12s.4 3 1 4.4l3.3-2.6z"></path>
+              <path fill="#73070E" d="M12 6c1.5 0 2.8.5 3.8 1.5l2.9-2.9C17 2.9 14.7 2 12 2 8.1 2 4.7 4.2 3 7.6l3.3 2.6C7.1 7.8 9.3 6 12 6z"></path>
+            </svg>
+            <span data-design-text-token="label-lg">Continue with Google</span>
+          </button>
+        </form>
+
+        <!-- Panel 2: Verify College Email ID & Set App Password -->
+        <form id="panel-setup" onsubmit="handleAccountActivation(event)" class="hidden flex flex-col gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="setup-college-email" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">College email ID</label>
+            <div class="flex items-center gap-gutter-xs">
+              <input id="setup-college-email" type="email" required placeholder="Official college email ID" class="flex-1 min-w-0 rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-0">
+              <button type="button" onclick="verifyCollegeEmail()" class="inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded-full bg-secondary-container text-on-secondary-container border border-outline-variant font-label text-label-lg shrink-0 hover:bg-primary-container">
+                <span data-design-text-token="label-lg">Verify ID</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="approval-banner" class="rounded-DEFAULT bg-surface-container-low border border-outline-variant px-gutter-md py-gutter-sm flex items-center gap-gutter-sm">
+            <span id="approval-icon" class="material-symbols-outlined text-title-md text-on-surface-variant" aria-hidden="true">verified_user</span>
+            <p id="approval-text" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Awaiting college email ID approval.</p>
+          </div>
+
+          <div id="password-setup-fields" class="flex flex-col gap-gutter-md pt-gutter-xs border-t border-outline-variant">
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="setup-username" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Username</label>
+              <input id="setup-username" type="text" required placeholder="Choose a student username" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-0">
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="setup-password" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Create app password</label>
+              <div class="relative flex items-center">
+                <input id="setup-password" type="password" required minlength="6" placeholder="Minimum 6 characters" class="w-full rounded-DEFAULT border border-outline-variant bg-surface-container-lowest pl-gutter-md pr-11 py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-0">
+                <button type="button" onclick="togglePasswordVisibility(&#39;setup-password&#39;, this)" aria-label="Show password" class="absolute right-2 w-8 h-8 rounded-full text-on-surface-variant hover:text-primary flex items-center justify-center">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="setup-confirm-password" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Confirm app password</label>
+              <input id="setup-confirm-password" type="password" required minlength="6" placeholder="Re-enter app password" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-0">
+            </div>
+
+            <p id="setup-error" data-design-text-token="label-sm" class="hidden font-label text-label-sm text-error"></p>
+
+            <button type="submit" class="w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-secondary">
+              <span data-design-text-token="label-lg">Sign up &amp; enter</span>
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Access Policy Note -->
+      <div class="rounded-md bg-surface-container-lowest border border-outline-variant px-gutter-md py-gutter-sm flex items-start gap-gutter-sm">
+        <span class="material-symbols-outlined text-title-md text-primary shrink-0 mt-0.5" aria-hidden="true">lock</span>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Access to DBIT campus details and student credentials is granted only after your college email ID is approved.</p>
+      </div>
+
+      <div class="text-center">
+        <a href="../admin-login/AdminLogin.html" data-design-text-token="label-lg" class="font-label text-label-lg text-primary hover:underline">Faculty or Admin? Sign in here</a>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="text-center pb-gutter-sm">
+      <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">Don Bosco Institute of Technology · Bengaluru</p>
+    </footer>
+  </div>
+
+  <script>
+    let collegeEmailApproved = false;
+
+    function switchAuthTab(mode) {
+      const isSignIn = mode === 'signin';
+      document.getElementById('panel-signin').classList.toggle('hidden', !isSignIn);
+      document.getElementById('panel-setup').classList.toggle('hidden', isSignIn);
+
+      const signInBtn = document.getElementById('tab-signin');
+      const setupBtn = document.getElementById('tab-setup');
+      signInBtn.setAttribute('aria-selected', isSignIn ? 'true' : 'false');
+      setupBtn.setAttribute('aria-selected', isSignIn ? 'false' : 'true');
+
+      signInBtn.className = isSignIn
+        ? 'px-gutter-md py-gutter-xs rounded-full bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change'
+        : 'px-gutter-md py-gutter-xs rounded-full text-on-surface-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:text-primary';
+      setupBtn.className = !isSignIn
+        ? 'px-gutter-md py-gutter-xs rounded-full bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change'
+        : 'px-gutter-md py-gutter-xs rounded-full text-on-surface-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:text-primary';
+    }
+
+    function togglePasswordVisibility(inputId, btn) {
+      const input = document.getElementById(inputId);
+      const icon = btn.querySelector('span');
+      if (!input || !icon) return;
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      icon.textContent = show ? 'visibility_off' : 'visibility';
+      btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+    }
+
+    async function verifyCollegeEmail() {
+      const emailInput = document.getElementById('setup-college-email');
+      const email = emailInput.value.trim();
+      const banner = document.getElementById('approval-banner');
+      const icon = document.getElementById('approval-icon');
+      const text = document.getElementById('approval-text');
+      const fields = document.getElementById('password-setup-fields');
+
+      if (!email || !email.includes('@')) {
+        collegeEmailApproved = false;
+        banner.className = 'rounded-DEFAULT bg-primary-container border border-outline-variant px-gutter-md py-gutter-sm flex items-center gap-gutter-sm';
+        icon.textContent = 'error';
+        icon.className = 'material-symbols-outlined text-title-md text-error';
+        text.textContent = 'Enter a valid college email ID to verify.';
+        fields.classList.add('hidden');
+        return false;
+      }
+
+      try {
+        const res = await fetch('/api/auth/student/verify-email', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.approved) {
+          collegeEmailApproved = false;
+          banner.className = 'rounded-DEFAULT bg-primary-container border border-outline-variant px-gutter-md py-gutter-sm flex items-center gap-gutter-sm';
+          icon.textContent = 'error';
+          icon.className = 'material-symbols-outlined text-title-md text-error';
+          text.textContent = data.error || 'College email ID not approved.';
+          fields.classList.add('hidden');
+          return false;
+        }
+
+        collegeEmailApproved = true;
+        banner.className = 'rounded-DEFAULT bg-tertiary-container border border-outline-variant px-gutter-md py-gutter-sm flex items-center gap-gutter-sm';
+        icon.textContent = 'check_circle';
+        icon.className = 'material-symbols-outlined text-title-md text-success';
+        text.textContent = data.message || 'College email ID approved. Set your app password below.';
+        fields.classList.remove('hidden');
+        return true;
+      } catch (err) {
+        collegeEmailApproved = false;
+        banner.className = 'rounded-DEFAULT bg-primary-container border border-outline-variant px-gutter-md py-gutter-sm flex items-center gap-gutter-sm';
+        icon.textContent = 'error';
+        icon.className = 'material-symbols-outlined text-title-md text-error';
+        text.textContent = 'Network error verifying college email ID.';
+        return false;
+      }
+    }
+
+    function showSignInStatus(message, isError) {
+      const status = document.getElementById('signin-status');
+      if (!status) return;
+      status.textContent = message;
+      status.className = isError
+        ? 'font-label text-label-sm text-error'
+        : 'font-label text-label-sm text-primary';
+      status.classList.remove('hidden');
+    }
+
+    async function handleAccountActivation(e) {
+      e.preventDefault();
+      if (!collegeEmailApproved) {
+        await verifyCollegeEmail();
+      }
+      if (!collegeEmailApproved) return;
+
+      const email = document.getElementById('setup-college-email').value.trim();
+      const username = document.getElementById('setup-username').value.trim();
+      const pw = document.getElementById('setup-password').value;
+      const confirm = document.getElementById('setup-confirm-password').value;
+      const err = document.getElementById('setup-error');
+
+      if (pw !== confirm) {
+        err.textContent = 'Passwords do not match.';
+        err.className = 'font-label text-label-sm text-error';
+        err.classList.remove('hidden');
+        return;
+      }
+      err.classList.add('hidden');
+
+      try {
+        const res = await fetch('/api/auth/student/signup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, username, password: pw, confirmPassword: confirm }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          err.textContent = data.error || 'Could not create student account.';
+          err.className = 'font-label text-label-sm text-error';
+          err.classList.remove('hidden');
+          return;
+        }
+        if (data.requiresEmailConfirmation) {
+          err.textContent = 'Account created. Check your college email inbox to confirm before signing in.';
+          err.className = 'font-label text-label-sm text-success';
+          err.classList.remove('hidden');
+          return;
+        }
+        window.location.href = data.redirectTo || '../student-home/StudentHome.html';
+      } catch (networkErr) {
+        err.textContent = 'Network error creating account. Please try again.';
+        err.className = 'font-label text-label-sm text-error';
+        err.classList.remove('hidden');
+      }
+    }
+
+    async function handleSignIn(e) {
+      e.preventDefault();
+      const id = document.getElementById('login-identifier').value.trim();
+      const pw = document.getElementById('login-password').value;
+      if (!id || !pw) return;
+
+      try {
+        const res = await fetch('/api/auth/student/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ identifier: id, password: pw }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showSignInStatus(data.error || 'Invalid credentials.', true);
+          return;
+        }
+        showSignInStatus('Signed in · Redirecting...', false);
+        window.location.href = data.redirectTo || '../student-home/StudentHome.html';
+      } catch (err) {
+        showSignInStatus('Network error signing in. Please try again.', true);
+      }
+    }
+
+    function handleGoogleLogin() {
+      window.location.href = '/api/auth/google';
+    }
+
+    (function showCallbackErrorIfAny() {
+      const params = new URLSearchParams(window.location.search);
+      const errCode = params.get('error');
+      if (!errCode) return;
+      const messages = {
+        email_not_approved: 'Your Google email is not approved for DBIT student access.',
+        google_oauth_unavailable: 'Google Sign-In is not enabled in Supabase Auth yet.',
+        oauth_exchange_failed: 'Google Sign-In verification failed. Please try again.',
+        auth_callback_failed: 'Authentication callback failed. Please sign in again.',
+      };
+      showSignInStatus(messages[errCode] || 'Sign-in failed. Please try again.', true);
+    })();
+  </script>
+
+
+</body></html>

@@ -269,6 +269,44 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </div>
       </section>
 
+      <!-- Section-Scoped Student Roll-Number Approvals -->
+      <section class="flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <div>
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Student roll approvals</h2>
+            <p id="approvals-scope-label" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Loading your assigned sections...</p>
+          </div>
+          <button id="bulk-approve-btn" type="button" onclick="bulkApproveStudents()" class="hidden px-gutter-md py-gutter-xs rounded-full bg-primary text-on-primary font-label text-label-sm hover:bg-secondary shrink-0">Approve all</button>
+        </div>
+
+        <div id="pending-students-list" class="flex flex-col gap-gutter-sm">
+          <div id="pending-students-empty" class="rounded-md bg-surface-container-lowest border border-outline-variant p-gutter-xl flex flex-col items-center text-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-headline-md text-on-surface-variant" aria-hidden="true">how_to_reg</span>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">No pending student approvals in your section.</p>
+          </div>
+        </div>
+
+        <!-- Main Admin Only: Assign Section Class Teachers -->
+        <div id="admin-section-assign-box" class="hidden rounded-md bg-surface-container border border-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+          <div>
+            <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Assign section Class Teachers</h3>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Route roll-number requests (e.g. 26K038 → Batch 26, Section K) to a teacher.</p>
+          </div>
+          <form onsubmit="assignSectionApprover(event)" class="flex flex-col gap-gutter-sm">
+            <div class="grid grid-cols-2 gap-gutter-sm">
+              <input id="assign-batch-input" type="text" value="26" required placeholder="Batch (e.g. 26 or *)" aria-label="Batch year" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-mono text-mono-sm text-on-surface placeholder:text-outline focus:border-primary focus:ring-0">
+              <input id="assign-section-input" type="text" required placeholder="Section (e.g. A, K)" aria-label="Section letter" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-mono text-mono-sm uppercase text-on-surface placeholder:text-outline focus:border-primary focus:ring-0">
+            </div>
+            <input id="assign-teacher-email" type="email" required placeholder="Class Teacher email ID" aria-label="Class Teacher email ID" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-0">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span id="assign-status-text" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant"></span>
+              <button type="submit" class="px-gutter-lg py-gutter-sm rounded-full bg-secondary text-on-secondary font-label text-label-lg hover:bg-primary">Assign section</button>
+            </div>
+          </form>
+          <div id="section-approvers-list" class="flex flex-col gap-gutter-xs pt-gutter-xs border-t border-outline-variant"></div>
+        </div>
+      </section>
+
     </main>
 
     <!-- Admin Bottom Navigation Bar -->
@@ -336,6 +374,142 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       e.target.reset();
       document.getElementById('fac-resume-status').textContent = 'No resume uploaded yet.';
     }
+
+    let currentPendingIds = [];
+
+    async function loadSectionApprovals() {
+      const scopeEl = document.getElementById('approvals-scope-label');
+      const listEl = document.getElementById('pending-students-list');
+      const emptyEl = document.getElementById('pending-students-empty');
+      const bulkBtn = document.getElementById('bulk-approve-btn');
+      const assignBox = document.getElementById('admin-section-assign-box');
+      const assignList = document.getElementById('section-approvers-list');
+
+      try {
+        const res = await fetch('/api/admin/approvals/pending');
+        const data = await res.json();
+        if (!res.ok) {
+          scopeEl.textContent = data.error || 'Unable to load approval queue.';
+          return;
+        }
+
+        if (data.isSuperAdmin) {
+          scopeEl.textContent = 'Main Admin view · All sections';
+          assignBox.classList.remove('hidden');
+          renderSectionApprovers(data.allSectionApprovers || [], assignList);
+        } else if (data.assignedSections && data.assignedSections.length > 0) {
+          scopeEl.textContent =
+            'Assigned sections: ' +
+            data.assignedSections.map((a) => 'Batch ' + a.batchYear + ' · Sec ' + a.section).join(', ');
+        } else {
+          scopeEl.textContent = 'No section assigned yet. Ask Main Admin to assign your section.';
+        }
+
+        Array.from(listEl.querySelectorAll('article')).forEach((el) => el.remove());
+        const pending = data.pending || [];
+        currentPendingIds = pending.map((p) => p.id);
+
+        if (pending.length === 0) {
+          emptyEl.classList.remove('hidden');
+          bulkBtn.classList.add('hidden');
+          return;
+        }
+
+        emptyEl.classList.add('hidden');
+        bulkBtn.classList.remove('hidden');
+
+        pending.forEach((st) => {
+          const card = document.createElement('article');
+          card.className = 'rounded-md bg-surface-container border border-outline-variant p-gutter-md flex items-center justify-between gap-gutter-sm';
+          card.innerHTML =
+            '<div class="min-w-0 flex-1">' +
+              '<p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary truncate"></p>' +
+              '<p data-design-text-token="body-md" class="font-body text-body-md text-on-surface truncate"></p>' +
+            '</div>' +
+            '<div class="flex items-center gap-gutter-xs shrink-0">' +
+              '<button type="button" class="approve-btn px-gutter-md py-gutter-xs rounded-full bg-primary text-on-primary font-label text-label-sm hover:bg-secondary">Approve</button>' +
+              '<button type="button" class="reject-btn px-gutter-md py-gutter-xs rounded-full bg-surface-container-low border border-outline-variant text-on-surface-variant font-label text-label-sm hover:bg-primary-container">Reject</button>' +
+            '</div>';
+
+          card.querySelector('p.font-mono').textContent =
+            (st.roll_number || 'No roll') + ' · Batch ' + (st.batch_year || '?') + ' · Sec ' + (st.section || '?');
+          card.querySelector('p.font-body').textContent = st.email + (st.username ? ' (@' + st.username + ')' : '');
+          card.querySelector('.approve-btn').onclick = () => decideStudent(st.id, 'approved');
+          card.querySelector('.reject-btn').onclick = () => decideStudent(st.id, 'rejected');
+          listEl.appendChild(card);
+        });
+      } catch (err) {
+        scopeEl.textContent = 'Error loading student approvals.';
+      }
+    }
+
+    function renderSectionApprovers(items, container) {
+      container.innerHTML = '';
+      if (!items.length) {
+        container.innerHTML = '<p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">No section Class Teachers assigned yet.</p>';
+        return;
+      }
+      items.forEach((a) => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between gap-gutter-sm py-gutter-xs';
+        row.innerHTML =
+          '<span data-design-text-token="body-md" class="font-body text-body-md text-on-surface truncate"></span>' +
+          '<button type="button" class="font-label text-label-sm text-primary hover:underline shrink-0">Remove</button>';
+        row.querySelector('span').textContent =
+          'Batch ' + a.batch_year + ' · Sec ' + a.section + ' → ' + a.teacher_email;
+        row.querySelector('button').onclick = async () => {
+          await fetch('/api/admin/section-approvers/' + a.id, { method: 'DELETE' });
+          loadSectionApprovals();
+        };
+        container.appendChild(row);
+      });
+    }
+
+    async function decideStudent(studentId, decision) {
+      const res = await fetch('/api/admin/approvals/' + studentId + '/decision', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ decision }),
+      });
+      if (res.ok) loadSectionApprovals();
+    }
+
+    async function bulkApproveStudents() {
+      if (!currentPendingIds.length) return;
+      const res = await fetch('/api/admin/approvals/bulk-approve', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ studentIds: currentPendingIds }),
+      });
+      if (res.ok) loadSectionApprovals();
+    }
+
+    async function assignSectionApprover(e) {
+      e.preventDefault();
+      const batchYear = document.getElementById('assign-batch-input').value.trim();
+      const section = document.getElementById('assign-section-input').value.trim();
+      const teacherEmail = document.getElementById('assign-teacher-email').value.trim();
+      const statusEl = document.getElementById('assign-status-text');
+
+      const res = await fetch('/api/admin/section-approvers', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ batchYear, section, teacherEmail }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        statusEl.textContent = data.error || 'Assignment failed.';
+        statusEl.className = 'font-label text-label-sm text-error';
+        return;
+      }
+      statusEl.textContent = 'Assigned Section ' + data.assignment.section + '.';
+      statusEl.className = 'font-label text-label-sm text-success';
+      e.target.reset();
+      document.getElementById('assign-batch-input').value = '26';
+      loadSectionApprovals();
+    }
+
+    document.addEventListener('DOMContentLoaded', loadSectionApprovals);
   </script>
 
 

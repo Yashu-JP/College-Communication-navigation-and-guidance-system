@@ -1,7 +1,7 @@
-const { createSupabaseServerClient, fetchUserRole } = require('../lib/supabase');
+const { createSupabaseServerClient, fetchUserAuthProfile } = require('../lib/supabase');
 
 /**
- * Attaches verified Supabase client and JWT claims (via getClaims) to req.auth.
+ * Attaches verified Supabase client, JWT claims (via getClaims), and role/approval status to req.auth.
  */
 async function attachSession(req, res, next) {
   try {
@@ -15,12 +15,19 @@ async function attachSession(req, res, next) {
     }
 
     const claims = data.claims;
-    const role = (await fetchUserRole(supabase, claims.sub)) || 'student';
+    const authProfile = await fetchUserAuthProfile(supabase, claims.sub);
 
     req.auth = {
       userId: claims.sub,
-      email: claims.email || null,
-      role,
+      email: authProfile?.email || claims.email || null,
+      role: authProfile?.role || 'student',
+      username: authProfile?.username || null,
+      fullName: authProfile?.fullName || null,
+      rollNumber: authProfile?.rollNumber || null,
+      batchYear: authProfile?.batchYear || null,
+      section: authProfile?.section || null,
+      approvalStatus: authProfile?.approvalStatus || 'pending',
+      approvalSource: authProfile?.approvalSource || null,
       claims,
     };
     return next();
@@ -33,12 +40,25 @@ function isAdminOrFaculty(role) {
   return role === 'admin' || role === 'faculty';
 }
 
+function getStudentBlockedRedirect(auth) {
+  if (!auth?.rollNumber) {
+    return '/student-login/StudentLogin.html?complete_roll=1';
+  }
+  if (auth.approvalStatus === 'rejected') {
+    return '/student-login/StudentLogin.html?rejected=1';
+  }
+  return '/student-login/StudentLogin.html?pending=1';
+}
+
 function requireStudentPage(req, res, next) {
   if (!req.auth?.userId) {
     return res.redirect('/student-login/StudentLogin.html');
   }
   if (isAdminOrFaculty(req.auth.role)) {
     return res.redirect('/admin-panel/AdminPanel.html');
+  }
+  if (req.auth.approvalStatus !== 'approved') {
+    return res.redirect(getStudentBlockedRedirect(req.auth));
   }
   return next();
 }
@@ -78,6 +98,12 @@ function requireStudentApi(req, res, next) {
   if (req.auth.role !== 'student') {
     return res.status(403).json({ error: 'Student account required.' });
   }
+  if (req.auth.approvalStatus !== 'approved') {
+    return res.status(403).json({
+      error: 'Student account is awaiting Class Teacher approval.',
+      approvalStatus: req.auth.approvalStatus,
+    });
+  }
   return next();
 }
 
@@ -91,6 +117,16 @@ function requireAdminApi(req, res, next) {
   return next();
 }
 
+function requireSuperAdminApi(req, res, next) {
+  if (!req.auth?.userId) {
+    return res.status(401).json({ error: 'Authentication required.' });
+  }
+  if (req.auth.role !== 'admin') {
+    return res.status(403).json({ error: 'Main Admin authorization required for this action.' });
+  }
+  return next();
+}
+
 module.exports = {
   attachSession,
   requireStudentPage,
@@ -98,5 +134,6 @@ module.exports = {
   requireAuthApi,
   requireStudentApi,
   requireAdminApi,
+  requireSuperAdminApi,
   isAdminOrFaculty,
 };

@@ -10,6 +10,8 @@ const {
   isAdminOrFaculty,
 } = require('./middleware/auth');
 const authRouter = require('./routes/auth');
+const approvalsRouter = require('./routes/approvals');
+const studentRouter = require('./routes/student');
 
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
@@ -20,21 +22,27 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(attachSession);
 
-// Auth API & OAuth routes
+// Auth, Approval & Student API routes
 app.use(authRouter);
+app.use(approvalsRouter);
+app.use(studentRouter);
 
 // Health check
 app.get('/api/health', (req, res) => {
   res.json({ ok: true, service: '1% NEWS' });
 });
 
-// Role-protected API boundary examples for Student and Admin modules
+// Role-protected API boundary endpoints
 app.get('/api/student/session', requireStudentApi, (req, res) => {
   res.json({
     ok: true,
     userId: req.auth.userId,
     email: req.auth.email,
     role: req.auth.role,
+    rollNumber: req.auth.rollNumber,
+    batchYear: req.auth.batchYear,
+    section: req.auth.section,
+    approvalStatus: req.auth.approvalStatus,
   });
 });
 
@@ -55,17 +63,25 @@ app.get('/', (req, res) => {
   if (isAdminOrFaculty(req.auth.role)) {
     return res.redirect('/admin-panel/AdminPanel.html');
   }
+  if (req.auth.approvalStatus !== 'approved') {
+    return res.redirect(
+      req.auth.rollNumber
+        ? '/student-login/StudentLogin.html?pending=1'
+        : '/student-login/StudentLogin.html?complete_roll=1'
+    );
+  }
   return res.redirect('/student-home/StudentHome.html');
 });
 
 // Public auth pages
 app.get('/student-login/StudentLogin.html', (req, res) => {
   if (req.auth?.userId) {
-    return res.redirect(
-      isAdminOrFaculty(req.auth.role)
-        ? '/admin-panel/AdminPanel.html'
-        : '/student-home/StudentHome.html'
-    );
+    if (isAdminOrFaculty(req.auth.role)) {
+      return res.redirect('/admin-panel/AdminPanel.html');
+    }
+    if (req.auth.approvalStatus === 'approved') {
+      return res.redirect('/student-home/StudentHome.html');
+    }
   }
   return res.sendFile(path.join(PUBLIC_DIR, 'student-login', 'StudentLogin.html'));
 });

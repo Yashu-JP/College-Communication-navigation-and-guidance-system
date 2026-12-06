@@ -190,6 +190,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </div>
 
           <div id="password-setup-fields" class="flex flex-col gap-gutter-md pt-gutter-xs border-t border-outline-variant">
+            <div id="setup-roll-group" class="flex flex-col gap-gutter-xs">
+              <label for="setup-roll-number" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Roll number <span id="roll-requirement-hint" class="font-body text-body-md text-on-surface-variant">(required for personal email)</span></label>
+              <input id="setup-roll-number" type="text" placeholder="e.g. 26K038 or 26A05" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-mono text-mono-sm uppercase text-on-surface placeholder:text-outline focus:border-primary focus:ring-0">
+            </div>
+
             <div class="flex flex-col gap-gutter-xs">
               <label for="setup-username" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Username</label>
               <input id="setup-username" type="text" required placeholder="Choose a student username" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-0">
@@ -222,8 +227,28 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <!-- Access Policy Note -->
       <div class="rounded-md bg-surface-container-lowest border border-outline-variant px-gutter-md py-gutter-sm flex items-start gap-gutter-sm">
         <span class="material-symbols-outlined text-title-md text-primary shrink-0 mt-0.5" aria-hidden="true">lock</span>
-        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Access to DBIT campus details and student credentials is granted only after your college email ID is approved.</p>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Official <span class="font-mono text-mono-sm">@dbit.co.in</span> emails get instant access. First-year personal emails are routed by roll number to your section Class Teacher.</p>
       </div>
+
+      <!-- Pending / Roll Number Completion Card (shown when redirected from protected route) -->
+      <section id="pending-notice-card" class="hidden rounded-md bg-surface-container border border-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-start gap-gutter-sm">
+          <span class="material-symbols-outlined text-title-lg text-primary shrink-0" aria-hidden="true">hourglass_top</span>
+          <div class="min-w-0 flex-1">
+            <h2 id="pending-card-title" data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Awaiting Class Teacher Approval</h2>
+            <p id="pending-card-desc" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Your registration has been routed to your section Class Teacher.</p>
+          </div>
+        </div>
+        <form id="complete-roll-form" onsubmit="submitPendingRoll(event)" class="hidden flex flex-col gap-gutter-sm">
+          <input id="complete-roll-input" type="text" required placeholder="Enter roll number (e.g. 26K038)" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-mono text-mono-sm uppercase text-on-surface placeholder:text-outline focus:border-primary focus:ring-0">
+          <p id="complete-roll-error" data-design-text-token="label-sm" class="hidden font-label text-label-sm text-error"></p>
+          <button type="submit" class="w-full px-gutter-lg py-gutter-sm rounded-full bg-primary text-on-primary font-label text-label-lg hover:bg-secondary">Submit Roll Number for Approval</button>
+        </form>
+        <div class="flex items-center justify-between gap-gutter-sm pt-gutter-xs border-t border-outline-variant">
+          <button type="button" onclick="window.location.href='../student-home/StudentHome.html'" class="font-label text-label-sm text-primary hover:underline">Check approval status</button>
+          <a href="/api/auth/logout" class="font-label text-label-sm text-on-surface-variant hover:text-primary">Sign out</a>
+        </div>
+      </section>
 
       <div class="text-center">
         <a href="../admin-login/AdminLogin.html" data-design-text-token="label-lg" class="font-label text-label-lg text-primary hover:underline">Faculty or Admin? Sign in here</a>
@@ -306,8 +331,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         banner.className = 'rounded-DEFAULT bg-tertiary-container border border-outline-variant px-gutter-md py-gutter-sm flex items-center gap-gutter-sm';
         icon.textContent = 'check_circle';
         icon.className = 'material-symbols-outlined text-title-md text-success';
-        text.textContent = data.message || 'College email ID approved. Set your app password below.';
+        text.textContent = data.message || 'Email verified. Complete your setup below.';
         fields.classList.remove('hidden');
+
+        const rollInput = document.getElementById('setup-roll-number');
+        const rollHint = document.getElementById('roll-requirement-hint');
+        if (rollInput && rollHint) {
+          rollInput.required = Boolean(data.requiresRollNumber);
+          rollHint.textContent = data.requiresRollNumber ? '(required for 1st-year approval)' : '(optional)';
+        }
         return true;
       } catch (err) {
         collegeEmailApproved = false;
@@ -337,6 +369,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       if (!collegeEmailApproved) return;
 
       const email = document.getElementById('setup-college-email').value.trim();
+      const rollNumber = document.getElementById('setup-roll-number').value.trim();
       const username = document.getElementById('setup-username').value.trim();
       const pw = document.getElementById('setup-password').value;
       const confirm = document.getElementById('setup-confirm-password').value;
@@ -354,7 +387,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         const res = await fetch('/api/auth/student/signup', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email, username, password: pw, confirmPassword: confirm }),
+          body: JSON.stringify({ email, rollNumber, username, password: pw, confirmPassword: confirm }),
         });
         const data = await res.json();
         if (!res.ok) {
@@ -364,7 +397,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           return;
         }
         if (data.requiresEmailConfirmation) {
-          err.textContent = 'Account created. Check your college email inbox to confirm before signing in.';
+          err.textContent = data.approvalStatus === 'approved'
+            ? 'Account created. Check your @dbit.co.in inbox to confirm before signing in.'
+            : 'Account created for Section ' + (data.section || '') + '. Confirm your email and await Class Teacher approval.';
           err.className = 'font-label text-label-sm text-success';
           err.classList.remove('hidden');
           return;
@@ -405,17 +440,77 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       window.location.href = '/api/auth/google';
     }
 
-    (function showCallbackErrorIfAny() {
+    async function submitPendingRoll(e) {
+      e.preventDefault();
+      const rollInput = document.getElementById('complete-roll-input');
+      const errEl = document.getElementById('complete-roll-error');
+      const rollNumber = rollInput.value.trim();
+      if (!rollNumber) return;
+
+      errEl.classList.add('hidden');
+      try {
+        const res = await fetch('/api/auth/student/submit-roll', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ rollNumber }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          errEl.textContent = data.error || 'Invalid roll number.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        window.location.href = '/student-login/StudentLogin.html?pending=1';
+      } catch (err) {
+        errEl.textContent = 'Network error submitting roll number.';
+        errEl.classList.remove('hidden');
+      }
+    }
+
+    (async function handleQueryState() {
       const params = new URLSearchParams(window.location.search);
       const errCode = params.get('error');
-      if (!errCode) return;
-      const messages = {
-        email_not_approved: 'Your Google email is not approved for DBIT student access.',
-        google_oauth_unavailable: 'Google Sign-In is not enabled in Supabase Auth yet.',
-        oauth_exchange_failed: 'Google Sign-In verification failed. Please try again.',
-        auth_callback_failed: 'Authentication callback failed. Please sign in again.',
-      };
-      showSignInStatus(messages[errCode] || 'Sign-in failed. Please try again.', true);
+      if (errCode) {
+        const messages = {
+          email_not_approved: 'Your Google email is not approved for DBIT student access.',
+          google_oauth_unavailable: 'Google Sign-In is not enabled in Supabase Auth yet.',
+          oauth_exchange_failed: 'Google Sign-In verification failed. Please try again.',
+          auth_callback_failed: 'Authentication callback failed. Please sign in again.',
+        };
+        showSignInStatus(messages[errCode] || 'Sign-in failed. Please try again.', true);
+      }
+
+      const needsRoll = params.get('complete_roll') === '1';
+      const isPending = params.get('pending') === '1';
+      const isRejected = params.get('rejected') === '1';
+      if (!needsRoll && !isPending && !isRejected) return;
+
+      const card = document.getElementById('pending-notice-card');
+      const title = document.getElementById('pending-card-title');
+      const desc = document.getElementById('pending-card-desc');
+      const rollForm = document.getElementById('complete-roll-form');
+      if (!card) return;
+      card.classList.remove('hidden');
+
+      let me = null;
+      try {
+        const res = await fetch('/api/auth/me');
+        if (res.ok) me = await res.json();
+      } catch (err) {}
+
+      if (needsRoll) {
+        title.textContent = 'Complete First-Year Verification';
+        desc.textContent = 'Enter your college roll number (e.g. 26K038) so your request goes to your section Class Teacher.';
+        rollForm.classList.remove('hidden');
+      } else if (isRejected) {
+        title.textContent = 'Registration Not Approved';
+        desc.textContent = 'Your verification request was declined. Contact your section Class Teacher or sign out.';
+      } else {
+        title.textContent = 'Awaiting Class Teacher Approval';
+        desc.textContent = me?.section
+          ? 'Roll ' + (me.rollNumber || '') + ' (Batch ' + (me.batchYear || '') + ' · Section ' + me.section + ') is waiting for your Class Teacher to approve.'
+          : 'Your registration is waiting for your section Class Teacher to approve.';
+      }
     })();
   </script>
 

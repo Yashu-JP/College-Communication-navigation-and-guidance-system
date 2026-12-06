@@ -115,9 +115,23 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">1% NEWS</span>
       </div>
       <!-- COMPONENT: button-icon -->
-      <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Open campus notifications" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container text-on-surface border border-outline-variant transition-colors duration-state-change ease-state-change hover:bg-tertiary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
-        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">notifications</span>
-      </button>
+      <div class="relative flex items-center gap-gutter-xs">
+        <button id="notif-bell-btn" onclick="toggleNotifications()" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Open campus notifications" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container text-on-surface border border-outline-variant transition-colors duration-state-change ease-state-change hover:bg-tertiary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">notifications</span>
+        </button>
+        <a href="/api/auth/logout" aria-label="Sign out" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container text-on-surface border border-outline-variant transition-colors duration-state-change ease-state-change hover:bg-tertiary-container">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
+        </a>
+        <div id="notif-drawer" class="hidden absolute right-0 top-12 w-72 rounded-md bg-surface-container border border-outline-variant p-gutter-md shadow-md z-30 flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between pb-gutter-xs border-b border-outline-variant">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Notifications</span>
+            <button type="button" onclick="toggleNotifications()" class="font-label text-label-sm text-primary hover:underline">Close</button>
+          </div>
+          <div id="notif-list" class="flex flex-col gap-gutter-xs">
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">No notifications yet.</p>
+          </div>
+        </div>
+      </div>
     </header>
 
     <!-- Main Content -->
@@ -128,41 +142,48 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded-md bg-surface-container border border-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
         <div class="flex items-center gap-gutter-md">
           <!-- COMPONENT: avatar-editable -->
-          <button type="button" data-component-id="avatar-editable" data-component-type="avatar" data-component-variant="editable" aria-label="Upload student avatar" class="relative w-16 h-16 rounded-full border-2 border-outline-variant bg-surface-container-low flex items-center justify-center shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
-            <span class="material-symbols-outlined text-headline-md text-outline" aria-hidden="true">person</span>
+          <button id="student-avatar-btn" type="button" onclick="document.getElementById('student-avatar-input').click()" data-component-id="avatar-editable" data-component-type="avatar" data-component-variant="editable" aria-label="Upload student avatar" class="relative w-16 h-16 rounded-full border-2 border-outline-variant bg-surface-container-low flex items-center justify-center shrink-0 overflow-hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+            <img id="student-avatar-img" src="" alt="Student avatar" class="hidden w-full h-full object-cover">
+            <span id="student-avatar-fallback" class="material-symbols-outlined text-headline-md text-outline" aria-hidden="true">person</span>
             <span class="absolute bottom-0 right-0 w-5 h-5 rounded-full bg-primary text-on-primary flex items-center justify-center" aria-hidden="true">
               <span class="material-symbols-outlined text-label-sm">edit</span>
             </span>
           </button>
+          <input id="student-avatar-input" type="file" accept="image/png,image/jpeg,image/webp" class="sr-only" onchange="uploadStudentAvatar(this)">
 
           <div class="min-w-0 flex-1 flex flex-col gap-gutter-xs">
-            <h1 data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile text-on-surface text-balance">Student Name</h1>
-            <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">Year · Branch · USN</p>
+            <div class="flex items-start justify-between gap-gutter-xs">
+              <h1 id="student-name-display" data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile text-on-surface text-balance">Student Name</h1>
+              <button type="button" onclick="openProfileModal()" aria-label="Edit student profile" class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-surface-container-low text-primary border border-outline-variant hover:bg-tertiary-container shrink-0">
+                <span class="material-symbols-outlined text-body-lg" aria-hidden="true">edit</span>
+              </button>
+            </div>
+            <p id="student-meta-display" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">Year · Branch · USN</p>
           </div>
         </div>
 
         <div class="grid grid-cols-1 gap-gutter-xs pt-gutter-xs border-t border-outline-variant">
           <div class="flex items-center gap-gutter-sm text-on-surface-variant">
             <span class="material-symbols-outlined text-body-lg text-outline" aria-hidden="true">mail</span>
-            <span data-design-text-token="body-md" class="font-body text-body-md">Add college email ID</span>
+            <span id="student-email-display" data-design-text-token="body-md" class="font-body text-body-md truncate">Add college email ID</span>
           </div>
           <div class="flex items-center gap-gutter-sm text-on-surface-variant">
             <span class="material-symbols-outlined text-body-lg text-outline" aria-hidden="true">call</span>
-            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm">Add phone number</span>
+            <span id="student-phone-display" data-design-text-token="mono-sm" class="font-mono text-mono-sm">Add phone number</span>
           </div>
         </div>
 
         <div class="flex flex-wrap items-center gap-gutter-sm">
           <!-- COMPONENT: chip-with-icon -->
-          <button data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-surface-container-low text-on-surface-variant border border-outline-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-tertiary-container">
+          <button id="chip-github" onclick="handleSocialChip('github')" data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-surface-container-low text-on-surface-variant border border-outline-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-tertiary-container">
             <span class="material-symbols-outlined text-body-lg" aria-hidden="true">code</span>
             <span data-design-text-token="label-lg">GitHub</span>
           </button>
-          <button data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-surface-container-low text-on-surface-variant border border-outline-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-tertiary-container">
+          <button id="chip-linkedin" onclick="handleSocialChip('linkedin')" data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-surface-container-low text-on-surface-variant border border-outline-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-tertiary-container">
             <span class="material-symbols-outlined text-body-lg" aria-hidden="true">work</span>
             <span data-design-text-token="label-lg">LinkedIn</span>
           </button>
-          <button data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-surface-container-low text-on-surface-variant border border-outline-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-tertiary-container">
+          <button id="chip-social" onclick="handleSocialChip('social')" data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-surface-container-low text-on-surface-variant border border-outline-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-tertiary-container">
             <span class="material-symbols-outlined text-body-lg" aria-hidden="true">alternate_email</span>
             <span data-design-text-token="label-lg">Socials</span>
           </button>
@@ -213,13 +234,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <line x1="36" y1="95" x2="276" y2="95" stroke="#8C716E" stroke-width="2" stroke-dasharray="4 4"></line>
             </g>
 
-            <text x="160" y="60" text-anchor="middle" font-family="Lato, sans-serif" font-size="10" fill="#8C716E">No activity recorded yet</text>
+            <text id="chart-empty-label" x="160" y="60" text-anchor="middle" font-family="Lato, sans-serif" font-size="10" fill="#8C716E">No activity recorded yet</text>
           </svg>
         </div>
 
         <footer class="flex items-center justify-between gap-gutter-sm pt-gutter-xs">
-          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">0 sessions logged</span>
-          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">0d streak</span>
+          <span id="sessions-count-label" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">0 sessions logged</span>
+          <span id="streak-count-label" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">0d streak</span>
         </footer>
       </article>
 
@@ -227,19 +248,24 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <!-- COMPONENT: card-action -->
       <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="rounded-md bg-surface-container border border-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
         <header class="flex items-start justify-between gap-gutter-sm">
-          <div>
+          <div class="min-w-0 flex-1">
             <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Resume</h2>
-            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">No file uploaded</p>
+            <p id="resume-file-status" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant truncate">No file uploaded</p>
+          </div>
+          <div class="flex items-center gap-gutter-sm shrink-0">
+            <a id="resume-view-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden font-label text-label-sm text-primary hover:underline">View PDF</a>
+            <a href="/api/student/resume-export" target="_blank" class="font-label text-label-sm text-secondary hover:underline">Export PDF</a>
           </div>
         </header>
         <footer class="flex flex-wrap items-center gap-gutter-sm">
           <!-- COMPONENT: button-with-icon -->
-          <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" onclick="document.getElementById(&#39;resume-toast&#39;).classList.remove(&#39;hidden&#39;)" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-full bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+          <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" onclick="document.getElementById('resume-pdf-input').click()" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-full bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
             <span class="material-symbols-outlined text-title-md" aria-hidden="true">upload_file</span>
             <span data-design-text-token="label-lg">Upload PDF</span>
           </button>
+          <input id="resume-pdf-input" type="file" accept="application/pdf,.pdf" class="sr-only" onchange="uploadResumePdf(this)">
           <!-- COMPONENT: button-secondary -->
-          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-full bg-secondary-container text-on-secondary-container border border-outline-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-primary-container">
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" onclick="openResumeModal()" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-full bg-secondary-container text-on-secondary-container border border-outline-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-primary-container">
             <span data-design-text-token="label-lg">Edit summary</span>
           </button>
         </footer>
@@ -312,7 +338,62 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </nav>
   </div>
 
+  <!-- Edit Student Profile Modal -->
+  <div id="profile-modal" class="hidden fixed inset-0 z-40 bg-on-surface/40 flex items-center justify-center p-page-margin">
+    <section class="w-full max-w-md rounded-md bg-surface-container border border-outline-variant p-gutter-lg flex flex-col gap-gutter-md max-h-[85vh] overflow-y-auto">
+      <header class="flex items-center justify-between pb-gutter-xs border-b border-outline-variant">
+        <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Edit Student Profile</h2>
+        <button type="button" onclick="closeProfileModal()" class="font-label text-label-sm text-primary hover:underline">Close</button>
+      </header>
+      <form onsubmit="saveStudentProfile(event)" class="flex flex-col gap-gutter-sm">
+        <input id="pf-name" type="text" placeholder="Full name" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface">
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <input id="pf-year" type="text" placeholder="Year (e.g. 1st Year)" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface">
+          <input id="pf-branch" type="text" placeholder="Branch (e.g. CSE)" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface">
+        </div>
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <input id="pf-usn" type="text" placeholder="USN (once issued)" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-mono text-mono-sm uppercase text-on-surface">
+          <input id="pf-phone" type="tel" placeholder="Phone number" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-mono text-mono-sm text-on-surface">
+        </div>
+        <input id="pf-github" type="url" placeholder="GitHub URL" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface">
+        <input id="pf-linkedin" type="url" placeholder="LinkedIn URL" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface">
+        <input id="pf-social" type="url" placeholder="Portfolio or other link" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface">
+        <p id="pf-status" class="hidden font-label text-label-sm text-primary"></p>
+        <button type="submit" class="w-full px-gutter-lg py-gutter-sm rounded-full bg-primary text-on-primary font-label text-label-lg hover:bg-secondary">Save profile</button>
+      </form>
+    </section>
+  </div>
+
+  <!-- Digital Resume & Development Tracker Modal (Module 4) -->
+  <div id="resume-modal" class="hidden fixed inset-0 z-40 bg-on-surface/40 flex items-center justify-center p-page-margin">
+    <section class="w-full max-w-md rounded-md bg-surface-container border border-outline-variant p-gutter-lg flex flex-col gap-gutter-md max-h-[85vh] overflow-y-auto">
+      <header class="flex items-center justify-between pb-gutter-xs border-b border-outline-variant">
+        <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Digital Resume Tracker</h2>
+        <button type="button" onclick="closeResumeModal()" class="font-label text-label-sm text-primary hover:underline">Close</button>
+      </header>
+      <form onsubmit="saveResumeSummary(event)" class="flex flex-col gap-gutter-sm">
+        <input id="rs-headline" type="text" placeholder="Headline (e.g. 1st Year CSE · Aspiring Systems Engineer)" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface">
+        <textarea id="rs-objective" rows="2" placeholder="Career summary / objective" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface"></textarea>
+        <input id="rs-tech" type="text" placeholder="Technical skills (comma-separated)" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface">
+        <input id="rs-soft" type="text" placeholder="Soft skills (comma-separated)" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface">
+        <textarea id="rs-projects" rows="2" placeholder="Projects (one per line: Title | Tech | Description)" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface"></textarea>
+        <textarea id="rs-certs" rows="2" placeholder="Certifications (one per line: Title | Issuer | Year)" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface"></textarea>
+        <textarea id="rs-workshops" rows="2" placeholder="Workshops attended (one per line: Title | Organizer | Date)" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface"></textarea>
+        <textarea id="rs-events" rows="2" placeholder="Events & competitions (one per line: Event | Role/Award | Date)" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface"></textarea>
+        <textarea id="rs-internships" rows="2" placeholder="Internships (one per line: Company | Role | Duration)" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface"></textarea>
+        <textarea id="rs-achievements" rows="2" placeholder="Achievements (one per line: Title | Details | Date)" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface"></textarea>
+        <p id="rs-status" class="hidden font-label text-label-sm text-primary"></p>
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <a href="/api/student/resume-export" target="_blank" class="px-gutter-md py-gutter-sm rounded-full bg-secondary-container text-on-secondary-container border border-outline-variant font-label text-label-sm">Export PDF</a>
+          <button type="submit" class="px-gutter-lg py-gutter-sm rounded-full bg-primary text-on-primary font-label text-label-lg hover:bg-secondary">Save summary</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
   <script>
+    let cachedHomeData = null;
+
     function setChartMode(mode, activeBtn) {
       const lineView = document.getElementById('chart-line-view');
       const barView = document.getElementById('chart-bar-view');
@@ -328,6 +409,284 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           : 'chart-mode-btn px-gutter-sm py-gutter-xs rounded-full bg-surface-container-low border border-outline-variant text-on-surface-variant font-label text-label-sm';
       });
     }
+
+    function renderActivityGraph(activity) {
+      const days = activity?.days || [];
+      const total = activity?.totalSessions || 0;
+      const streak = activity?.streakDays || 0;
+      document.getElementById('sessions-count-label').textContent = total + (total === 1 ? ' session logged' : ' sessions logged');
+      document.getElementById('streak-count-label').textContent = streak + 'd streak';
+
+      const lineGroup = document.getElementById('chart-line-view');
+      const barGroup = document.getElementById('chart-bar-view');
+      const emptyLabel = document.getElementById('chart-empty-label');
+      if (!days.length || total === 0) return;
+
+      if (emptyLabel) emptyLabel.classList.add('hidden');
+      const maxVal = Math.max(10, ...days.map((d) => d.count));
+      const xStart = 42;
+      const xStep = 38;
+      const yBottom = 95;
+      const height = 75;
+
+      const points = days.map((d, idx) => {
+        const x = xStart + idx * xStep;
+        const y = Math.round(yBottom - (d.count / maxVal) * height);
+        return { x, y, count: d.count, label: d.label };
+      });
+
+      const poly = points.map((p) => p.x + ',' + p.y).join(' ');
+      lineGroup.innerHTML =
+        '<polyline fill="none" stroke="#73070E" stroke-width="2" points="' + poly + '"></polyline>' +
+        points
+          .map(
+            (p) =>
+              '<circle cx="' + p.x + '" cy="' + p.y + '" r="3.5" fill="#73070E"></circle>' +
+              '<text x="' + p.x + '" y="112" text-anchor="middle" font-family="Spline Sans Mono, monospace" font-size="8" fill="#58413F">' +
+              p.label +
+              '</text>'
+          )
+          .join('');
+
+      barGroup.innerHTML = points
+        .map((p) => {
+          const barH = Math.max(2, yBottom - p.y);
+          return (
+            '<rect x="' + (p.x - 8) + '" y="' + p.y + '" width="16" height="' + barH + '" rx="3" fill="#73070E"></rect>' +
+            '<text x="' + p.x + '" y="112" text-anchor="middle" font-family="Spline Sans Mono, monospace" font-size="8" fill="#58413F">' +
+            p.label +
+            '</text>'
+          );
+        })
+        .join('');
+    }
+
+    function applyHomeData(data) {
+      cachedHomeData = data;
+      const p = data.profile || {};
+      document.getElementById('student-name-display').textContent = p.fullName || p.username || 'Student Name';
+      const metaParts = [p.year, p.branch, p.usn || p.rollNumber].filter(Boolean);
+      document.getElementById('student-meta-display').textContent = metaParts.length ? metaParts.join(' · ') : 'Year · Branch · USN';
+      document.getElementById('student-email-display').textContent = p.email || 'Add college email ID';
+      document.getElementById('student-phone-display').textContent = p.phone || 'Add phone number';
+
+      const img = document.getElementById('student-avatar-img');
+      const fallback = document.getElementById('student-avatar-fallback');
+      if (p.avatarUrl) {
+        img.src = p.avatarUrl;
+        img.classList.remove('hidden');
+        fallback.classList.add('hidden');
+      }
+
+      const resumeStatus = document.getElementById('resume-file-status');
+      const viewLink = document.getElementById('resume-view-link');
+      if (p.resumePdfName) {
+        resumeStatus.textContent = p.resumePdfName;
+        if (p.resumePdfUrl) {
+          viewLink.href = p.resumePdfUrl;
+          viewLink.classList.remove('hidden');
+        }
+      }
+
+      renderActivityGraph(data.activity);
+    }
+
+    async function loadStudentHome() {
+      try {
+        const res = await fetch('/api/student/home');
+        if (!res.ok) return;
+        const data = await res.json();
+        applyHomeData(data);
+      } catch (err) {}
+    }
+
+    function handleSocialChip(type) {
+      const p = cachedHomeData?.profile || {};
+      const map = { github: p.githubUrl, linkedin: p.linkedinUrl, social: p.socialUrl };
+      if (map[type]) {
+        window.open(map[type], '_blank', 'noopener,noreferrer');
+      } else {
+        openProfileModal();
+      }
+    }
+
+    function openProfileModal() {
+      const p = cachedHomeData?.profile || {};
+      document.getElementById('pf-name').value = p.fullName || '';
+      document.getElementById('pf-year').value = p.year || '';
+      document.getElementById('pf-branch').value = p.branch || '';
+      document.getElementById('pf-usn').value = p.usn || '';
+      document.getElementById('pf-phone').value = p.phone || '';
+      document.getElementById('pf-github').value = p.githubUrl || '';
+      document.getElementById('pf-linkedin').value = p.linkedinUrl || '';
+      document.getElementById('pf-social').value = p.socialUrl || '';
+      document.getElementById('pf-status').classList.add('hidden');
+      document.getElementById('profile-modal').classList.remove('hidden');
+    }
+
+    function closeProfileModal() {
+      document.getElementById('profile-modal').classList.add('hidden');
+    }
+
+    async function saveStudentProfile(e) {
+      e.preventDefault();
+      const status = document.getElementById('pf-status');
+      const res = await fetch('/api/student/profile', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          fullName: document.getElementById('pf-name').value.trim(),
+          year: document.getElementById('pf-year').value.trim(),
+          branch: document.getElementById('pf-branch').value.trim(),
+          usn: document.getElementById('pf-usn').value.trim(),
+          phone: document.getElementById('pf-phone').value.trim(),
+          githubUrl: document.getElementById('pf-github').value.trim(),
+          linkedinUrl: document.getElementById('pf-linkedin').value.trim(),
+          socialUrl: document.getElementById('pf-social').value.trim(),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        status.textContent = data.error || 'Could not save profile.';
+        status.className = 'font-label text-label-sm text-error';
+        status.classList.remove('hidden');
+        return;
+      }
+      await loadStudentHome();
+      closeProfileModal();
+    }
+
+    async function uploadStudentAvatar(input) {
+      if (!input.files || !input.files[0]) return;
+      const fd = new FormData();
+      fd.append('avatar', input.files[0]);
+      const res = await fetch('/api/student/avatar', { method: 'POST', body: fd });
+      if (res.ok) await loadStudentHome();
+    }
+
+    async function uploadResumePdf(input) {
+      const toast = document.getElementById('resume-toast');
+      if (!input.files || !input.files[0]) return;
+      const file = input.files[0];
+      if (file.size > 5 * 1024 * 1024) {
+        toast.textContent = 'File exceeds 5 MB limit.';
+        toast.className = 'font-body text-body-md text-error';
+        toast.classList.remove('hidden');
+        return;
+      }
+      toast.textContent = 'Uploading resume PDF...';
+      toast.className = 'font-body text-body-md text-primary';
+      toast.classList.remove('hidden');
+
+      const fd = new FormData();
+      fd.append('resume', file);
+      const res = await fetch('/api/student/resume-pdf', { method: 'POST', body: fd });
+      const data = await res.json();
+      if (!res.ok) {
+        toast.textContent = data.error || 'Upload failed.';
+        toast.className = 'font-body text-body-md text-error';
+        return;
+      }
+      toast.textContent = 'Resume PDF saved.';
+      await loadStudentHome();
+    }
+
+    function serializeRows(arr, fields) {
+      if (!Array.isArray(arr)) return '';
+      return arr.map((item) => fields.map((f) => item[f] || '').join(' | ')).join('\n');
+    }
+
+    function parseRows(text, fields) {
+      return String(text || '')
+        .split('\n')
+        .map((line) => line.trim())
+        .filter(Boolean)
+        .map((line) => {
+          const parts = line.split('|').map((s) => s.trim());
+          const obj = {};
+          fields.forEach((f, idx) => { obj[f] = parts[idx] || ''; });
+          return obj;
+        });
+    }
+
+    function openResumeModal() {
+      const s = cachedHomeData?.profile?.resumeSummary || {};
+      document.getElementById('rs-headline').value = s.headline || '';
+      document.getElementById('rs-objective').value = s.careerObjective || '';
+      document.getElementById('rs-tech').value = (s.technicalSkills || []).join(', ');
+      document.getElementById('rs-soft').value = (s.softSkills || []).join(', ');
+      document.getElementById('rs-projects').value = serializeRows(s.projects, ['title', 'techStack', 'description']);
+      document.getElementById('rs-certs').value = serializeRows(s.certifications, ['title', 'issuer', 'year']);
+      document.getElementById('rs-workshops').value = serializeRows(s.workshopsAttended, ['title', 'organizer', 'date']);
+      document.getElementById('rs-events').value = serializeRows(s.eventsCompetitions, ['title', 'role', 'date']);
+      document.getElementById('rs-internships').value = serializeRows(s.internships, ['company', 'role', 'duration']);
+      document.getElementById('rs-achievements').value = serializeRows(s.achievements, ['title', 'description', 'date']);
+      document.getElementById('rs-status').classList.add('hidden');
+      document.getElementById('resume-modal').classList.remove('hidden');
+    }
+
+    function closeResumeModal() {
+      document.getElementById('resume-modal').classList.add('hidden');
+    }
+
+    async function saveResumeSummary(e) {
+      e.preventDefault();
+      const status = document.getElementById('rs-status');
+      const payload = {
+        headline: document.getElementById('rs-headline').value.trim(),
+        careerObjective: document.getElementById('rs-objective').value.trim(),
+        technicalSkills: document.getElementById('rs-tech').value,
+        softSkills: document.getElementById('rs-soft').value,
+        projects: parseRows(document.getElementById('rs-projects').value, ['title', 'techStack', 'description']),
+        certifications: parseRows(document.getElementById('rs-certs').value, ['title', 'issuer', 'year']),
+        workshopsAttended: parseRows(document.getElementById('rs-workshops').value, ['title', 'organizer', 'date']),
+        eventsCompetitions: parseRows(document.getElementById('rs-events').value, ['title', 'role', 'date']),
+        internships: parseRows(document.getElementById('rs-internships').value, ['company', 'role', 'duration']),
+        achievements: parseRows(document.getElementById('rs-achievements').value, ['title', 'description', 'date']),
+      };
+
+      const res = await fetch('/api/student/resume-summary', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        status.textContent = data.error || 'Could not save summary.';
+        status.className = 'font-label text-label-sm text-error';
+        status.classList.remove('hidden');
+        return;
+      }
+      await loadStudentHome();
+      closeResumeModal();
+    }
+
+    async function toggleNotifications() {
+      const drawer = document.getElementById('notif-drawer');
+      const isHidden = drawer.classList.toggle('hidden');
+      if (isHidden) return;
+      try {
+        const res = await fetch('/api/student/notifications');
+        if (!res.ok) return;
+        const data = await res.json();
+        const list = document.getElementById('notif-list');
+        if (!data.items || !data.items.length) {
+          list.innerHTML = '<p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">No notifications yet.</p>';
+          return;
+        }
+        list.innerHTML = '';
+        data.items.forEach((n) => {
+          const item = document.createElement('div');
+          item.className = 'rounded-DEFAULT bg-surface-container-low p-gutter-sm';
+          item.innerHTML = '<p class="font-title text-label-lg text-on-surface"></p><p class="font-body text-body-md text-on-surface-variant"></p>';
+          item.querySelector('p.font-title').textContent = n.title;
+          item.querySelector('p.font-body').textContent = n.body;
+          list.appendChild(item);
+        });
+      } catch (err) {}
+    }
+
+    document.addEventListener('DOMContentLoaded', loadStudentHome);
   </script>
 
 

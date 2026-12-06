@@ -37,7 +37,7 @@ function createSupabaseServerClient(req, res) {
 }
 
 /**
- * Optional server-only admin client using SUPABASE_SECRET_KEY (never exposed to browser).
+ * Server-only admin client using SUPABASE_SECRET_KEY (never exposed to browser).
  */
 function createSupabaseAdminClient() {
   const url = process.env.SUPABASE_URL;
@@ -67,8 +67,37 @@ async function fetchUserRole(supabase, userId) {
   return data.role;
 }
 
+/**
+ * Fetches role + approval/roll metadata for the authenticated user.
+ */
+async function fetchUserAuthProfile(supabase, userId) {
+  if (!userId) return null;
+
+  const [roleRes, profileRes] = await Promise.all([
+    supabase.from('user_roles').select('role').eq('user_id', userId).maybeSingle(),
+    supabase
+      .from('user_profiles')
+      .select('email, username, full_name, roll_number, batch_year, section, approval_status, approval_source')
+      .eq('id', userId)
+      .maybeSingle(),
+  ]);
+
+  return {
+    role: roleRes.data?.role || 'student',
+    email: profileRes.data?.email || null,
+    username: profileRes.data?.username || null,
+    fullName: profileRes.data?.full_name || null,
+    rollNumber: profileRes.data?.roll_number || null,
+    batchYear: profileRes.data?.batch_year || null,
+    section: profileRes.data?.section || null,
+    approvalStatus: profileRes.data?.approval_status || 'pending',
+    approvalSource: profileRes.data?.approval_source || null,
+  };
+}
+
 module.exports = {
   createSupabaseServerClient,
   createSupabaseAdminClient,
   fetchUserRole,
+  fetchUserAuthProfile,
 };

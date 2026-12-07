@@ -12,6 +12,11 @@ const {
 const authRouter = require('./routes/auth');
 const approvalsRouter = require('./routes/approvals');
 const studentRouter = require('./routes/student');
+const clubsRouter = require('./routes/clubs');
+const facultyRouter = require('./routes/faculty');
+const recordingsRouter = require('./routes/recordings');
+const noticesRouter = require('./routes/notices');
+const campusMapRouter = require('./routes/campusMap');
 
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
@@ -22,10 +27,15 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(attachSession);
 
-// Auth, Approval & Student API routes
+// Auth, Approval, Student & Module API routes
 app.use(authRouter);
 app.use(approvalsRouter);
 app.use(studentRouter);
+app.use(clubsRouter);
+app.use(facultyRouter);
+app.use(recordingsRouter);
+app.use(noticesRouter);
+app.use(campusMapRouter);
 
 // Health check
 app.get('/api/health', (req, res) => {

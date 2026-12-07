@@ -249,131 +249,68 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </div>
 
   <script>
-    const clubsStore = [];
+    let clubsStore = [];
     let selectedClubId = null;
 
-    function toggleAddClub(btn) {
-      const form = document.getElementById('add-club-form');
-      if (!form) return;
-      const isHidden = form.classList.toggle('hidden');
-      const label = btn.querySelector('[data-design-text-token]');
-      if (label) label.textContent = isHidden ? 'Add club' : 'Close';
+    async function loadClubs() {
+      try {
+        const res = await fetch('/api/clubs');
+        if (!res.ok) return;
+        const data = await res.json();
+        clubsStore = data.clubs || [];
+        renderClubsList();
+        if (clubsStore.length > 0) {
+          openClubProfile(selectedClubId || clubsStore[0].id);
+        }
+      } catch (err) {}
     }
 
-    function previewMemberFile(input) {
-      const status = input.parentElement.querySelector('[data-photo-status]');
-      if (!status) return;
-      status.textContent = input.files && input.files[0] ? input.files[0].name.slice(0, 14) : '';
-    }
-
-    function addMemberRow() {
-      const list = document.getElementById('member-inputs-list');
-      const row = document.createElement('div');
-      row.className = 'member-input-row rounded-DEFAULT border border-outline-variant bg-surface-container-lowest p-gutter-sm flex flex-col gap-gutter-xs';
-      row.innerHTML =
-        '<div class="grid grid-cols-2 gap-gutter-xs">' +
-          '<input type="text" required data-member-name placeholder="Member name" aria-label="Core member name" class="rounded-DEFAULT border border-outline-variant bg-surface px-gutter-sm py-gutter-xs font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-0" />' +
-          '<input type="text" required data-member-role placeholder="Role & year" aria-label="Core member role and year" class="rounded-DEFAULT border border-outline-variant bg-surface px-gutter-sm py-gutter-xs font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-0" />' +
-        '</div>' +
-        '<div class="flex items-center justify-between gap-gutter-xs">' +
-          '<label class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-on-surface-variant cursor-pointer">' +
-            '<span class="material-symbols-outlined text-title-sm text-primary" aria-hidden="true">photo_camera</span>' +
-            '<span>Upload photo</span>' +
-            '<input type="file" accept="image/*" data-member-photo class="sr-only" onchange="previewMemberFile(this)" />' +
-            '<span data-photo-status class="font-mono text-mono-sm text-on-surface-variant"></span>' +
-          '</label>' +
-          '<button type="button" onclick="this.closest(\'.member-input-row\').remove()" class="font-label text-label-sm text-primary hover:underline">Remove</button>' +
-        '</div>';
-      list.appendChild(row);
-    }
-
-    function readFileAsDataUrl(file) {
-      return new Promise((resolve) => {
-        if (!file) { resolve(''); return; }
-        const reader = new FileReader();
-        reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : '');
-        reader.onerror = () => resolve('');
-        reader.readAsDataURL(file);
-      });
-    }
-
-    async function addNewClub(e) {
-      e.preventDefault();
-      const name = document.getElementById('club-name-input').value.trim();
-      const handleRaw = document.getElementById('club-handle-input').value.trim();
-      const cat = document.getElementById('club-cat-input').value;
-      const does = document.getElementById('club-does-input').value.trim();
-      const specialty = document.getElementById('club-specialty-input').value.trim();
-      const role = document.getElementById('club-role-input').value.trim();
-      if (!name || !handleRaw) return;
-
-      const handle = handleRaw.startsWith('@') ? handleRaw : '@' + handleRaw;
-      const rows = Array.from(document.querySelectorAll('#member-inputs-list .member-input-row'));
-      const members = [];
-      for (const row of rows) {
-        const mName = row.querySelector('[data-member-name]').value.trim();
-        const mRole = row.querySelector('[data-member-role]').value.trim();
-        const fileInput = row.querySelector('[data-member-photo]');
-        const photoUrl = await readFileAsDataUrl(fileInput.files && fileInput.files[0]);
-        if (mName) members.push({ name: mName, role: mRole || 'Core Member', photoUrl });
-      }
-
-      const club = {
-        id: 'club-' + Date.now(),
-        name,
-        handle,
-        cat,
-        does,
-        specialty,
-        role,
-        members,
-        requests: []
-      };
-      clubsStore.push(club);
-
+    function renderClubsList() {
+      const list = document.getElementById('clubs-list');
       const emptyEl = document.getElementById('clubs-empty');
+      Array.from(list.querySelectorAll('.club-card')).forEach((el) => el.remove());
+
+      if (clubsStore.length === 0) {
+        if (emptyEl) emptyEl.classList.remove('hidden');
+        return;
+      }
       if (emptyEl) emptyEl.classList.add('hidden');
 
-      const initials = name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
-      const catLabel = cat.charAt(0).toUpperCase() + cat.slice(1);
+      clubsStore.forEach((club) => {
+        const initials = club.name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+        const catSlug = String(club.category || 'technical').toLowerCase();
 
-      const card = document.createElement('article');
-      card.dataset.componentId = 'card-action';
-      card.dataset.componentType = 'card';
-      card.dataset.componentVariant = 'action';
-      card.dataset.category = cat;
-      card.className = 'club-card rounded-md bg-surface-container border border-outline-variant p-gutter-lg flex flex-col gap-gutter-sm cursor-pointer transition-colors hover:bg-surface-container-high';
-      card.onclick = () => openClubProfile(club.id);
-      card.innerHTML =
-        '<div class="flex items-center gap-gutter-md">' +
-          '<div data-component-id="avatar-initials" data-component-type="avatar" data-component-variant="initials" role="img" class="w-12 h-12 rounded-full bg-secondary-container text-on-secondary-container border border-outline-variant flex items-center justify-center shrink-0">' +
-            '<span data-design-text-token="title-md" class="font-title text-title-md"></span>' +
+        const card = document.createElement('article');
+        card.dataset.componentId = 'card-action';
+        card.dataset.componentType = 'card';
+        card.dataset.componentVariant = 'action';
+        card.dataset.category = catSlug;
+        card.className = 'club-card rounded-md bg-surface-container border border-outline-variant p-gutter-lg flex flex-col gap-gutter-sm cursor-pointer transition-colors hover:bg-surface-container-high';
+        card.onclick = () => openClubProfile(club.id);
+        card.innerHTML =
+          '<div class="flex items-center gap-gutter-md">' +
+            '<div data-component-id="avatar-initials" data-component-type="avatar" data-component-variant="initials" role="img" class="w-12 h-12 rounded-full bg-secondary-container text-on-secondary-container border border-outline-variant flex items-center justify-center shrink-0">' +
+              '<span data-design-text-token="title-md" class="font-title text-title-md"></span>' +
+            '</div>' +
+            '<div class="min-w-0 flex-1">' +
+              '<h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface"></h3>' +
+              '<p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary"></p>' +
+            '</div>' +
+            '<span data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-tertiary-container text-on-tertiary-container"></span>' +
           '</div>' +
-          '<div class="min-w-0 flex-1">' +
-            '<h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface"></h3>' +
-            '<p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary"></p>' +
-          '</div>' +
-          '<span data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-tertiary-container text-on-tertiary-container"></span>' +
-        '</div>' +
-        '<p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant"></p>' +
-        '<div class="flex items-center justify-between pt-gutter-xs">' +
-          '<span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">' + members.length + ' core team member(s)</span>' +
-          '<span data-design-text-token="label-lg" class="font-label text-label-lg text-primary">Open profile</span>' +
-        '</div>';
+          '<p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant"></p>' +
+          '<div class="flex items-center justify-between pt-gutter-xs">' +
+            '<span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">' + (club.members || []).length + ' core team member(s)</span>' +
+            '<span data-design-text-token="label-lg" class="font-label text-label-lg text-primary">Open profile</span>' +
+          '</div>';
 
-      card.querySelector('[data-component-type="avatar"] span').textContent = initials;
-      card.querySelector('h3').textContent = name;
-      card.querySelector('p.font-mono').textContent = handle;
-      card.querySelector('span.rounded-full').textContent = catLabel;
-      card.querySelector('p.text-on-surface-variant').textContent = does;
-
-      document.getElementById('clubs-list').appendChild(card);
-      openClubProfile(club.id);
-
-      e.target.reset();
-      e.target.classList.add('hidden');
-      const addBtnLabel = document.querySelector('[onclick="toggleAddClub(this)"] [data-design-text-token]');
-      if (addBtnLabel) addBtnLabel.textContent = 'Add club';
+        card.querySelector('[data-component-type="avatar"] span').textContent = initials;
+        card.querySelector('h3').textContent = club.name;
+        card.querySelector('p.font-mono').textContent = club.handle;
+        card.querySelector('span.rounded-full').textContent = club.category;
+        card.querySelector('p.text-on-surface-variant').textContent = club.does;
+        list.appendChild(card);
+      });
     }
 
     function openClubProfile(clubId) {
@@ -386,62 +323,83 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       document.getElementById('profile-club-name').textContent = club.name;
       document.getElementById('profile-club-handle').textContent = club.handle;
       const catEl = document.getElementById('profile-club-cat');
-      catEl.textContent = club.cat.charAt(0).toUpperCase() + club.cat.slice(1);
+      catEl.textContent = club.category;
       catEl.classList.remove('hidden');
 
       document.getElementById('profile-does').textContent = club.does || 'Not specified yet.';
       document.getElementById('profile-specialty').textContent = club.specialty || 'Not specified yet.';
-      document.getElementById('profile-role').textContent = club.role || 'Not specified yet.';
+      document.getElementById('profile-role').textContent = club.roleInCollege || 'Not specified yet.';
 
-      document.getElementById('profile-team-count').textContent = club.members.length + ' member(s)';
+      const members = club.members || [];
+      document.getElementById('profile-team-count').textContent = members.length + ' member(s)';
       const grid = document.getElementById('profile-team-grid');
       grid.innerHTML = '';
-      if (club.members.length === 0) {
+      if (members.length === 0) {
         grid.innerHTML = '<p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">No leader or core team members listed yet.</p>';
       } else {
-        club.members.forEach((m) => {
+        members.forEach((m) => {
           const item = document.createElement('div');
           item.className = 'rounded-DEFAULT border border-outline-variant bg-surface p-gutter-sm flex items-center gap-gutter-md';
-          const avatarHtml = m.photoUrl
-            ? '<img src="' + m.photoUrl + '" alt="' + m.name + '" class="w-11 h-11 rounded-full object-cover border border-outline-variant shrink-0" />'
-            : '<div class="w-11 h-11 rounded-full bg-secondary-container text-on-secondary-container border border-outline-variant flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-title-md" aria-hidden="true">person</span></div>';
-          item.innerHTML = avatarHtml +
-            '<div class="min-w-0 flex-1">' +
-              '<p data-design-text-token="title-md" class="font-title text-title-md text-on-surface truncate"></p>' +
-              '<p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant truncate"></p>' +
-            '</div>';
-          item.querySelector('p.font-title').textContent = m.name;
-          item.querySelector('p.font-label').textContent = m.role;
+          if (m.photoUrl) {
+            const img = document.createElement('img');
+            img.src = m.photoUrl;
+            img.alt = m.name;
+            img.className = 'w-11 h-11 rounded-full object-cover border border-outline-variant shrink-0';
+            item.appendChild(img);
+          } else {
+            const iconBox = document.createElement('div');
+            iconBox.className = 'w-11 h-11 rounded-full bg-secondary-container text-on-secondary-container border border-outline-variant flex items-center justify-center shrink-0';
+            iconBox.innerHTML = '<span class="material-symbols-outlined text-title-md" aria-hidden="true">person</span>';
+            item.appendChild(iconBox);
+          }
+          const textWrap = document.createElement('div');
+          textWrap.className = 'min-w-0 flex-1';
+          textWrap.innerHTML =
+            '<p data-design-text-token="title-md" class="font-title text-title-md text-on-surface truncate"></p>' +
+            '<p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant truncate"></p>';
+          textWrap.querySelector('p.font-title').textContent = m.name;
+          textWrap.querySelector('p.font-label').textContent = m.role;
+          item.appendChild(textWrap);
           grid.appendChild(item);
         });
       }
 
       const statusEl = document.getElementById('apply-status-text');
-      statusEl.textContent = club.requests.length > 0
-        ? club.requests.length + ' request(s) pending approval'
-        : 'No request submitted yet.';
+      if (club.myRequest) {
+        statusEl.textContent = 'Request ' + club.myRequest.status + ' for ' + club.name;
+      } else {
+        statusEl.textContent = 'No request submitted yet.';
+      }
 
       document.getElementById('club-profile-panel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
 
-    function submitJoinRequest(e) {
+    async function submitJoinRequest(e) {
       e.preventDefault();
       const name = document.getElementById('apply-name-input').value.trim();
       const usn = document.getElementById('apply-usn-input').value.trim();
       const note = document.getElementById('apply-note-input').value.trim();
+      const statusEl = document.getElementById('apply-status-text');
       if (!name || !usn) return;
 
-      const statusEl = document.getElementById('apply-status-text');
-      if (selectedClubId) {
-        const club = clubsStore.find((c) => c.id === selectedClubId);
-        if (club) {
-          club.requests.push({ name, usn, note });
-          statusEl.textContent = 'Pending approval for ' + club.name + ' (' + club.requests.length + ')';
-        }
-      } else {
-        statusEl.textContent = 'Request recorded · Select a club to assign';
+      if (!selectedClubId) {
+        statusEl.textContent = 'Select a club above first.';
+        return;
+      }
+
+      const res = await fetch('/api/clubs/' + selectedClubId + '/apply', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ applicantName: name, applicantUsn: usn, note }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        statusEl.textContent = data.error || 'Could not submit request.';
+        return;
       }
       e.target.reset();
+      await loadClubs();
+      statusEl.textContent = 'Request submitted · Pending club approval.';
     }
 
     function filterClubs(category, activeBtn) {
@@ -457,6 +415,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         card.classList.toggle('hidden', !match);
       });
     }
+
+    document.addEventListener('DOMContentLoaded', loadClubs);
   </script>
 
 

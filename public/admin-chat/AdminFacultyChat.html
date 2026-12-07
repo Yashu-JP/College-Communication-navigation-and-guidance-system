@@ -114,7 +114,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </a>
         <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Faculty Inbox</span>
       </div>
-      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary">@faculty_username</span>
+      <span id="faculty-header-handle" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary">@faculty_username</span>
     </header>
 
     <!-- Main Content -->
@@ -132,9 +132,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Incoming threads</h2>
           <span id="thread-count" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">0 conversations</span>
         </div>
-        <div id="student-threads-list" class="rounded-md bg-surface-container-lowest border border-outline-variant p-gutter-xl flex flex-col items-center text-center gap-gutter-xs">
-          <span class="material-symbols-outlined text-headline-md text-on-surface-variant" aria-hidden="true">inbox</span>
-          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">No student messages received yet.</p>
+        <div id="student-threads-list" class="flex flex-col gap-gutter-sm">
+          <div id="student-threads-empty" class="rounded-md bg-surface-container-lowest border border-outline-variant p-gutter-xl flex flex-col items-center text-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-headline-md text-on-surface-variant" aria-hidden="true">inbox</span>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">No student messages received yet.</p>
+          </div>
         </div>
       </section>
 
@@ -164,28 +166,100 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </div>
 
   <script>
-    function sendTeacherReply(e) {
+    let threadsStore = [];
+    let activeThread = null;
+
+    async function loadFacultyInbox() {
+      const res = await fetch('/api/admin/chat/threads');
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data.facultyUsername) {
+        document.getElementById('faculty-header-handle').textContent = data.facultyUsername;
+      }
+      threadsStore = data.threads || [];
+      document.getElementById('thread-count').textContent =
+        threadsStore.length + (threadsStore.length === 1 ? ' conversation' : ' conversations');
+
+      const list = document.getElementById('student-threads-list');
+      const empty = document.getElementById('student-threads-empty');
+      Array.from(list.querySelectorAll('button')).forEach((el) => el.remove());
+
+      if (threadsStore.length === 0) {
+        if (empty) empty.classList.remove('hidden');
+        return;
+      }
+      if (empty) empty.classList.add('hidden');
+
+      threadsStore.forEach((t) => {
+        const lastMsg = t.messages[t.messages.length - 1];
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'w-full text-left rounded-md bg-surface-container border border-outline-variant p-gutter-md flex items-center justify-between gap-gutter-sm hover:bg-tertiary-container';
+        btn.innerHTML =
+          '<div class="min-w-0 flex-1">' +
+            '<p data-design-text-token="title-md" class="font-title text-title-md text-on-surface truncate"></p>' +
+            '<p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary truncate"></p>' +
+            '<p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant truncate"></p>' +
+          '</div>' +
+          '<span class="material-symbols-outlined text-primary shrink-0" aria-hidden="true">chevron_right</span>';
+        btn.querySelector('p.font-title').textContent = t.studentName;
+        btn.querySelector('p.font-mono').textContent = t.studentMeta;
+        btn.querySelector('p.font-body').textContent = lastMsg ? lastMsg.body : '';
+        btn.onclick = () => selectThread(t.facultyId, t.studentUserId);
+        list.appendChild(btn);
+      });
+
+      if (activeThread) {
+        selectThread(activeThread.facultyId, activeThread.studentUserId);
+      } else if (threadsStore[0]) {
+        selectThread(threadsStore[0].facultyId, threadsStore[0].studentUserId);
+      }
+    }
+
+    function selectThread(facultyId, studentUserId) {
+      const t = threadsStore.find((item) => item.facultyId === facultyId && item.studentUserId === studentUserId);
+      if (!t) return;
+      activeThread = t;
+      document.getElementById('active-student-name').textContent = t.studentName;
+      document.getElementById('active-student-meta').textContent = t.studentMeta;
+
+      const box = document.getElementById('teacher-chat-messages');
+      box.innerHTML = '';
+      box.classList.remove('justify-center');
+      t.messages.forEach((m) => {
+        const isTeacher = m.senderRole === 'faculty';
+        const bubble = document.createElement('div');
+        bubble.className = isTeacher
+          ? 'self-end max-w-[85%] rounded-md bg-primary text-on-primary px-gutter-md py-gutter-sm'
+          : 'self-start max-w-[85%] rounded-md bg-surface-container-lowest border border-outline-variant text-on-surface px-gutter-md py-gutter-sm';
+        const p = document.createElement('p');
+        p.dataset.designTextToken = 'body-md';
+        p.className = 'font-body text-body-md';
+        p.textContent = m.body;
+        bubble.appendChild(p);
+        box.appendChild(bubble);
+      });
+    }
+
+    async function sendTeacherReply(e) {
       e.preventDefault();
+      if (!activeThread) return;
       const input = document.getElementById('teacher-reply-input');
       const msg = input.value.trim();
       if (!msg) return;
 
-      const box = document.getElementById('teacher-chat-messages');
-      if (box.querySelector('p.text-center')) {
-        box.innerHTML = '';
-        box.classList.remove('justify-center');
+      const res = await fetch('/api/admin/chat/' + activeThread.facultyId + '/' + activeThread.studentUserId, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ body: msg }),
+      });
+      if (res.ok) {
+        input.value = '';
+        await loadFacultyInbox();
       }
-
-      const bubble = document.createElement('div');
-      bubble.className = 'self-end max-w-[85%] rounded-md bg-primary text-on-primary px-gutter-md py-gutter-sm';
-      const p = document.createElement('p');
-      p.dataset.designTextToken = 'body-md';
-      p.className = 'font-body text-body-md';
-      p.textContent = msg;
-      bubble.appendChild(p);
-      box.appendChild(bubble);
-      input.value = '';
     }
+
+    document.addEventListener('DOMContentLoaded', loadFacultyInbox);
   </script>
 
 

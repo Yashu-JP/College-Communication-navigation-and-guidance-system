@@ -134,12 +134,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <!-- Panel 1: Sign In -->
         <form id="panel-signin" onsubmit="handleSignIn(event)" class="flex flex-col gap-gutter-md">
           <div class="flex flex-col gap-gutter-xs">
-            <label for="login-identifier" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">College email ID, username, or email</label>
-            <input id="login-identifier" type="text" required autocomplete="username" placeholder="Enter college email ID or username" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-0">
+            <label for="login-identifier" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Email ID, roll number, or username</label>
+            <input id="login-identifier" type="text" required autocomplete="username" placeholder="Enter email ID, roll number, or name" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-0">
           </div>
 
           <div class="flex flex-col gap-gutter-xs">
-            <label for="login-password" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">App password</label>
+            <div class="flex items-center justify-between gap-gutter-xs">
+              <label for="login-password" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">App password</label>
+              <button type="button" onclick="toggleStudentForgot(true)" data-design-text-token="label-sm" class="font-label text-label-sm text-primary hover:underline">Forgot password?</button>
+            </div>
             <div class="relative flex items-center">
               <input id="login-password" type="password" required autocomplete="current-password" placeholder="Enter your app password" class="w-full rounded-DEFAULT border border-outline-variant bg-surface-container-lowest pl-gutter-md pr-11 py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-0">
               <button type="button" onclick="togglePasswordVisibility(&#39;login-password&#39;, this)" aria-label="Show password" class="absolute right-2 w-8 h-8 rounded-full text-on-surface-variant hover:text-primary flex items-center justify-center">
@@ -153,31 +156,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <button type="submit" class="w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-secondary">
             <span data-design-text-token="label-lg">Sign in</span>
           </button>
-
-          <div class="flex items-center gap-gutter-sm py-gutter-xs">
-            <div class="h-px flex-1 bg-outline-variant"></div>
-            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">or</span>
-            <div class="h-px flex-1 bg-outline-variant"></div>
-          </div>
-
-          <!-- Google Account Login -->
-          <button type="button" onclick="handleGoogleLogin()" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-tertiary-container">
-            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
-              <path fill="#73070E" d="M21.8 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.5c-.2 1.2-1 2.3-2 3v2.5h3.2c1.9-1.7 3.1-4.3 3.1-7.3z"></path>
-              <path fill="#611A15" d="M12 22c2.7 0 5-.9 6.7-2.5l-3.2-2.5c-.9.6-2.1 1-3.5 1-2.7 0-4.9-1.8-5.7-4.2H3v2.6C4.7 19.8 8.1 22 12 22z"></path>
-              <path fill="#C69789" d="M6.3 13.8c-.2-.6-.3-1.2-.3-1.8s.1-1.2.3-1.8V7.6H3C2.4 9 2 10.4 2 12s.4 3 1 4.4l3.3-2.6z"></path>
-              <path fill="#73070E" d="M12 6c1.5 0 2.8.5 3.8 1.5l2.9-2.9C17 2.9 14.7 2 12 2 8.1 2 4.7 4.2 3 7.6l3.3 2.6C7.1 7.8 9.3 6 12 6z"></path>
-            </svg>
-            <span data-design-text-token="label-lg">Continue with Google</span>
-          </button>
         </form>
 
         <!-- Panel 2: Verify College Email ID & Set App Password -->
         <form id="panel-setup" onsubmit="handleAccountActivation(event)" class="hidden flex flex-col gap-gutter-md">
           <div class="flex flex-col gap-gutter-xs">
-            <label for="setup-college-email" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">College email ID</label>
+            <label for="setup-college-email" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Email ID <span class="font-body text-body-md text-on-surface-variant">(@dbit.co.in or personal)</span></label>
             <div class="flex items-center gap-gutter-xs">
-              <input id="setup-college-email" type="email" required placeholder="Official college email ID" class="flex-1 min-w-0 rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-0">
+              <input id="setup-college-email" type="email" required placeholder="College or personal email ID" class="flex-1 min-w-0 rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-0">
               <button type="button" onclick="verifyCollegeEmail()" class="inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded-full bg-secondary-container text-on-secondary-container border border-outline-variant font-label text-label-lg shrink-0 hover:bg-primary-container">
                 <span data-design-text-token="label-lg">Verify ID</span>
               </button>
@@ -196,8 +182,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </div>
 
             <div class="flex flex-col gap-gutter-xs">
-              <label for="setup-username" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Username</label>
-              <input id="setup-username" type="text" required placeholder="Choose a student username" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-0">
+              <label for="setup-username" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Full name / username</label>
+              <input id="setup-username" type="text" required placeholder="Enter your name (same names allowed)" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-0">
             </div>
 
             <div class="flex flex-col gap-gutter-xs">
@@ -221,6 +207,23 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <span data-design-text-token="label-lg">Sign up &amp; enter</span>
             </button>
           </div>
+
+          <div class="flex items-center gap-gutter-sm py-gutter-xs">
+            <div class="h-px flex-1 bg-outline-variant"></div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">or</span>
+            <div class="h-px flex-1 bg-outline-variant"></div>
+          </div>
+
+          <!-- 1st-Year / Personal Email Google Setup -->
+          <button type="button" onclick="handleGoogleLogin()" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-tertiary-container">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#73070E" d="M21.8 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.5c-.2 1.2-1 2.3-2 3v2.5h3.2c1.9-1.7 3.1-4.3 3.1-7.3z"></path>
+              <path fill="#611A15" d="M12 22c2.7 0 5-.9 6.7-2.5l-3.2-2.5c-.9.6-2.1 1-3.5 1-2.7 0-4.9-1.8-5.7-4.2H3v2.6C4.7 19.8 8.1 22 12 22z"></path>
+              <path fill="#C69789" d="M6.3 13.8c-.2-.6-.3-1.2-.3-1.8s.1-1.2.3-1.8V7.6H3C2.4 9 2 10.4 2 12s.4 3 1 4.4l3.3-2.6z"></path>
+              <path fill="#73070E" d="M12 6c1.5 0 2.8.5 3.8 1.5l2.9-2.9C17 2.9 14.7 2 12 2 8.1 2 4.7 4.2 3 7.6l3.3 2.6C7.1 7.8 9.3 6 12 6z"></path>
+            </svg>
+            <span data-design-text-token="label-lg">Continue with Google</span>
+          </button>
         </form>
       </section>
 
@@ -248,6 +251,32 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <button type="button" onclick="window.location.href='../student-home/StudentHome.html'" class="font-label text-label-sm text-primary hover:underline">Check approval status</button>
           <a href="/api/auth/logout" class="font-label text-label-sm text-on-surface-variant hover:text-primary">Sign out</a>
         </div>
+      </section>
+
+      <!-- Forgot Password Card (Email Verification Link) -->
+      <section id="student-forgot-card" class="hidden rounded-md bg-surface-container border border-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Forgot password</h2>
+          <button type="button" onclick="toggleStudentForgot(false)" class="font-label text-label-sm text-primary hover:underline">Close</button>
+        </div>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Enter your registered student email ID. We will send an email verification link to change your password.</p>
+        <form onsubmit="sendStudentForgotEmail(event)" class="flex flex-col gap-gutter-sm">
+          <input id="student-forgot-email" type="email" required placeholder="Enter your student email ID" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-0">
+          <p id="student-forgot-status" data-design-text-token="label-sm" class="hidden font-label text-label-sm"></p>
+          <button type="submit" class="w-full px-gutter-lg py-gutter-sm rounded-full bg-primary text-on-primary font-label text-label-lg hover:bg-secondary">Send verification email</button>
+        </form>
+      </section>
+
+      <!-- Reset Password Card (After Opening Email Verification Link) -->
+      <section id="student-reset-card" class="hidden rounded-md bg-surface-container border border-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+        <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Set new password</h2>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Email verified. Enter your new student app password below.</p>
+        <form onsubmit="submitStudentNewPassword(event)" class="flex flex-col gap-gutter-sm">
+          <input id="student-reset-pw" type="password" required minlength="6" placeholder="New password (min 6 characters)" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-0">
+          <input id="student-reset-confirm" type="password" required minlength="6" placeholder="Confirm new password" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-0">
+          <p id="student-reset-status" data-design-text-token="label-sm" class="hidden font-label text-label-sm"></p>
+          <button type="submit" class="w-full px-gutter-lg py-gutter-sm rounded-full bg-primary text-on-primary font-label text-label-lg hover:bg-secondary">Update password</button>
+        </form>
       </section>
 
       <div class="text-center">
@@ -437,7 +466,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     }
 
     function handleGoogleLogin() {
-      window.location.href = '/api/auth/google';
+      const rollInput = document.getElementById('setup-roll-number');
+      const roll = rollInput ? rollInput.value.trim().toUpperCase() : '';
+      const target = roll
+        ? '/api/auth/google?rollNumber=' + encodeURIComponent(roll)
+        : '/api/auth/google';
+      window.location.href = target;
     }
 
     async function submitPendingRoll(e) {
@@ -467,8 +501,87 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       }
     }
 
+    function toggleStudentForgot(show) {
+      const card = document.getElementById('student-forgot-card');
+      if (!card) return;
+      card.classList.toggle('hidden', !show);
+      if (show) {
+        const prefill = document.getElementById('login-identifier')?.value.trim();
+        const emailField = document.getElementById('student-forgot-email');
+        if (prefill && prefill.includes('@') && emailField && !emailField.value) {
+          emailField.value = prefill;
+        }
+        card.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+
+    async function sendStudentForgotEmail(e) {
+      e.preventDefault();
+      const email = document.getElementById('student-forgot-email').value.trim();
+      const status = document.getElementById('student-forgot-status');
+      if (!email) return;
+      status.textContent = 'Sending verification link...';
+      status.className = 'font-label text-label-sm text-primary';
+      status.classList.remove('hidden');
+
+      try {
+        const res = await fetch('/api/auth/forgot-password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, portal: 'student' }),
+        });
+        const data = await res.json();
+        status.textContent = res.ok ? data.message : (data.error || 'Could not send reset email.');
+        status.className = res.ok ? 'font-label text-label-sm text-success' : 'font-label text-label-sm text-error';
+      } catch (err) {
+        status.textContent = 'Network error sending reset link.';
+        status.className = 'font-label text-label-sm text-error';
+      }
+    }
+
+    async function submitStudentNewPassword(e) {
+      e.preventDefault();
+      const newPassword = document.getElementById('student-reset-pw').value;
+      const confirmPassword = document.getElementById('student-reset-confirm').value;
+      const status = document.getElementById('student-reset-status');
+      status.classList.remove('hidden');
+
+      if (newPassword !== confirmPassword) {
+        status.textContent = 'Passwords do not match.';
+        status.className = 'font-label text-label-sm text-error';
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/auth/reset-password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ newPassword, confirmPassword }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          status.textContent = data.error || 'Could not update password.';
+          status.className = 'font-label text-label-sm text-error';
+          return;
+        }
+        status.textContent = 'Password updated! Redirecting...';
+        status.className = 'font-label text-label-sm text-success';
+        window.location.href = data.redirectTo || '../student-home/StudentHome.html';
+      } catch (err) {
+        status.textContent = 'Network error updating password.';
+        status.className = 'font-label text-label-sm text-error';
+      }
+    }
+
     (async function handleQueryState() {
       const params = new URLSearchParams(window.location.search);
+      if (params.get('reset') === '1') {
+        const resetCard = document.getElementById('student-reset-card');
+        if (resetCard) resetCard.classList.remove('hidden');
+      }
+      if (params.get('tab') === 'setup') {
+        switchAuthTab('setup');
+      }
       const errCode = params.get('error');
       if (errCode) {
         const messages = {
@@ -476,8 +589,21 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           google_oauth_unavailable: 'Google Sign-In is not enabled in Supabase Auth yet.',
           oauth_exchange_failed: 'Google Sign-In verification failed. Please try again.',
           auth_callback_failed: 'Authentication callback failed. Please sign in again.',
+          invalid_roll_number: 'Enter a valid roll number like 26K038 before continuing with Google.',
+          roll_taken: 'That roll number is already registered to another student account.',
         };
-        showSignInStatus(messages[errCode] || 'Sign-in failed. Please try again.', true);
+        const msg = messages[errCode] || 'Sign-in failed. Please try again.';
+        if (errCode === 'invalid_roll_number' || errCode === 'roll_taken') {
+          switchAuthTab('setup');
+          const setupErr = document.getElementById('setup-error');
+          if (setupErr) {
+            setupErr.textContent = msg;
+            setupErr.className = 'font-label text-label-sm text-error';
+            setupErr.classList.remove('hidden');
+          }
+        } else {
+          showSignInStatus(msg, true);
+        }
       }
 
       const needsRoll = params.get('complete_roll') === '1';

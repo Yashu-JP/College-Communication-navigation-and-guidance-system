@@ -364,6 +364,40 @@ router.post('/api/student/resume-pdf', requireStudentApi, (req, res) => {
   });
 });
 
+// 4B. Delete Student Resume PDF from Storage & Database
+router.delete('/api/student/resume-pdf', requireStudentApi, async (req, res) => {
+  try {
+    const adminClient = createSupabaseAdminClient();
+    if (!adminClient) {
+      return res.status(503).json({ error: 'Storage secret key not configured.' });
+    }
+
+    const { data: studentProfile } = await adminClient
+      .from('student_profiles')
+      .select('resume_pdf_path')
+      .eq('user_id', req.auth.userId)
+      .maybeSingle();
+
+    if (studentProfile?.resume_pdf_path) {
+      await adminClient.storage.from('student-resumes').remove([studentProfile.resume_pdf_path]);
+    }
+
+    const { error } = await adminClient
+      .from('student_profiles')
+      .update({
+        resume_pdf_path: null,
+        resume_pdf_name: null,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('user_id', req.auth.userId);
+
+    if (error) return res.status(400).json({ error: error.message });
+    return res.json({ ok: true });
+  } catch (err) {
+    return res.status(500).json({ error: 'Failed to delete resume PDF.' });
+  }
+});
+
 // 5. Save Digital Resume & Development Tracker Summary (Module 4)
 router.put('/api/student/resume-summary', requireStudentApi, async (req, res) => {
   try {
@@ -488,7 +522,39 @@ router.get('/api/student/resume-export', requireStudentApi, async (req, res) => 
 
 // 7. Student Notifications Feed (aggregates real institutional updates)
 router.get('/api/student/notifications', requireStudentApi, async (req, res) => {
-  return res.json({ items: [] });
+  try {
+    const [{ data: requests }, { data: notices }] = await Promise.all([
+      req.supabase
+        .from('club_join_requests')
+        .select('id, status, reviewed_at, clubs(name)')
+        .eq('student_user_id', req.auth.userId)
+        .in('status', ['approved', 'rejected'])
+        .order('reviewed_at', { ascending: false })
+        .limit(5),
+      req.supabase
+        .from('notices')
+        .select('id, title, category, created_at')
+        .order('created_at', { ascending: false })
+        .limit(5),
+    ]);
+
+    const items = [
+      ...(requests || []).map((r) => ({
+        title: `Club request ${r.status}`,
+        body: `${r.clubs?.name || 'Club'} marked your membership request as ${r.status}.`,
+        createdAt: r.reviewed_at,
+      })),
+      ...(notices || []).map((n) => ({
+        title: `${n.category}: ${n.title}`,
+        body: 'Posted on Noticeboard',
+        createdAt: n.created_at,
+      })),
+    ].sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+
+    return res.json({ items: items.slice(0, 8) });
+  } catch (err) {
+    return res.json({ items: [] });
+  }
 });
 
 module.exports = router;

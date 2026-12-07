@@ -121,6 +121,17 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <!-- Admin Login Card -->
     <main class="my-auto py-gutter-lg flex flex-col gap-gutter-lg">
       <section class="rounded-md bg-surface-container border border-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+        <!-- Mode Switcher: Sign In / Set up Admin -->
+        <div class="grid grid-cols-2 gap-gutter-xs rounded-full bg-surface-container-low p-1 border border-outline-variant" role="tablist" aria-label="Admin authentication mode">
+          <button id="admin-tab-signin" type="button" role="tab" aria-selected="true" onclick="switchAdminTab(&#39;signin&#39;)" class="px-gutter-md py-gutter-xs rounded-full bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-lg">Sign in</span>
+          </button>
+          <button id="admin-tab-setup" type="button" role="tab" aria-selected="false" onclick="switchAdminTab(&#39;setup&#39;)" class="px-gutter-md py-gutter-xs rounded-full text-on-surface-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:text-primary">
+            <span data-design-text-token="label-lg">Set up admin</span>
+          </button>
+        </div>
+
+        <!-- Panel 1: Existing Admin / Faculty Sign In -->
         <form id="admin-login-form" onsubmit="handleAdminSignIn(event)" class="flex flex-col gap-gutter-md">
           <div class="flex flex-col gap-gutter-xs">
             <label for="admin-email" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Faculty or admin email ID</label>
@@ -129,14 +140,17 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
           <div class="flex flex-col gap-gutter-xs">
             <label for="admin-code" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Admin approval ID</label>
-            <input id="admin-code" type="text" required placeholder="Enter institutional approval code" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-mono text-mono-sm text-on-surface placeholder:text-outline focus:border-primary focus:ring-0">
+            <input id="admin-code" type="text" required placeholder="Enter institutional approval code" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-mono text-mono-sm uppercase text-on-surface placeholder:text-outline focus:border-primary focus:ring-0">
           </div>
 
           <div class="flex flex-col gap-gutter-xs">
-            <label for="admin-password" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Password</label>
+            <div class="flex items-center justify-between gap-gutter-xs">
+              <label for="admin-password" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Password</label>
+              <button type="button" onclick="toggleAdminForgot(true)" data-design-text-token="label-sm" class="font-label text-label-sm text-primary hover:underline">Forgot password?</button>
+            </div>
             <div class="relative flex items-center">
               <input id="admin-password" type="password" required autocomplete="current-password" placeholder="Enter your password" class="w-full rounded-DEFAULT border border-outline-variant bg-surface-container-lowest pl-gutter-md pr-11 py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-0">
-              <button type="button" onclick="toggleAdminPassword(this)" aria-label="Show password" class="absolute right-2 w-8 h-8 rounded-full text-on-surface-variant hover:text-primary flex items-center justify-center">
+              <button type="button" onclick="toggleAdminPassword(&#39;admin-password&#39;, this)" aria-label="Show password" class="absolute right-2 w-8 h-8 rounded-full text-on-surface-variant hover:text-primary flex items-center justify-center">
                 <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
               </button>
             </div>
@@ -147,6 +161,71 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <button type="submit" class="w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-secondary">
             <span data-design-text-token="label-lg">Enter Admin Panel</span>
           </button>
+        </form>
+
+        <!-- Panel 2: New Admin / Faculty Registration & Password Setup -->
+        <form id="admin-setup-form" onsubmit="handleAdminSetup(event)" class="hidden flex flex-col gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="admin-setup-name" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Full name</label>
+            <input id="admin-setup-name" type="text" required placeholder="e.g. Prof. Ananya Sharma" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-0">
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="admin-setup-email" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Faculty or admin email ID</label>
+            <input id="admin-setup-email" type="email" required autocomplete="email" placeholder="Enter your faculty email ID" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-0">
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="admin-setup-code" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Admin approval ID</label>
+            <input id="admin-setup-code" type="text" required placeholder="FCDBIT faculty/admin code" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-mono text-mono-sm uppercase text-on-surface placeholder:text-outline focus:border-primary focus:ring-0">
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="admin-setup-password" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Create password</label>
+            <div class="relative flex items-center">
+              <input id="admin-setup-password" type="password" required minlength="6" placeholder="Minimum 6 characters" class="w-full rounded-DEFAULT border border-outline-variant bg-surface-container-lowest pl-gutter-md pr-11 py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-0">
+              <button type="button" onclick="toggleAdminPassword(&#39;admin-setup-password&#39;, this)" aria-label="Show password" class="absolute right-2 w-8 h-8 rounded-full text-on-surface-variant hover:text-primary flex items-center justify-center">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="admin-setup-confirm" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Confirm password</label>
+            <input id="admin-setup-confirm" type="password" required minlength="6" placeholder="Re-enter password" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-0">
+          </div>
+
+          <p id="admin-setup-status" data-design-text-token="label-sm" class="hidden font-label text-label-sm text-error"></p>
+
+          <button type="submit" class="w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-secondary">
+            <span data-design-text-token="label-lg">Register &amp; enter Admin Panel</span>
+          </button>
+        </form>
+      </section>
+
+      <!-- Admin Forgot Password Card (Email Verification) -->
+      <section id="admin-forgot-card" class="hidden rounded-md bg-surface-container border border-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Forgot admin password</h2>
+          <button type="button" onclick="toggleAdminForgot(false)" class="font-label text-label-sm text-primary hover:underline">Close</button>
+        </div>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Enter your registered faculty or admin email ID to receive an email verification link.</p>
+        <form onsubmit="sendAdminForgotEmail(event)" class="flex flex-col gap-gutter-sm">
+          <input id="admin-forgot-email" type="email" required placeholder="Enter your faculty/admin email ID" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-0">
+          <p id="admin-forgot-status" data-design-text-token="label-sm" class="hidden font-label text-label-sm"></p>
+          <button type="submit" class="w-full px-gutter-lg py-gutter-sm rounded-full bg-primary text-on-primary font-label text-label-lg hover:bg-secondary">Send verification email</button>
+        </form>
+      </section>
+
+      <!-- Admin Reset Password Card -->
+      <section id="admin-reset-card" class="hidden rounded-md bg-surface-container border border-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+        <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Set new admin password</h2>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Email verified. Enter your new admin password below.</p>
+        <form onsubmit="submitAdminNewPassword(event)" class="flex flex-col gap-gutter-sm">
+          <input id="admin-reset-pw" type="password" required minlength="6" placeholder="New password (min 6 characters)" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-0">
+          <input id="admin-reset-confirm" type="password" required minlength="6" placeholder="Confirm new password" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-0">
+          <p id="admin-reset-status" data-design-text-token="label-sm" class="hidden font-label text-label-sm"></p>
+          <button type="submit" class="w-full px-gutter-lg py-gutter-sm rounded-full bg-primary text-on-primary font-label text-label-lg hover:bg-secondary">Update password</button>
         </form>
       </section>
 
@@ -168,8 +247,26 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </div>
 
   <script>
-    function toggleAdminPassword(btn) {
-      const input = document.getElementById('admin-password');
+    function switchAdminTab(mode) {
+      const isSignIn = mode === 'signin';
+      document.getElementById('admin-login-form').classList.toggle('hidden', !isSignIn);
+      document.getElementById('admin-setup-form').classList.toggle('hidden', isSignIn);
+
+      const signInBtn = document.getElementById('admin-tab-signin');
+      const setupBtn = document.getElementById('admin-tab-setup');
+      signInBtn.setAttribute('aria-selected', isSignIn ? 'true' : 'false');
+      setupBtn.setAttribute('aria-selected', isSignIn ? 'false' : 'true');
+
+      signInBtn.className = isSignIn
+        ? 'px-gutter-md py-gutter-xs rounded-full bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change'
+        : 'px-gutter-md py-gutter-xs rounded-full text-on-surface-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:text-primary';
+      setupBtn.className = !isSignIn
+        ? 'px-gutter-md py-gutter-xs rounded-full bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change'
+        : 'px-gutter-md py-gutter-xs rounded-full text-on-surface-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:text-primary';
+    }
+
+    function toggleAdminPassword(inputId, btn) {
+      const input = document.getElementById(inputId);
       const icon = btn.querySelector('span');
       if (!input || !icon) return;
       const show = input.type === 'password';
@@ -210,6 +307,131 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         }
       }
     }
+
+    async function handleAdminSetup(e) {
+      e.preventDefault();
+      const fullName = document.getElementById('admin-setup-name').value.trim();
+      const email = document.getElementById('admin-setup-email').value.trim();
+      const code = document.getElementById('admin-setup-code').value.trim();
+      const pw = document.getElementById('admin-setup-password').value;
+      const confirm = document.getElementById('admin-setup-confirm').value;
+      const status = document.getElementById('admin-setup-status');
+      if (status) status.classList.add('hidden');
+
+      if (pw !== confirm) {
+        if (status) {
+          status.textContent = 'Passwords do not match.';
+          status.classList.remove('hidden');
+        }
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/auth/admin/signup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ fullName, email, adminCode: code, password: pw, confirmPassword: confirm }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          if (status) {
+            status.textContent = data.error || 'Could not create admin account.';
+            status.classList.remove('hidden');
+          }
+          return;
+        }
+        window.location.href = data.redirectTo || '../admin-panel/AdminPanel.html';
+      } catch (err) {
+        if (status) {
+          status.textContent = 'Network error registering admin account. Please try again.';
+          status.classList.remove('hidden');
+        }
+      }
+    }
+
+    function toggleAdminForgot(show) {
+      const card = document.getElementById('admin-forgot-card');
+      if (!card) return;
+      card.classList.toggle('hidden', !show);
+      if (show) {
+        const prefill = document.getElementById('admin-email')?.value.trim();
+        const emailField = document.getElementById('admin-forgot-email');
+        if (prefill && emailField && !emailField.value) emailField.value = prefill;
+        card.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+
+    async function sendAdminForgotEmail(e) {
+      e.preventDefault();
+      const email = document.getElementById('admin-forgot-email').value.trim();
+      const status = document.getElementById('admin-forgot-status');
+      status.textContent = 'Sending verification link...';
+      status.className = 'font-label text-label-sm text-primary';
+      status.classList.remove('hidden');
+
+      try {
+        const res = await fetch('/api/auth/forgot-password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, portal: 'admin' }),
+        });
+        const data = await res.json();
+        status.textContent = res.ok ? data.message : (data.error || 'Could not send reset email.');
+        status.className = res.ok ? 'font-label text-label-sm text-success' : 'font-label text-label-sm text-error';
+      } catch (err) {
+        status.textContent = 'Network error sending verification email.';
+        status.className = 'font-label text-label-sm text-error';
+      }
+    }
+
+    async function submitAdminNewPassword(e) {
+      e.preventDefault();
+      const newPassword = document.getElementById('admin-reset-pw').value;
+      const confirmPassword = document.getElementById('admin-reset-confirm').value;
+      const status = document.getElementById('admin-reset-status');
+      status.classList.remove('hidden');
+
+      if (newPassword !== confirmPassword) {
+        status.textContent = 'Passwords do not match.';
+        status.className = 'font-label text-label-sm text-error';
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/auth/reset-password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ newPassword, confirmPassword }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          status.textContent = data.error || 'Could not update password.';
+          status.className = 'font-label text-label-sm text-error';
+          return;
+        }
+        status.textContent = 'Password updated! Entering Admin Panel...';
+        status.className = 'font-label text-label-sm text-success';
+        window.location.href = data.redirectTo || '../admin-panel/AdminPanel.html';
+      } catch (err) {
+        status.textContent = 'Network error updating password.';
+        status.className = 'font-label text-label-sm text-error';
+      }
+    }
+
+    (function handleAdminQueryState() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('reset') === '1') {
+        const card = document.getElementById('admin-reset-card');
+        if (card) card.classList.remove('hidden');
+      }
+      if (params.get('error') === 'recovery_failed') {
+        const status = document.getElementById('admin-login-status');
+        if (status) {
+          status.textContent = 'Password recovery link expired or invalid. Request a new link via Forgot password.';
+          status.classList.remove('hidden');
+        }
+      }
+    })();
   </script>
 
 

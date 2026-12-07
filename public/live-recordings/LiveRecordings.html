@@ -144,21 +144,25 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <p id="player-host" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Select a recording below to play</p>
         </div>
 
+        <video id="live-video-el" controls class="hidden w-full rounded-DEFAULT bg-on-surface max-h-56"></video>
+        <audio id="live-audio-el" class="hidden"></audio>
+        <a id="external-media-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-secondary-container text-on-secondary-container border border-outline-variant font-label text-label-sm self-start">Open linked video / Drive</a>
+
         <!-- Progress Track -->
         <div class="w-full h-1.5 rounded-full bg-surface-container-high overflow-hidden">
-          <div class="w-0 h-full rounded-full bg-primary"></div>
+          <div id="player-progress-bar" class="w-0 h-full rounded-full bg-primary transition-all"></div>
         </div>
 
         <!-- Player Controls -->
         <div class="flex items-center justify-between gap-gutter-md pt-gutter-xs">
-          <button type="button" disabled aria-label="Replay 10 seconds" class="w-9 h-9 rounded-full bg-surface-container-low text-outline flex items-center justify-center cursor-not-allowed">
+          <button id="replay-10-btn" type="button" onclick="seekPlayer(-10)" disabled aria-label="Replay 10 seconds" class="w-9 h-9 rounded-full bg-surface-container-low text-outline flex items-center justify-center cursor-not-allowed">
             <span class="material-symbols-outlined text-title-md" aria-hidden="true">replay_10</span>
           </button>
-          <button id="main-play-btn" type="button" disabled aria-label="Play session" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-xl py-gutter-sm rounded-full bg-surface-container-high text-on-surface-variant font-label text-label-lg cursor-not-allowed">
+          <button id="main-play-btn" type="button" onclick="toggleMainPlay(this)" disabled aria-label="Play session" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-xl py-gutter-sm rounded-full bg-surface-container-high text-on-surface-variant font-label text-label-lg cursor-not-allowed">
             <span class="material-symbols-outlined text-title-md" aria-hidden="true">play_arrow</span>
             <span data-design-text-token="label-lg">Play</span>
           </button>
-          <button type="button" disabled aria-label="Skip forward 10 seconds" class="w-9 h-9 rounded-full bg-surface-container-low text-outline flex items-center justify-center cursor-not-allowed">
+          <button id="forward-10-btn" type="button" onclick="seekPlayer(10)" disabled aria-label="Skip forward 10 seconds" class="w-9 h-9 rounded-full bg-surface-container-low text-outline flex items-center justify-center cursor-not-allowed">
             <span class="material-symbols-outlined text-title-md" aria-hidden="true">forward_10</span>
           </button>
         </div>
@@ -183,10 +187,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <!-- Recordings Archive (Empty State) -->
       <section class="flex flex-col gap-gutter-md">
         <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Session archive</h2>
-        <div class="rounded-md bg-surface-container-lowest border border-outline-variant p-gutter-xl flex flex-col items-center text-center gap-gutter-xs">
-          <span class="material-symbols-outlined text-headline-md text-outline" aria-hidden="true">podcasts</span>
-          <p data-design-text-token="title-md" class="font-title text-title-md text-on-surface">No recordings uploaded yet</p>
-          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Live streams, podcasts, and event replays will appear here.</p>
+        <div id="recordings-list" class="flex flex-col gap-gutter-sm">
+          <div id="recordings-empty" class="rounded-md bg-surface-container-lowest border border-outline-variant p-gutter-xl flex flex-col items-center text-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-headline-md text-outline" aria-hidden="true">podcasts</span>
+            <p data-design-text-token="title-md" class="font-title text-title-md text-on-surface">No recordings uploaded yet</p>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Live streams, podcasts, and event replays will appear here.</p>
+          </div>
         </div>
       </section>
 
@@ -218,20 +224,119 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </div>
 
   <script>
-    function loadSession(title, host, time, category) {
-      document.getElementById('player-title').textContent = title;
-      document.getElementById('player-host').textContent = host;
-      document.getElementById('player-time').textContent = time;
-      document.getElementById('player-badge').textContent = 'Now playing · ' + category;
+    let recordingsStore = [];
+    let activeMediaEl = null;
+
+    function formatSecs(sec) {
+      if (!Number.isFinite(sec)) return '00:00';
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+    }
+
+    async function loadRecordings() {
+      const res = await fetch('/api/recordings');
+      if (!res.ok) return;
+      const data = await res.json();
+      recordingsStore = data.recordings || [];
+
+      const list = document.getElementById('recordings-list');
+      const empty = document.getElementById('recordings-empty');
+      Array.from(list.querySelectorAll('article')).forEach((el) => el.remove());
+
+      if (recordingsStore.length === 0) {
+        if (empty) empty.classList.remove('hidden');
+        return;
+      }
+      if (empty) empty.classList.add('hidden');
+
+      recordingsStore.forEach((r) => {
+        const card = document.createElement('article');
+        card.dataset.mediaType = r.filterKey;
+        card.className = 'media-card rounded-md bg-surface-container border border-outline-variant p-gutter-md flex items-center justify-between gap-gutter-md cursor-pointer hover:bg-tertiary-container';
+        card.onclick = () => loadSession(r);
+        card.innerHTML =
+          '<div class="min-w-0 flex-1">' +
+            '<h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface truncate"></h3>' +
+            '<p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant truncate"></p>' +
+            '<p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary truncate"></p>' +
+          '</div>' +
+          '<span class="material-symbols-outlined text-title-lg text-primary shrink-0" aria-hidden="true">play_circle</span>';
+
+        card.querySelector('h3').textContent = r.title;
+        card.querySelector('p.font-body').textContent = r.host;
+        card.querySelector('p.font-mono').textContent = r.category + (r.duration ? ' · ' + r.duration : '');
+        list.appendChild(card);
+      });
+    }
+
+    function loadSession(rec) {
+      document.getElementById('player-title').textContent = rec.title;
+      document.getElementById('player-host').textContent = rec.host;
+      document.getElementById('player-time').textContent = '00:00 / ' + (rec.duration || '00:00');
+      document.getElementById('player-badge').textContent = 'Ready · ' + rec.category;
+
+      const videoEl = document.getElementById('live-video-el');
+      const audioEl = document.getElementById('live-audio-el');
+      const extLink = document.getElementById('external-media-link');
+      const playBtn = document.getElementById('main-play-btn');
+      const rBtn = document.getElementById('replay-10-btn');
+      const fBtn = document.getElementById('forward-10-btn');
+
+      videoEl.pause();
+      audioEl.pause();
+      videoEl.classList.add('hidden');
+      extLink.classList.add('hidden');
+      activeMediaEl = null;
+
+      if (rec.isExternal && rec.mediaUrl) {
+        extLink.href = rec.mediaUrl;
+        extLink.classList.remove('hidden');
+        [playBtn, rBtn, fBtn].forEach((b) => { b.disabled = true; });
+      } else if (rec.mediaUrl) {
+        const isVideo = String(rec.mediaMime || '').startsWith('video/') || /\.(mp4|webm)$/i.test(rec.mediaUrl);
+        activeMediaEl = isVideo ? videoEl : audioEl;
+        if (isVideo) videoEl.classList.remove('hidden');
+        activeMediaEl.src = rec.mediaUrl;
+        activeMediaEl.ontimeupdate = () => {
+          if (!activeMediaEl) return;
+          document.getElementById('player-time').textContent =
+            formatSecs(activeMediaEl.currentTime) + ' / ' + formatSecs(activeMediaEl.duration || 0);
+          const pct = activeMediaEl.duration ? Math.min(100, (activeMediaEl.currentTime / activeMediaEl.duration) * 100) : 0;
+          document.getElementById('player-progress-bar').style.width = pct + '%';
+        };
+        [playBtn, rBtn, fBtn].forEach((b) => {
+          b.disabled = false;
+          b.classList.remove('cursor-not-allowed');
+        });
+        playBtn.className = 'inline-flex items-center justify-center gap-gutter-xs px-gutter-xl py-gutter-sm rounded-full bg-primary text-on-primary font-label text-label-lg hover:bg-secondary';
+        activeMediaEl.play().catch(() => {});
+        playBtn.querySelector('.material-symbols-outlined').textContent = 'pause';
+        playBtn.querySelector('[data-design-text-token]').textContent = 'Pause';
+      }
+
+      fetch('/api/recordings/' + rec.id + '/watch', { method: 'POST' }).catch(() => {});
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    function seekPlayer(delta) {
+      if (!activeMediaEl) return;
+      activeMediaEl.currentTime = Math.max(0, activeMediaEl.currentTime + delta);
+    }
+
     function toggleMainPlay(btn) {
+      if (!activeMediaEl) return;
       const icon = btn.querySelector('.material-symbols-outlined');
       const label = btn.querySelector('[data-design-text-token]');
-      const isPlaying = icon.textContent.trim() === 'pause';
-      icon.textContent = isPlaying ? 'play_arrow' : 'pause';
-      label.textContent = isPlaying ? 'Play' : 'Pause';
+      if (activeMediaEl.paused) {
+        activeMediaEl.play();
+        icon.textContent = 'pause';
+        label.textContent = 'Pause';
+      } else {
+        activeMediaEl.pause();
+        icon.textContent = 'play_arrow';
+        label.textContent = 'Play';
+      }
     }
 
     function filterMedia(type, activeBtn) {
@@ -247,6 +352,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         card.classList.toggle('hidden', !match);
       });
     }
+
+    document.addEventListener('DOMContentLoaded', loadRecordings);
   </script>
 
 

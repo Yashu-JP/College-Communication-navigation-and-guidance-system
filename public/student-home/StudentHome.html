@@ -261,12 +261,16 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <!-- COMPONENT: button-with-icon -->
           <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" onclick="document.getElementById('resume-pdf-input').click()" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-full bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
             <span class="material-symbols-outlined text-title-md" aria-hidden="true">upload_file</span>
-            <span data-design-text-token="label-lg">Upload PDF</span>
+            <span id="resume-upload-label" data-design-text-token="label-lg">Upload PDF</span>
           </button>
           <input id="resume-pdf-input" type="file" accept="application/pdf,.pdf" class="sr-only" onchange="uploadResumePdf(this)">
           <!-- COMPONENT: button-secondary -->
           <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" onclick="openResumeModal()" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-full bg-secondary-container text-on-secondary-container border border-outline-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-primary-container">
             <span data-design-text-token="label-lg">Edit summary</span>
+          </button>
+          <button id="resume-delete-btn" type="button" onclick="deleteResumePdf()" class="hidden inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-surface-container-low text-error border border-outline-variant font-label text-label-lg hover:bg-primary-container">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">delete</span>
+            <span data-design-text-token="label-lg">Delete PDF</span>
           </button>
         </footer>
         <p id="resume-toast" class="hidden font-body text-body-md text-primary" data-design-text-token="body-md">Select a PDF file (max 5 MB) to upload.</p>
@@ -480,11 +484,23 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       const resumeStatus = document.getElementById('resume-file-status');
       const viewLink = document.getElementById('resume-view-link');
+      const uploadLabel = document.getElementById('resume-upload-label');
+      const deleteBtn = document.getElementById('resume-delete-btn');
       if (p.resumePdfName) {
         resumeStatus.textContent = p.resumePdfName;
+        if (uploadLabel) uploadLabel.textContent = 'Edit / Replace PDF';
+        if (deleteBtn) deleteBtn.classList.remove('hidden');
         if (p.resumePdfUrl) {
           viewLink.href = p.resumePdfUrl;
           viewLink.classList.remove('hidden');
+        }
+      } else {
+        resumeStatus.textContent = 'No file uploaded';
+        if (uploadLabel) uploadLabel.textContent = 'Upload PDF';
+        if (deleteBtn) deleteBtn.classList.add('hidden');
+        if (viewLink) {
+          viewLink.href = '#';
+          viewLink.classList.add('hidden');
         }
       }
 
@@ -588,6 +604,24 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         return;
       }
       toast.textContent = 'Resume PDF saved.';
+      await loadStudentHome();
+    }
+
+    async function deleteResumePdf() {
+      const toast = document.getElementById('resume-toast');
+      toast.textContent = 'Deleting resume PDF...';
+      toast.className = 'font-body text-body-md text-primary';
+      toast.classList.remove('hidden');
+
+      const res = await fetch('/api/student/resume-pdf', { method: 'DELETE' });
+      const data = await res.json();
+      if (!res.ok) {
+        toast.textContent = data.error || 'Could not delete resume PDF.';
+        toast.className = 'font-body text-body-md text-error';
+        return;
+      }
+      document.getElementById('resume-pdf-input').value = '';
+      toast.textContent = 'Resume PDF deleted from database.';
       await loadStudentHome();
     }
 

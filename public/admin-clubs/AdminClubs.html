@@ -156,15 +156,24 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <button type="button" onclick="addAdminMemberRow()" class="font-label text-label-sm text-primary hover:underline">+ Add member</button>
             </div>
             <div id="ac-members-wrap" class="flex flex-col gap-gutter-xs">
-              <div class="grid grid-cols-2 gap-gutter-xs">
-                <input type="text" required data-m-name placeholder="Leader name" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-sm py-gutter-xs font-body text-body-md text-on-surface placeholder:text-outline">
-                <input type="text" required data-m-role value="Club Leader" placeholder="Role" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-sm py-gutter-xs font-body text-body-md text-on-surface placeholder:text-outline">
+              <div class="ac-member-row rounded-DEFAULT border border-outline-variant bg-surface-container-lowest p-gutter-xs flex flex-col gap-gutter-xs">
+                <div class="grid grid-cols-2 gap-gutter-xs">
+                  <input type="text" required data-m-name placeholder="Leader name" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-sm py-gutter-xs font-body text-body-md text-on-surface placeholder:text-outline">
+                  <input type="text" required data-m-role value="Club Leader" placeholder="Role" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-sm py-gutter-xs font-body text-body-md text-on-surface placeholder:text-outline">
+                </div>
+                <label class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-on-surface-variant cursor-pointer">
+                  <span class="material-symbols-outlined text-title-sm text-primary" aria-hidden="true">photo_camera</span>
+                  <span>Upload photo</span>
+                  <input type="file" accept="image/png,image/jpeg,image/webp" data-m-photo class="sr-only">
+                </label>
               </div>
             </div>
           </div>
 
-          <div class="flex justify-end pt-gutter-xs">
-            <button type="submit" class="px-gutter-lg py-gutter-sm rounded-full bg-primary text-on-primary font-label text-label-lg hover:bg-secondary">Publish club</button>
+          <p id="ac-form-status" data-design-text-token="label-sm" class="hidden font-label text-label-sm text-primary"></p>
+          <div class="flex justify-end gap-gutter-sm pt-gutter-xs">
+            <button id="ac-cancel-edit" type="button" onclick="resetClubForm()" class="hidden px-gutter-md py-gutter-sm rounded-full bg-surface-container-low border border-outline-variant font-label text-label-sm text-on-surface-variant">Cancel edit</button>
+            <button id="ac-submit-btn" type="submit" class="px-gutter-lg py-gutter-sm rounded-full bg-primary text-on-primary font-label text-label-lg hover:bg-secondary">Publish club</button>
           </div>
         </form>
       </section>
@@ -183,8 +192,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <!-- Student Join Requests Queue -->
       <section class="flex flex-col gap-gutter-md">
         <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Student join requests</h2>
-        <div class="rounded-md bg-surface-container-lowest border border-outline-variant p-gutter-lg text-center">
-          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">No pending membership requests.</p>
+        <div id="ac-requests-list" class="flex flex-col gap-gutter-sm">
+          <div id="ac-requests-empty" class="rounded-md bg-surface-container-lowest border border-outline-variant p-gutter-lg text-center">
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">No pending membership requests.</p>
+          </div>
         </div>
       </section>
 
@@ -216,41 +227,186 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </div>
 
   <script>
-    function addAdminMemberRow() {
+    let editingClubId = null;
+    let adminClubsCache = [];
+
+    function addAdminMemberRow(nameVal = '', roleVal = '', existingPhotoPath = '') {
       const wrap = document.getElementById('ac-members-wrap');
       const row = document.createElement('div');
-      row.className = 'grid grid-cols-2 gap-gutter-xs';
-      row.innerHTML = '<input type="text" required data-m-name placeholder="Member name" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-sm py-gutter-xs font-body text-body-md text-on-surface placeholder:text-outline" /><input type="text" required data-m-role placeholder="Role" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-sm py-gutter-xs font-body text-body-md text-on-surface placeholder:text-outline" />';
+      row.className = 'ac-member-row rounded-DEFAULT border border-outline-variant bg-surface-container-lowest p-gutter-xs flex flex-col gap-gutter-xs';
+      row.dataset.existingPhotoPath = existingPhotoPath || '';
+      row.innerHTML =
+        '<div class="grid grid-cols-2 gap-gutter-xs">' +
+          '<input type="text" required data-m-name placeholder="Member name" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-sm py-gutter-xs font-body text-body-md text-on-surface placeholder:text-outline" />' +
+          '<input type="text" required data-m-role placeholder="Role" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-sm py-gutter-xs font-body text-body-md text-on-surface placeholder:text-outline" />' +
+        '</div>' +
+        '<div class="flex items-center justify-between gap-gutter-xs">' +
+          '<label class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-on-surface-variant cursor-pointer">' +
+            '<span class="material-symbols-outlined text-title-sm text-primary" aria-hidden="true">photo_camera</span>' +
+            '<span>Upload photo</span>' +
+            '<input type="file" accept="image/png,image/jpeg,image/webp" data-m-photo class="sr-only" />' +
+          '</label>' +
+          '<button type="button" onclick="this.closest(\'.ac-member-row\').remove()" class="font-label text-label-sm text-primary hover:underline">Remove</button>' +
+        '</div>';
+      row.querySelector('[data-m-name]').value = nameVal;
+      row.querySelector('[data-m-role]').value = roleVal;
       wrap.appendChild(row);
     }
 
-    function publishAdminClub(e) {
-      e.preventDefault();
-      const name = document.getElementById('ac-name').value.trim();
-      const handle = document.getElementById('ac-handle').value.trim();
-      const cat = document.getElementById('ac-cat').value;
-      const does = document.getElementById('ac-does').value.trim();
-      if (!name) return;
-
-      const empty = document.getElementById('ac-empty');
-      if (empty) empty.classList.add('hidden');
-
-      const card = document.createElement('article');
-      card.className = 'rounded-md bg-surface-container border border-outline-variant p-gutter-md flex items-center justify-between gap-gutter-md';
-      card.innerHTML =
-        '<div class="min-w-0 flex-1">' +
-          '<h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface truncate"></h3>' +
-          '<p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary truncate"></p>' +
-          '<p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant truncate"></p>' +
-        '</div>' +
-        '<button type="button" onclick="this.closest(\'article\').remove()" class="font-label text-label-sm text-primary hover:underline shrink-0">Delete</button>';
-
-      card.querySelector('h3').textContent = name + ' · ' + cat;
-      card.querySelector('p.font-mono').textContent = handle;
-      card.querySelector('p.font-body').textContent = does;
-      document.getElementById('ac-list').appendChild(card);
-      e.target.reset();
+    function resetClubForm() {
+      editingClubId = null;
+      document.getElementById('admin-club-form').reset();
+      document.getElementById('ac-submit-btn').textContent = 'Publish club';
+      document.getElementById('ac-cancel-edit').classList.add('hidden');
+      const wrap = document.getElementById('ac-members-wrap');
+      wrap.innerHTML = '';
+      addAdminMemberRow('', 'Club Leader', '');
     }
+
+    function editAdminClub(clubId) {
+      const club = adminClubsCache.find((c) => c.id === clubId);
+      if (!club) return;
+      editingClubId = clubId;
+      document.getElementById('ac-name').value = club.name;
+      document.getElementById('ac-handle').value = club.handle;
+      document.getElementById('ac-cat').value = club.category;
+      document.getElementById('ac-does').value = club.does;
+      document.getElementById('ac-specialty').value = club.specialty;
+      document.getElementById('ac-role').value = club.roleInCollege;
+
+      const wrap = document.getElementById('ac-members-wrap');
+      wrap.innerHTML = '';
+      if (club.members && club.members.length) {
+        club.members.forEach((m) => addAdminMemberRow(m.name, m.role, m.photoPath || ''));
+      } else {
+        addAdminMemberRow('', 'Club Leader', '');
+      }
+      document.getElementById('ac-submit-btn').textContent = 'Update club';
+      document.getElementById('ac-cancel-edit').classList.remove('hidden');
+      document.getElementById('admin-club-form').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    async function loadAdminClubs() {
+      const res = await fetch('/api/admin/clubs');
+      if (!res.ok) return;
+      const data = await res.json();
+      adminClubsCache = data.clubs || [];
+
+      const list = document.getElementById('ac-list');
+      const empty = document.getElementById('ac-empty');
+      Array.from(list.querySelectorAll('article')).forEach((el) => el.remove());
+
+      if (adminClubsCache.length === 0) {
+        if (empty) empty.classList.remove('hidden');
+      } else {
+        if (empty) empty.classList.add('hidden');
+        adminClubsCache.forEach((club) => {
+          const card = document.createElement('article');
+          card.className = 'rounded-md bg-surface-container border border-outline-variant p-gutter-md flex items-center justify-between gap-gutter-md';
+          card.innerHTML =
+            '<div class="min-w-0 flex-1">' +
+              '<h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface truncate"></h3>' +
+              '<p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary truncate"></p>' +
+              '<p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant truncate"></p>' +
+            '</div>' +
+            '<div class="flex items-center gap-gutter-sm shrink-0">' +
+              '<button type="button" class="edit-club-btn font-label text-label-sm text-secondary hover:underline">Edit</button>' +
+              '<button type="button" class="del-club-btn font-label text-label-sm text-primary hover:underline">Delete</button>' +
+            '</div>';
+          card.querySelector('h3').textContent = club.name + ' · ' + club.category;
+          card.querySelector('p.font-mono').textContent = club.handle;
+          card.querySelector('p.font-body').textContent = club.does;
+          card.querySelector('.edit-club-btn').onclick = () => editAdminClub(club.id);
+          card.querySelector('.del-club-btn').onclick = async () => {
+            await fetch('/api/admin/clubs/' + club.id, { method: 'DELETE' });
+            loadAdminClubs();
+          };
+          list.appendChild(card);
+        });
+      }
+
+      const reqList = document.getElementById('ac-requests-list');
+      const reqEmpty = document.getElementById('ac-requests-empty');
+      Array.from(reqList.querySelectorAll('article')).forEach((el) => el.remove());
+      const pending = (data.requests || []).filter((r) => r.status === 'pending');
+
+      if (pending.length === 0) {
+        if (reqEmpty) reqEmpty.classList.remove('hidden');
+      } else {
+        if (reqEmpty) reqEmpty.classList.add('hidden');
+        pending.forEach((r) => {
+          const card = document.createElement('article');
+          card.className = 'rounded-md bg-surface-container border border-outline-variant p-gutter-md flex items-center justify-between gap-gutter-sm';
+          card.innerHTML =
+            '<div class="min-w-0 flex-1">' +
+              '<p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary truncate"></p>' +
+              '<p data-design-text-token="title-md" class="font-title text-title-md text-on-surface truncate"></p>' +
+              '<p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant truncate"></p>' +
+            '</div>' +
+            '<div class="flex items-center gap-gutter-xs shrink-0">' +
+              '<button type="button" class="app-btn px-gutter-md py-gutter-xs rounded-full bg-primary text-on-primary font-label text-label-sm">Approve</button>' +
+              '<button type="button" class="rej-btn px-gutter-md py-gutter-xs rounded-full bg-surface-container-low border border-outline-variant text-on-surface-variant font-label text-label-sm">Reject</button>' +
+            '</div>';
+          card.querySelector('p.font-mono').textContent = (r.clubs?.name || 'Club') + ' · ' + r.applicant_usn;
+          card.querySelector('p.font-title').textContent = r.applicant_name;
+          card.querySelector('p.font-body').textContent = r.note || 'No note provided';
+          card.querySelector('.app-btn').onclick = () => decideClubRequest(r.id, 'approved');
+          card.querySelector('.rej-btn').onclick = () => decideClubRequest(r.id, 'rejected');
+          reqList.appendChild(card);
+        });
+      }
+    }
+
+    async function decideClubRequest(requestId, decision) {
+      await fetch('/api/admin/clubs/requests/' + requestId + '/decision', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ decision }),
+      });
+      loadAdminClubs();
+    }
+
+    async function publishAdminClub(e) {
+      e.preventDefault();
+      const status = document.getElementById('ac-form-status');
+      const fd = new FormData();
+      if (editingClubId) fd.append('id', editingClubId);
+      fd.append('name', document.getElementById('ac-name').value.trim());
+      fd.append('handle', document.getElementById('ac-handle').value.trim());
+      fd.append('category', document.getElementById('ac-cat').value);
+      fd.append('does', document.getElementById('ac-does').value.trim());
+      fd.append('specialty', document.getElementById('ac-specialty').value.trim());
+      fd.append('roleInCollege', document.getElementById('ac-role').value.trim());
+
+      const rows = Array.from(document.querySelectorAll('#ac-members-wrap .ac-member-row'));
+      const members = [];
+      rows.forEach((row, idx) => {
+        const name = row.querySelector('[data-m-name]').value.trim();
+        const role = row.querySelector('[data-m-role]').value.trim();
+        const fileInput = row.querySelector('[data-m-photo]');
+        members.push({ name, role, existingPhotoPath: row.dataset.existingPhotoPath || '' });
+        if (fileInput?.files?.[0]) {
+          fd.append('memberPhoto_' + idx, fileInput.files[0]);
+        }
+      });
+      fd.append('members', JSON.stringify(members));
+
+      const res = await fetch('/api/admin/clubs', { method: 'POST', body: fd });
+      const data = await res.json();
+      if (!res.ok) {
+        status.textContent = data.error || 'Could not save club.';
+        status.className = 'font-label text-label-sm text-error';
+        status.classList.remove('hidden');
+        return;
+      }
+      status.textContent = editingClubId ? 'Club updated.' : 'Club published.';
+      status.className = 'font-label text-label-sm text-success';
+      status.classList.remove('hidden');
+      resetClubForm();
+      loadAdminClubs();
+    }
+
+    document.addEventListener('DOMContentLoaded', loadAdminClubs);
   </script>
 
 

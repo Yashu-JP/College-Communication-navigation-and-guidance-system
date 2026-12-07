@@ -148,15 +148,17 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
         <!-- Empty 2D Metro Canvas -->
         <div class="w-full rounded-DEFAULT bg-surface-container-lowest border border-outline-variant p-gutter-sm">
-          <svg viewBox="0 0 340 220" class="w-full h-auto" role="img" aria-label="Empty 2D campus map canvas awaiting verified stops">
+          <svg id="campus-map-svg" viewBox="0 0 340 220" class="w-full h-auto" role="img" aria-label="2D campus map canvas">
             <line x1="0" y1="55" x2="340" y2="55" stroke="#E8E4E1" stroke-width="1"></line>
             <line x1="0" y1="110" x2="340" y2="110" stroke="#E8E4E1" stroke-width="1"></line>
             <line x1="0" y1="165" x2="340" y2="165" stroke="#E8E4E1" stroke-width="1"></line>
             <line x1="85" y1="0" x2="85" y2="220" stroke="#E8E4E1" stroke-width="1"></line>
             <line x1="170" y1="0" x2="170" y2="220" stroke="#E8E4E1" stroke-width="1"></line>
             <line x1="255" y1="0" x2="255" y2="220" stroke="#E8E4E1" stroke-width="1"></line>
-            <text x="170" y="106" text-anchor="middle" font-family="Lato, sans-serif" font-size="11" font-weight="700" fill="#58413F">2D Campus Map Canvas</text>
-            <text x="170" y="124" text-anchor="middle" font-family="Lato, sans-serif" font-size="9" fill="#8C716E">Add verified campus blocks and stops to display</text>
+            <g id="map-dynamic-layer">
+              <text x="170" y="106" text-anchor="middle" font-family="Lato, sans-serif" font-size="11" font-weight="700" fill="#58413F">2D Campus Map Canvas</text>
+              <text x="170" y="124" text-anchor="middle" font-family="Lato, sans-serif" font-size="9" fill="#8C716E">Add verified campus blocks and stops to display</text>
+            </g>
           </svg>
         </div>
 
@@ -171,9 +173,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <!-- Quick Line Directory (Empty State) -->
       <section class="flex flex-col gap-gutter-md">
         <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Campus stops</h2>
-        <div class="rounded-md bg-surface-container-lowest border border-outline-variant p-gutter-xl flex flex-col items-center text-center gap-gutter-xs">
-          <span class="material-symbols-outlined text-headline-md text-outline" aria-hidden="true">map</span>
-          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">No stops added yet.</p>
+        <div id="stops-list" class="flex flex-col gap-gutter-sm">
+          <div id="stops-empty" class="rounded-md bg-surface-container-lowest border border-outline-variant p-gutter-xl flex flex-col items-center text-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-headline-md text-outline" aria-hidden="true">map</span>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">No stops added yet.</p>
+          </div>
         </div>
       </section>
 
@@ -205,11 +209,100 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </div>
 
   <script>
+    const LINE_COLORS = {
+      Academic: '#73070E',
+      Branches: '#611A15',
+      'Student Life': '#C69789',
+    };
+
     function selectStop(title, tag, desc) {
       document.getElementById('spot-title').textContent = title;
       document.getElementById('spot-tag').textContent = tag;
       document.getElementById('spot-desc').textContent = desc;
     }
+
+    async function loadCampusMap() {
+      const res = await fetch('/api/map/stops');
+      if (!res.ok) return;
+      const data = await res.json();
+      const stops = data.stops || [];
+
+      const list = document.getElementById('stops-list');
+      const empty = document.getElementById('stops-empty');
+      const svgLayer = document.getElementById('map-dynamic-layer');
+      Array.from(list.querySelectorAll('button')).forEach((el) => el.remove());
+
+      if (stops.length === 0) {
+        if (empty) empty.classList.remove('hidden');
+        return;
+      }
+      if (empty) empty.classList.add('hidden');
+      svgLayer.innerHTML = '';
+
+      const byLine = { Academic: [], Branches: [], 'Student Life': [] };
+      stops.forEach((s) => {
+        if (byLine[s.line]) byLine[s.line].push(s);
+      });
+
+      Object.entries(byLine).forEach(([lineName, lineStops]) => {
+        if (lineStops.length >= 2) {
+          const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+          poly.setAttribute('fill', 'none');
+          poly.setAttribute('stroke', LINE_COLORS[lineName] || '#73070E');
+          poly.setAttribute('stroke-width', '3');
+          poly.setAttribute('points', lineStops.map((s) => s.x_coord + ',' + s.y_coord).join(' '));
+          svgLayer.appendChild(poly);
+        }
+      });
+
+      stops.forEach((s) => {
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.setAttribute('style', 'cursor:pointer;');
+        g.onclick = () => selectStop(s.name, s.line + ' Line', s.description);
+
+        const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        c.setAttribute('cx', s.x_coord);
+        c.setAttribute('cy', s.y_coord);
+        c.setAttribute('r', '6');
+        c.setAttribute('fill', '#FFFFFF');
+        c.setAttribute('stroke', LINE_COLORS[s.line] || '#73070E');
+        c.setAttribute('stroke-width', '3');
+
+        const t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        t.setAttribute('x', s.x_coord);
+        t.setAttribute('y', Math.max(14, s.y_coord - 10));
+        t.setAttribute('text-anchor', 'middle');
+        t.setAttribute('font-family', 'Lato, sans-serif');
+        t.setAttribute('font-size', '9');
+        t.setAttribute('font-weight', '700');
+        t.setAttribute('fill', '#1C1B1A');
+        t.textContent = s.name;
+
+        g.appendChild(c);
+        g.appendChild(t);
+        svgLayer.appendChild(g);
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'w-full text-left rounded-md bg-surface-container border border-outline-variant p-gutter-md flex items-center justify-between gap-gutter-md hover:bg-tertiary-container';
+        btn.onclick = () => selectStop(s.name, s.line + ' Line', s.description);
+        btn.innerHTML =
+          '<div class="min-w-0 flex-1">' +
+            '<h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface truncate"></h3>' +
+            '<p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary truncate"></p>' +
+            '<p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant truncate"></p>' +
+          '</div>' +
+          '<span class="material-symbols-outlined text-primary shrink-0" aria-hidden="true">place</span>';
+        btn.querySelector('h3').textContent = s.name;
+        btn.querySelector('p.font-mono').textContent = s.line + ' Line';
+        btn.querySelector('p.font-body').textContent = s.description;
+        list.appendChild(btn);
+      });
+
+      selectStop(stops[0].name, stops[0].line + ' Line', stops[0].description);
+    }
+
+    document.addEventListener('DOMContentLoaded', loadCampusMap);
   </script>
 
 

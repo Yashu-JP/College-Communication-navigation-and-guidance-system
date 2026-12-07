@@ -136,23 +136,32 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <span class="material-symbols-outlined text-title-lg text-primary" aria-hidden="true">post_add</span>
         </div>
 
-        <form onsubmit="publishNotice(event)" class="flex flex-col gap-gutter-sm">
+        <form id="admin-notice-form" onsubmit="publishNotice(event)" class="flex flex-col gap-gutter-sm">
           <input id="an-title" type="text" required placeholder="Notice title" aria-label="Notice title" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-0">
-          <select id="an-cat" aria-label="Notice category" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface focus:border-primary focus:ring-0">
-            <option value="Circular">Circular</option>
-            <option value="Exam">Exam</option>
-            <option value="Event">Event</option>
-          </select>
+          <div class="grid grid-cols-2 gap-gutter-sm">
+            <select id="an-cat" aria-label="Notice category" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface focus:border-primary focus:ring-0">
+              <option value="Circular">Circular</option>
+              <option value="Exam">Exam</option>
+              <option value="Event">Event</option>
+            </select>
+            <select id="an-status" aria-label="Schedule status" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface focus:border-primary focus:ring-0">
+              <option value="upcoming">Upcoming</option>
+              <option value="ongoing">Ongoing</option>
+              <option value="circular">Circular</option>
+            </select>
+          </div>
           <textarea id="an-body" rows="3" required placeholder="Announcement details..." aria-label="Announcement details" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-0"></textarea>
 
           <label class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm cursor-pointer">
             <span id="an-file-label" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant truncate">Attach circular PDF or image</span>
             <span data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-secondary-container text-on-secondary-container shrink-0">Upload</span>
-            <input id="an-file" type="file" accept=".pdf,image/*" class="sr-only" onchange="document.getElementById(&#39;an-file-label&#39;).textContent = this.files[0] ? this.files[0].name : &#39;Attach circular PDF or image&#39;">
+            <input id="an-file" type="file" accept=".pdf,image/*" class="sr-only" onchange="removeNoticeAttachment = false; document.getElementById(&#39;an-file-label&#39;).textContent = this.files[0] ? this.files[0].name : &#39;Attach circular PDF or image&#39;">
           </label>
+          <button id="an-remove-file-btn" type="button" onclick="markRemoveNoticeAttachment()" class="hidden self-start font-label text-label-sm text-error hover:underline">Remove current attachment</button>
 
-          <div class="flex justify-end pt-gutter-xs">
-            <button type="submit" class="px-gutter-lg py-gutter-sm rounded-full bg-primary text-on-primary font-label text-label-lg hover:bg-secondary">Post notice</button>
+          <div class="flex justify-end gap-gutter-sm pt-gutter-xs">
+            <button id="an-cancel-edit" type="button" onclick="resetNoticeForm()" class="hidden px-gutter-md py-gutter-sm rounded-full bg-surface-container-low border border-outline-variant font-label text-label-sm text-on-surface-variant">Cancel edit</button>
+            <button id="an-submit-btn" type="submit" class="px-gutter-lg py-gutter-sm rounded-full bg-primary text-on-primary font-label text-label-lg hover:bg-secondary">Post notice</button>
           </div>
         </form>
       </section>
@@ -196,34 +205,108 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </div>
 
   <script>
-    function publishNotice(e) {
-      e.preventDefault();
-      const title = document.getElementById('an-title').value.trim();
-      const cat = document.getElementById('an-cat').value;
-      const body = document.getElementById('an-body').value.trim();
-      const file = document.getElementById('an-file').files[0];
-      if (!title) return;
+    let editingNoticeId = null;
+    let removeNoticeAttachment = false;
+    let adminNoticesCache = [];
 
+    function markRemoveNoticeAttachment() {
+      removeNoticeAttachment = true;
+      document.getElementById('an-file').value = '';
+      document.getElementById('an-file-label').textContent = 'Attachment will be removed';
+      document.getElementById('an-remove-file-btn').classList.add('hidden');
+    }
+
+    function resetNoticeForm() {
+      editingNoticeId = null;
+      removeNoticeAttachment = false;
+      document.getElementById('admin-notice-form').reset();
+      document.getElementById('an-file-label').textContent = 'Attach circular PDF or image';
+      document.getElementById('an-remove-file-btn').classList.add('hidden');
+      document.getElementById('an-cancel-edit').classList.add('hidden');
+      document.getElementById('an-submit-btn').textContent = 'Post notice';
+    }
+
+    function editAdminNotice(noticeId) {
+      const n = adminNoticesCache.find((item) => item.id === noticeId);
+      if (!n) return;
+      editingNoticeId = n.id;
+      removeNoticeAttachment = false;
+      document.getElementById('an-title').value = n.title || '';
+      document.getElementById('an-cat').value = n.category || 'Circular';
+      document.getElementById('an-status').value = n.event_status || 'upcoming';
+      document.getElementById('an-body').value = n.body || '';
+      document.getElementById('an-file').value = '';
+      document.getElementById('an-file-label').textContent = n.attachment_name || 'Attach circular PDF or image';
+      document.getElementById('an-remove-file-btn').classList.toggle('hidden', !n.attachment_name);
+      document.getElementById('an-cancel-edit').classList.remove('hidden');
+      document.getElementById('an-submit-btn').textContent = 'Update notice';
+      document.getElementById('admin-notice-form').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    async function loadAdminNotices() {
+      const res = await fetch('/api/admin/notices');
+      if (!res.ok) return;
+      const data = await res.json();
+      const list = document.getElementById('an-list');
       const empty = document.getElementById('an-empty');
+      Array.from(list.querySelectorAll('article')).forEach((el) => el.remove());
+
+      const items = data.notices || [];
+      adminNoticesCache = items;
+      if (items.length === 0) {
+        if (empty) empty.classList.remove('hidden');
+        return;
+      }
       if (empty) empty.classList.add('hidden');
 
-      const card = document.createElement('article');
-      card.className = 'rounded-md bg-surface-container border border-outline-variant p-gutter-md flex items-start justify-between gap-gutter-md';
-      card.innerHTML =
-        '<div class="min-w-0 flex-1">' +
-          '<span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary"></span>' +
-          '<h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface"></h3>' +
-          '<p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant"></p>' +
-        '</div>' +
-        '<button type="button" onclick="this.closest(\'article\').remove()" class="font-label text-label-sm text-primary hover:underline shrink-0">Delete</button>';
+      items.forEach((n) => {
+        const card = document.createElement('article');
+        card.className = 'rounded-md bg-surface-container border border-outline-variant p-gutter-md flex items-start justify-between gap-gutter-md';
+        card.innerHTML =
+          '<div class="min-w-0 flex-1">' +
+            '<span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary"></span>' +
+            '<h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface"></h3>' +
+            '<p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant"></p>' +
+          '</div>' +
+          '<div class="flex items-center gap-gutter-sm shrink-0">' +
+            '<button type="button" class="edit-notice-btn font-label text-label-sm text-secondary hover:underline">Edit</button>' +
+            '<button type="button" class="del-notice-btn font-label text-label-sm text-primary hover:underline">Delete</button>' +
+          '</div>';
 
-      card.querySelector('span').textContent = cat + (file ? ' · ' + file.name : '');
-      card.querySelector('h3').textContent = title;
-      card.querySelector('p').textContent = body;
-      document.getElementById('an-list').appendChild(card);
-      e.target.reset();
-      document.getElementById('an-file-label').textContent = 'Attach circular PDF or image';
+        card.querySelector('span').textContent =
+          n.category + ' · ' + n.event_status + (n.attachment_name ? ' · ' + n.attachment_name : '');
+        card.querySelector('h3').textContent = n.title;
+        card.querySelector('p').textContent = n.body;
+        card.querySelector('.edit-notice-btn').onclick = () => editAdminNotice(n.id);
+        card.querySelector('.del-notice-btn').onclick = async () => {
+          await fetch('/api/admin/notices/' + n.id, { method: 'DELETE' });
+          if (editingNoticeId === n.id) resetNoticeForm();
+          loadAdminNotices();
+        };
+        list.appendChild(card);
+      });
     }
+
+    async function publishNotice(e) {
+      e.preventDefault();
+      const fd = new FormData();
+      if (editingNoticeId) fd.append('id', editingNoticeId);
+      if (removeNoticeAttachment) fd.append('removeAttachment', 'true');
+      fd.append('title', document.getElementById('an-title').value.trim());
+      fd.append('category', document.getElementById('an-cat').value);
+      fd.append('eventStatus', document.getElementById('an-status').value);
+      fd.append('body', document.getElementById('an-body').value.trim());
+      const file = document.getElementById('an-file').files[0];
+      if (file) fd.append('attachment', file);
+
+      const res = await fetch('/api/admin/notices', { method: 'POST', body: fd });
+      if (res.ok) {
+        resetNoticeForm();
+        loadAdminNotices();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadAdminNotices);
   </script>
 
 

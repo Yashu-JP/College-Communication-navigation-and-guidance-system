@@ -129,12 +129,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Degrees, portfolios, and private campus messaging without sharing phone numbers.</p>
       </section>
 
-      <!-- Faculty List (Empty State) -->
+      <!-- Faculty Search & List -->
       <section class="flex flex-col gap-gutter-md">
-        <div class="rounded-md bg-surface-container-lowest border border-outline-variant p-gutter-xl flex flex-col items-center text-center gap-gutter-xs">
-          <span class="material-symbols-outlined text-headline-md text-outline" aria-hidden="true">school</span>
-          <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">No faculty profiles yet</h2>
-          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Verified teacher degrees and portfolios will appear here.</p>
+        <input id="faculty-search" type="search" oninput="renderFacultyList()" placeholder="Search by name, department, or @username" aria-label="Search faculty" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-0">
+        <div id="faculty-list" class="flex flex-col gap-gutter-sm">
+          <div id="faculty-empty" class="rounded-md bg-surface-container-lowest border border-outline-variant p-gutter-xl flex flex-col items-center text-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-headline-md text-outline" aria-hidden="true">school</span>
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">No faculty profiles yet</h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Verified teacher degrees and portfolios will appear here.</p>
+          </div>
         </div>
       </section>
 
@@ -188,26 +191,129 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </div>
 
   <script>
-    function openChat(name, dept) {
+    let facultyStore = [];
+    let activeFacultyId = null;
+
+    async function loadFaculty() {
+      const res = await fetch('/api/faculty');
+      if (!res.ok) return;
+      const data = await res.json();
+      facultyStore = data.faculty || [];
+      renderFacultyList();
+    }
+
+    function renderFacultyList() {
+      const list = document.getElementById('faculty-list');
+      const empty = document.getElementById('faculty-empty');
+      const q = (document.getElementById('faculty-search')?.value || '').trim().toLowerCase();
+      Array.from(list.querySelectorAll('article')).forEach((el) => el.remove());
+
+      const filtered = facultyStore.filter((f) =>
+        !q || [f.name, f.department, f.designation, f.username].some((v) => String(v || '').toLowerCase().includes(q))
+      );
+
+      if (filtered.length === 0) {
+        if (empty) empty.classList.remove('hidden');
+        return;
+      }
+      if (empty) empty.classList.add('hidden');
+
+      filtered.forEach((f) => {
+        const card = document.createElement('article');
+        card.className = 'rounded-md bg-surface-container border border-outline-variant p-gutter-lg flex flex-col gap-gutter-sm';
+        card.innerHTML =
+          '<div class="flex items-start justify-between gap-gutter-sm">' +
+            '<div class="min-w-0 flex-1">' +
+              '<h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface truncate"></h3>' +
+              '<p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant truncate"></p>' +
+              '<p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary truncate"></p>' +
+            '</div>' +
+            '<button type="button" class="msg-btn px-gutter-md py-gutter-xs rounded-full bg-primary text-on-primary font-label text-label-sm shrink-0 hover:bg-secondary">Message</button>' +
+          '</div>' +
+          '<div class="links-row flex flex-wrap items-center gap-gutter-sm pt-gutter-xs border-t border-outline-variant"></div>';
+
+        card.querySelector('h3').textContent = f.name;
+        card.querySelector('p.font-body').textContent = f.designation + ' · ' + f.department;
+        card.querySelector('p.font-mono').textContent = f.username;
+        card.querySelector('.msg-btn').onclick = () => openChat(f.id, f.name, f.department);
+
+        const linksRow = card.querySelector('.links-row');
+        const links = [
+          ['CV / Resume', f.resumePdfUrl],
+          ['LinkedIn', f.linkedinUrl],
+          ['GitHub', f.githubUrl],
+          ['Link', f.socialUrl],
+        ].filter(([, url]) => Boolean(url));
+
+        if (links.length === 0) {
+          linksRow.classList.add('hidden');
+        } else {
+          links.forEach(([label, url]) => {
+            const a = document.createElement('a');
+            a.href = url;
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+            a.className = 'font-label text-label-sm text-primary hover:underline';
+            a.textContent = label;
+            linksRow.appendChild(a);
+          });
+        }
+        list.appendChild(card);
+      });
+    }
+
+    async function openChat(facultyId, name, dept) {
+      activeFacultyId = facultyId;
       document.getElementById('chat-recipient').textContent = name;
       document.getElementById('chat-dept').textContent = dept + ' · Phone hidden';
       document.getElementById('chat-box').scrollIntoView({ behavior: 'smooth' });
+      await loadChatHistory();
     }
-    function sendMsg(e) {
+
+    async function loadChatHistory() {
+      if (!activeFacultyId) return;
+      const box = document.getElementById('chat-messages');
+      const res = await fetch('/api/chat/' + activeFacultyId);
+      if (!res.ok) return;
+      const data = await res.json();
+      const msgs = data.messages || [];
+      box.innerHTML = '';
+      if (msgs.length === 0) {
+        box.innerHTML = '<p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-center">No messages yet.</p>';
+        return;
+      }
+      msgs.forEach((m) => {
+        const isStudent = m.sender_role === 'student';
+        const bubble = document.createElement('div');
+        bubble.className = isStudent
+          ? 'self-end max-w-[85%] rounded-md bg-primary text-on-primary px-gutter-md py-gutter-sm'
+          : 'self-start max-w-[85%] rounded-md bg-surface-container border border-outline-variant text-on-surface px-gutter-md py-gutter-sm';
+        const p = document.createElement('p');
+        p.className = 'font-body text-body-md';
+        p.textContent = m.body;
+        bubble.appendChild(p);
+        box.appendChild(bubble);
+      });
+    }
+
+    async function sendMsg(e) {
       e.preventDefault();
+      if (!activeFacultyId) return;
       const input = document.getElementById('chat-input');
       const val = input.value.trim();
       if (!val) return;
-      const box = document.getElementById('chat-messages');
-      const bubble = document.createElement('div');
-      bubble.className = 'self-end max-w-[85%] rounded-md bg-primary text-on-primary px-gutter-md py-gutter-sm';
-      const p = document.createElement('p');
-      p.className = 'font-body text-body-md';
-      p.textContent = val;
-      bubble.appendChild(p);
-      box.appendChild(bubble);
-      input.value = '';
+      const res = await fetch('/api/chat/' + activeFacultyId, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ body: val }),
+      });
+      if (res.ok) {
+        input.value = '';
+        await loadChatHistory();
+      }
     }
+
+    document.addEventListener('DOMContentLoaded', loadFaculty);
   </script>
 
 

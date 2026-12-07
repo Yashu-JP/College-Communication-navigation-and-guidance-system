@@ -142,8 +142,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </section>
 
       <!-- Notices List (Empty State) -->
-      <section class="flex flex-col gap-gutter-md">
-        <div class="rounded-md bg-surface-container-lowest border border-outline-variant p-gutter-xl flex flex-col items-center text-center gap-gutter-xs">
+      <section id="notices-list" class="flex flex-col gap-gutter-md">
+        <div id="notices-empty" class="rounded-md bg-surface-container-lowest border border-outline-variant p-gutter-xl flex flex-col items-center text-center gap-gutter-xs">
           <span class="material-symbols-outlined text-headline-md text-outline" aria-hidden="true">campaign</span>
           <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">No notices posted yet</h2>
           <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Ongoing and upcoming college events will appear here.</p>
@@ -178,6 +178,51 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </div>
 
   <script>
+    async function loadNotices() {
+      const res = await fetch('/api/notices');
+      if (!res.ok) return;
+      const data = await res.json();
+      const list = document.getElementById('notices-list');
+      const empty = document.getElementById('notices-empty');
+      Array.from(list.querySelectorAll('article')).forEach((el) => el.remove());
+
+      const items = data.notices || [];
+      if (items.length === 0) {
+        if (empty) empty.classList.remove('hidden');
+        return;
+      }
+      if (empty) empty.classList.add('hidden');
+
+      items.forEach((n) => {
+        const card = document.createElement('article');
+        card.dataset.noticeType = n.eventStatus;
+        card.className = 'notice-card rounded-md bg-surface-container border border-outline-variant p-gutter-lg flex flex-col gap-gutter-sm';
+        card.innerHTML =
+          '<div class="flex items-center justify-between gap-gutter-sm">' +
+            '<span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary"></span>' +
+            '<span data-design-text-token="label-sm" class="status-pill font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-tertiary-container text-on-tertiary-container"></span>' +
+          '</div>' +
+          '<h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface"></h2>' +
+          '<p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant"></p>';
+
+        card.querySelector('span.font-mono').textContent = n.category;
+        card.querySelector('.status-pill').textContent = n.eventStatus;
+        card.querySelector('h2').textContent = n.title;
+        card.querySelector('p').textContent = n.body;
+
+        if (n.attachmentUrl) {
+          const a = document.createElement('a');
+          a.href = n.attachmentUrl;
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          a.className = 'font-label text-label-sm text-primary hover:underline self-start';
+          a.textContent = 'View attachment: ' + (n.attachmentName || 'File');
+          card.appendChild(a);
+        }
+        list.appendChild(card);
+      });
+    }
+
     function filterNotices(type, activeBtn) {
       document.querySelectorAll('.notice-filter').forEach((b) => {
         const isActive = b === activeBtn;
@@ -191,6 +236,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         card.classList.toggle('hidden', !match);
       });
     }
+
+    document.addEventListener('DOMContentLoaded', loadNotices);
   </script>
 
 

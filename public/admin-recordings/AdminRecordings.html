@@ -148,10 +148,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </div>
 
           <label class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm cursor-pointer">
-            <span id="ar-file-label" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant truncate">Select video or audio file</span>
+            <span id="ar-file-label" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant truncate">Select file (max 50 MB) or paste link below</span>
             <span data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-secondary-container text-on-secondary-container shrink-0">Choose file</span>
-            <input id="ar-file" type="file" accept="video/*,audio/*" class="sr-only" onchange="document.getElementById(&#39;ar-file-label&#39;).textContent = this.files[0] ? this.files[0].name : &#39;Select video or audio file&#39;">
+            <input id="ar-file" type="file" accept="video/mp4,video/webm,audio/*" class="sr-only" onchange="document.getElementById(&#39;ar-file-label&#39;).textContent = this.files[0] ? this.files[0].name : &#39;Select file (max 50 MB) or paste link below&#39;">
           </label>
+          <input id="ar-url" type="url" placeholder="Or paste Drive / YouTube / video URL (for 50MB+ videos)" aria-label="External video URL" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-0">
+          <p id="ar-status" data-design-text-token="label-sm" class="hidden font-label text-label-sm text-primary"></p>
 
           <div class="flex justify-end pt-gutter-xs">
             <button type="submit" class="px-gutter-lg py-gutter-sm rounded-full bg-primary text-on-primary font-label text-label-lg hover:bg-secondary">Upload &amp; publish</button>
@@ -198,32 +200,74 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </div>
 
   <script>
-    function publishRecording(e) {
-      e.preventDefault();
-      const title = document.getElementById('ar-title').value.trim();
-      const cat = document.getElementById('ar-cat').value;
-      const dur = document.getElementById('ar-dur').value.trim();
-      const file = document.getElementById('ar-file').files[0];
-      if (!title) return;
-
+    async function loadAdminRecordings() {
+      const res = await fetch('/api/admin/recordings');
+      if (!res.ok) return;
+      const data = await res.json();
+      const list = document.getElementById('ar-list');
       const empty = document.getElementById('ar-empty');
+      Array.from(list.querySelectorAll('article')).forEach((el) => el.remove());
+      const items = data.recordings || [];
+
+      if (items.length === 0) {
+        if (empty) empty.classList.remove('hidden');
+        return;
+      }
       if (empty) empty.classList.add('hidden');
 
-      const card = document.createElement('article');
-      card.className = 'rounded-md bg-surface-container border border-outline-variant p-gutter-md flex items-center justify-between gap-gutter-md';
-      card.innerHTML =
-        '<div class="min-w-0 flex-1">' +
-          '<h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface truncate"></h3>' +
-          '<p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary truncate"></p>' +
-        '</div>' +
-        '<button type="button" onclick="this.closest(\'article\').remove()" class="font-label text-label-sm text-primary hover:underline shrink-0">Delete</button>';
+      items.forEach((r) => {
+        const card = document.createElement('article');
+        card.className = 'rounded-md bg-surface-container border border-outline-variant p-gutter-md flex items-center justify-between gap-gutter-md';
+        card.innerHTML =
+          '<div class="min-w-0 flex-1">' +
+            '<h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface truncate"></h3>' +
+            '<p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary truncate"></p>' +
+          '</div>' +
+          '<button type="button" class="del-rec-btn font-label text-label-sm text-primary hover:underline shrink-0">Delete</button>';
 
-      card.querySelector('h3').textContent = title;
-      card.querySelector('p').textContent = cat + (dur ? ' · ' + dur : '') + (file ? ' · ' + file.name : '');
-      document.getElementById('ar-list').appendChild(card);
-      e.target.reset();
-      document.getElementById('ar-file-label').textContent = 'Select video or audio file';
+        card.querySelector('h3').textContent = r.title;
+        card.querySelector('p').textContent =
+          r.category +
+          (r.duration ? ' · ' + r.duration : '') +
+          (r.media_name ? ' · ' + r.media_name : r.external_url ? ' · External URL' : '');
+        card.querySelector('.del-rec-btn').onclick = async () => {
+          await fetch('/api/admin/recordings/' + r.id, { method: 'DELETE' });
+          loadAdminRecordings();
+        };
+        list.appendChild(card);
+      });
     }
+
+    async function publishRecording(e) {
+      e.preventDefault();
+      const status = document.getElementById('ar-status');
+      const fd = new FormData();
+      fd.append('title', document.getElementById('ar-title').value.trim());
+      fd.append('category', document.getElementById('ar-cat').value);
+      fd.append('duration', document.getElementById('ar-dur').value.trim());
+      fd.append('externalUrl', document.getElementById('ar-url').value.trim());
+      const file = document.getElementById('ar-file').files[0];
+      if (file) fd.append('media', file);
+
+      status.textContent = 'Publishing...';
+      status.className = 'font-label text-label-sm text-primary';
+      status.classList.remove('hidden');
+
+      const res = await fetch('/api/admin/recordings', { method: 'POST', body: fd });
+      const data = await res.json();
+      if (!res.ok) {
+        status.textContent = data.error || 'Upload failed.';
+        status.className = 'font-label text-label-sm text-error';
+        return;
+      }
+      status.textContent = 'Published.';
+      status.className = 'font-label text-label-sm text-success';
+      e.target.reset();
+      document.getElementById('ar-file-label').textContent = 'Select file (max 50 MB) or paste link below';
+      loadAdminRecordings();
+    }
+
+    document.addEventListener('DOMContentLoaded', loadAdminRecordings);
   </script>
 
 

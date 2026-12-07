@@ -143,13 +143,17 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </div>
         </div>
         <div class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest p-gutter-sm">
-          <svg viewBox="0 0 340 160" class="w-full h-auto" role="img" aria-label="2D Campus Map Canvas">
-            <line x1="0" y1="53" x2="340" y2="53" stroke="#E8E4E1" stroke-width="1"></line>
-            <line x1="0" y1="106" x2="340" y2="106" stroke="#E8E4E1" stroke-width="1"></line>
-            <line x1="113" y1="0" x2="113" y2="160" stroke="#E8E4E1" stroke-width="1"></line>
-            <line x1="226" y1="0" x2="226" y2="160" stroke="#E8E4E1" stroke-width="1"></line>
-            <text x="170" y="78" text-anchor="middle" font-family="Lato, sans-serif" font-size="11" font-weight="700" fill="#58413F">2D Campus Map Canvas</text>
-            <text x="170" y="96" text-anchor="middle" font-family="Lato, sans-serif" font-size="9" fill="#58413F">Add verified blocks below</text>
+          <svg id="am-svg-preview" onclick="pickMapCoordinates(event)" viewBox="0 0 340 220" class="w-full h-auto cursor-crosshair" role="img" aria-label="2D Campus Map Canvas">
+            <line x1="0" y1="55" x2="340" y2="55" stroke="#E8E4E1" stroke-width="1"></line>
+            <line x1="0" y1="110" x2="340" y2="110" stroke="#E8E4E1" stroke-width="1"></line>
+            <line x1="0" y1="165" x2="340" y2="165" stroke="#E8E4E1" stroke-width="1"></line>
+            <line x1="85" y1="0" x2="85" y2="220" stroke="#E8E4E1" stroke-width="1"></line>
+            <line x1="170" y1="0" x2="170" y2="220" stroke="#E8E4E1" stroke-width="1"></line>
+            <line x1="255" y1="0" x2="255" y2="220" stroke="#E8E4E1" stroke-width="1"></line>
+            <g id="am-svg-layer">
+              <text x="170" y="106" text-anchor="middle" font-family="Lato, sans-serif" font-size="11" font-weight="700" fill="#58413F">2D Campus Map Canvas</text>
+              <text x="170" y="124" text-anchor="middle" font-family="Lato, sans-serif" font-size="9" fill="#58413F">Tap map to set stop coordinates</text>
+            </g>
           </svg>
         </div>
       </section>
@@ -165,6 +169,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <option value="Student Life">Student Life Line</option>
           </select>
           <input id="am-desc" type="text" required placeholder="Departments or facilities at this stop" aria-label="Stop description" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-0">
+          <div class="grid grid-cols-2 gap-gutter-sm">
+            <input id="am-x" type="number" min="20" max="320" value="170" placeholder="X (20-320)" aria-label="X coordinate" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-mono text-mono-sm text-on-surface">
+            <input id="am-y" type="number" min="20" max="200" value="110" placeholder="Y (20-200)" aria-label="Y coordinate" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-mono text-mono-sm text-on-surface">
+          </div>
           <div class="flex justify-end pt-gutter-xs">
             <button type="submit" class="px-gutter-lg py-gutter-sm rounded-full bg-primary text-on-primary font-label text-label-lg hover:bg-secondary">Add stop</button>
           </div>
@@ -210,30 +218,85 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </div>
 
   <script>
-    function publishStop(e) {
-      e.preventDefault();
-      const name = document.getElementById('am-name').value.trim();
-      const line = document.getElementById('am-line').value;
-      const desc = document.getElementById('am-desc').value.trim();
-      if (!name) return;
+    const AM_LINE_COLORS = { Academic: '#73070E', Branches: '#611A15', 'Student Life': '#C69789' };
 
-      const empty = document.getElementById('am-empty');
-      if (empty) empty.classList.add('hidden');
-
-      const card = document.createElement('article');
-      card.className = 'rounded-md bg-surface-container border border-outline-variant p-gutter-md flex items-center justify-between gap-gutter-md';
-      card.innerHTML =
-        '<div class="min-w-0 flex-1">' +
-          '<h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface truncate"></h3>' +
-          '<p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant truncate"></p>' +
-        '</div>' +
-        '<button type="button" onclick="this.closest(\'article\').remove()" class="font-label text-label-sm text-primary hover:underline shrink-0">Delete</button>';
-
-      card.querySelector('h3').textContent = name + ' · ' + line;
-      card.querySelector('p').textContent = desc;
-      document.getElementById('am-list').appendChild(card);
-      e.target.reset();
+    function pickMapCoordinates(evt) {
+      const svg = document.getElementById('am-svg-preview');
+      const rect = svg.getBoundingClientRect();
+      const x = Math.min(320, Math.max(20, Math.round(((evt.clientX - rect.left) / rect.width) * 340)));
+      const y = Math.min(200, Math.max(20, Math.round(((evt.clientY - rect.top) / rect.height) * 220)));
+      document.getElementById('am-x').value = x;
+      document.getElementById('am-y').value = y;
     }
+
+    async function loadAdminStops() {
+      const res = await fetch('/api/admin/map/stops');
+      if (!res.ok) return;
+      const data = await res.json();
+      const stops = data.stops || [];
+      const list = document.getElementById('am-list');
+      const empty = document.getElementById('am-empty');
+      const svgLayer = document.getElementById('am-svg-layer');
+      Array.from(list.querySelectorAll('article')).forEach((el) => el.remove());
+
+      if (stops.length === 0) {
+        if (empty) empty.classList.remove('hidden');
+        return;
+      }
+      if (empty) empty.classList.add('hidden');
+      svgLayer.innerHTML = '';
+
+      stops.forEach((s) => {
+        const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        c.setAttribute('cx', s.x_coord);
+        c.setAttribute('cy', s.y_coord);
+        c.setAttribute('r', '5');
+        c.setAttribute('fill', '#FFFFFF');
+        c.setAttribute('stroke', AM_LINE_COLORS[s.line] || '#73070E');
+        c.setAttribute('stroke-width', '3');
+        svgLayer.appendChild(c);
+
+        const card = document.createElement('article');
+        card.className = 'rounded-md bg-surface-container border border-outline-variant p-gutter-md flex items-center justify-between gap-gutter-md';
+        card.innerHTML =
+          '<div class="min-w-0 flex-1">' +
+            '<h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface truncate"></h3>' +
+            '<p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant truncate"></p>' +
+          '</div>' +
+          '<button type="button" class="del-stop-btn font-label text-label-sm text-primary hover:underline shrink-0">Delete</button>';
+
+        card.querySelector('h3').textContent = s.name + ' · ' + s.line + ' (' + s.x_coord + ',' + s.y_coord + ')';
+        card.querySelector('p').textContent = s.description;
+        card.querySelector('.del-stop-btn').onclick = async () => {
+          await fetch('/api/admin/map/stops/' + s.id, { method: 'DELETE' });
+          loadAdminStops();
+        };
+        list.appendChild(card);
+      });
+    }
+
+    async function publishStop(e) {
+      e.preventDefault();
+      const res = await fetch('/api/admin/map/stops', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: document.getElementById('am-name').value.trim(),
+          line: document.getElementById('am-line').value,
+          description: document.getElementById('am-desc').value.trim(),
+          xCoord: Number(document.getElementById('am-x').value),
+          yCoord: Number(document.getElementById('am-y').value),
+        }),
+      });
+      if (res.ok) {
+        e.target.reset();
+        document.getElementById('am-x').value = 170;
+        document.getElementById('am-y').value = 110;
+        loadAdminStops();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadAdminStops);
   </script>
 
 

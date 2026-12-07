@@ -177,18 +177,24 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <p data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Resume / CV (PDF)</p>
               <p id="fac-resume-status" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant truncate">No resume uploaded yet.</p>
             </div>
-            <label class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-secondary-container text-on-secondary-container border border-outline-variant font-label text-label-sm cursor-pointer shrink-0 hover:bg-primary-container">
-              <span class="material-symbols-outlined text-title-md" aria-hidden="true">upload_file</span>
-              <span>Upload</span>
-              <input id="fac-resume-file" type="file" accept=".pdf,application/pdf" class="sr-only" onchange="updateResumeLabel(this)">
-            </label>
+            <div class="flex items-center gap-gutter-xs shrink-0">
+              <button id="fac-resume-del-btn" type="button" onclick="deleteFacultyResume()" class="hidden inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-surface-container-low text-error border border-outline-variant font-label text-label-sm hover:bg-primary-container">Delete CV</button>
+              <label class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-secondary-container text-on-secondary-container border border-outline-variant font-label text-label-sm cursor-pointer hover:bg-primary-container">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">upload_file</span>
+                <span id="fac-resume-btn-label">Upload</span>
+                <input id="fac-resume-file" type="file" accept=".pdf,application/pdf" class="sr-only" onchange="updateResumeLabel(this)">
+              </label>
+            </div>
           </div>
 
           <div class="flex items-center justify-between gap-gutter-sm pt-gutter-xs">
             <span id="fac-save-status" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Portfolio not saved yet.</span>
-            <button type="submit" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full bg-primary text-on-primary font-label text-label-lg hover:bg-secondary">
-              <span data-design-text-token="label-lg">Save portfolio</span>
-            </button>
+            <div class="flex items-center gap-gutter-xs">
+              <button id="fac-cancel-edit" type="button" onclick="resetFacultyForm()" class="hidden px-gutter-md py-gutter-sm rounded-full bg-surface-container-low border border-outline-variant font-label text-label-sm text-on-surface-variant">Cancel edit</button>
+              <button type="submit" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full bg-primary text-on-primary font-label text-label-lg hover:bg-secondary">
+                <span id="fac-submit-label" data-design-text-token="label-lg">Save portfolio</span>
+              </button>
+            </div>
           </div>
         </form>
       </section>
@@ -335,45 +341,140 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </div>
 
   <script>
+    let editingFacultyId = null;
+    let facultyCache = [];
+
     function updateResumeLabel(input) {
       const label = document.getElementById('fac-resume-status');
       if (!label) return;
       label.textContent = input.files && input.files[0] ? input.files[0].name : 'No resume uploaded yet.';
     }
 
-    function saveFacultyProfile(e) {
-      e.preventDefault();
-      const name = document.getElementById('fac-name-input').value.trim();
-      const usernameRaw = document.getElementById('fac-username-input').value.trim();
-      const dept = document.getElementById('fac-dept-input').value.trim();
-      const role = document.getElementById('fac-role-input').value.trim();
-      const fileInput = document.getElementById('fac-resume-file');
-      const fileName = fileInput.files && fileInput.files[0] ? fileInput.files[0].name : 'Portfolio only (no PDF)';
-      if (!name || !dept) return;
-
-      const username = usernameRaw ? (usernameRaw.startsWith('@') ? usernameRaw : '@' + usernameRaw) : '';
-      const emptyEl = document.getElementById('faculty-saved-empty');
-      if (emptyEl) emptyEl.classList.add('hidden');
-
-      const card = document.createElement('article');
-      card.className = 'rounded-md bg-surface-container border border-outline-variant p-gutter-md flex items-center justify-between gap-gutter-md';
-      card.innerHTML =
-        '<div class="min-w-0 flex-1">' +
-          '<h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface truncate"></h3>' +
-          '<p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant truncate"></p>' +
-          '<p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary truncate"></p>' +
-        '</div>' +
-        '<button type="button" onclick="this.closest(\'article\').remove()" class="font-label text-label-sm text-primary hover:underline shrink-0">Delete</button>';
-
-      card.querySelector('h3').textContent = name + ' · ' + dept;
-      card.querySelector('p.font-body').textContent = role + (username ? ' · ' + username : '');
-      card.querySelector('p.font-mono').textContent = fileName;
-
-      document.getElementById('faculty-saved-list').appendChild(card);
-      document.getElementById('fac-save-status').textContent = 'Portfolio saved.';
-      e.target.reset();
+    function resetFacultyForm() {
+      editingFacultyId = null;
+      document.getElementById('faculty-profile-form').reset();
       document.getElementById('fac-resume-status').textContent = 'No resume uploaded yet.';
+      document.getElementById('fac-resume-btn-label').textContent = 'Upload';
+      document.getElementById('fac-resume-del-btn').classList.add('hidden');
+      document.getElementById('fac-cancel-edit').classList.add('hidden');
+      document.getElementById('fac-submit-label').textContent = 'Save portfolio';
     }
+
+    function editFacultyPortfolio(facultyId) {
+      const f = facultyCache.find((item) => item.id === facultyId);
+      if (!f) return;
+      editingFacultyId = f.id;
+      document.getElementById('fac-name-input').value = f.name || '';
+      document.getElementById('fac-username-input').value = f.username || '';
+      document.getElementById('fac-dept-input').value = f.department || '';
+      document.getElementById('fac-role-input').value = f.designation || '';
+      document.getElementById('fac-linkedin-input').value = f.linkedin_url || '';
+      document.getElementById('fac-github-input').value = f.github_url || '';
+      document.getElementById('fac-social-input').value = f.social_url || '';
+      document.getElementById('fac-resume-file').value = '';
+      document.getElementById('fac-resume-status').textContent = f.resume_pdf_name || 'No resume uploaded yet.';
+      document.getElementById('fac-resume-btn-label').textContent = f.resume_pdf_name ? 'Edit / Replace' : 'Upload';
+      document.getElementById('fac-resume-del-btn').classList.toggle('hidden', !f.resume_pdf_name);
+      document.getElementById('fac-cancel-edit').classList.remove('hidden');
+      document.getElementById('fac-submit-label').textContent = 'Update portfolio';
+      document.getElementById('fac-save-status').textContent = 'Editing ' + (f.name || 'portfolio');
+      document.getElementById('faculty-profile-form').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    async function deleteFacultyResume(targetId) {
+      const id = targetId || editingFacultyId;
+      if (!id) return;
+      const res = await fetch('/api/admin/faculty/' + id + '/resume', { method: 'DELETE' });
+      if (!res.ok) return;
+      if (editingFacultyId === id) {
+        document.getElementById('fac-resume-file').value = '';
+        document.getElementById('fac-resume-status').textContent = 'No resume uploaded yet.';
+        document.getElementById('fac-resume-btn-label').textContent = 'Upload';
+        document.getElementById('fac-resume-del-btn').classList.add('hidden');
+      }
+      document.getElementById('fac-save-status').textContent = 'Resume PDF deleted from database.';
+      loadFacultyPortfolios();
+    }
+
+    async function loadFacultyPortfolios() {
+      const list = document.getElementById('faculty-saved-list');
+      const emptyEl = document.getElementById('faculty-saved-empty');
+      try {
+        const res = await fetch('/api/admin/faculty');
+        if (!res.ok) return;
+        const data = await res.json();
+        const items = data.faculty || [];
+        facultyCache = items;
+        Array.from(list.querySelectorAll('article')).forEach((el) => el.remove());
+
+        if (items.length === 0) {
+          if (emptyEl) emptyEl.classList.remove('hidden');
+          return;
+        }
+        if (emptyEl) emptyEl.classList.add('hidden');
+
+        items.forEach((f) => {
+          const card = document.createElement('article');
+          card.className = 'rounded-md bg-surface-container border border-outline-variant p-gutter-md flex items-center justify-between gap-gutter-md';
+          card.innerHTML =
+            '<div class="min-w-0 flex-1">' +
+              '<h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface truncate"></h3>' +
+              '<p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant truncate"></p>' +
+              '<p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary truncate"></p>' +
+            '</div>' +
+            '<div class="flex items-center gap-gutter-sm shrink-0">' +
+              '<button type="button" class="edit-fac-btn font-label text-label-sm text-secondary hover:underline">Edit</button>' +
+              (f.resume_pdf_name ? '<button type="button" class="del-cv-btn font-label text-label-sm text-error hover:underline">Delete CV</button>' : '') +
+              '<button type="button" class="del-fac-btn font-label text-label-sm text-primary hover:underline">Delete</button>' +
+            '</div>';
+
+          card.querySelector('h3').textContent = f.name + ' · ' + f.department;
+          card.querySelector('p.font-body').textContent = f.designation + (f.username ? ' · ' + f.username : '');
+          card.querySelector('p.font-mono').textContent = f.resume_pdf_name || 'Portfolio only (no PDF)';
+          card.querySelector('.edit-fac-btn').onclick = () => editFacultyPortfolio(f.id);
+          const delCvBtn = card.querySelector('.del-cv-btn');
+          if (delCvBtn) delCvBtn.onclick = () => deleteFacultyResume(f.id);
+          card.querySelector('.del-fac-btn').onclick = async () => {
+            await fetch('/api/admin/faculty/' + f.id, { method: 'DELETE' });
+            if (editingFacultyId === f.id) resetFacultyForm();
+            loadFacultyPortfolios();
+          };
+          list.appendChild(card);
+        });
+      } catch (err) {}
+    }
+
+    async function saveFacultyProfile(e) {
+      e.preventDefault();
+      const statusEl = document.getElementById('fac-save-status');
+      const fd = new FormData();
+      if (editingFacultyId) fd.append('id', editingFacultyId);
+      fd.append('name', document.getElementById('fac-name-input').value.trim());
+      fd.append('username', document.getElementById('fac-username-input').value.trim());
+      fd.append('department', document.getElementById('fac-dept-input').value.trim());
+      fd.append('designation', document.getElementById('fac-role-input').value.trim());
+      fd.append('linkedinUrl', document.getElementById('fac-linkedin-input').value.trim());
+      fd.append('githubUrl', document.getElementById('fac-github-input').value.trim());
+      fd.append('socialUrl', document.getElementById('fac-social-input').value.trim());
+
+      const fileInput = document.getElementById('fac-resume-file');
+      if (fileInput.files && fileInput.files[0]) {
+        fd.append('resume', fileInput.files[0]);
+      }
+
+      const res = await fetch('/api/admin/faculty', { method: 'POST', body: fd });
+      const data = await res.json();
+      if (!res.ok) {
+        statusEl.textContent = data.error || 'Could not save portfolio.';
+        return;
+      }
+
+      statusEl.textContent = editingFacultyId ? 'Portfolio updated.' : 'Portfolio saved.';
+      resetFacultyForm();
+      loadFacultyPortfolios();
+    }
+
+    document.addEventListener('DOMContentLoaded', loadFacultyPortfolios);
 
     let currentPendingIds = [];
 

@@ -16,6 +16,13 @@ function matchesSectionAssignment(assignments, batchYear, section) {
   );
 }
 
+function canFacultyReviewStudent(allAssignments, myAssignments, st) {
+  // If no section Class Teacher is assigned for this batch/section yet, route to the present teacher
+  const hasExplicitOwner = matchesSectionAssignment(allAssignments || [], st.batch_year, st.section);
+  if (!hasExplicitOwner) return true;
+  return matchesSectionAssignment(myAssignments || [], st.batch_year, st.section);
+}
+
 // 1. Get pending student roll-number requests scoped to caller's role & assigned sections
 router.get('/api/admin/approvals/pending', requireAdminApi, async (req, res) => {
   try {
@@ -44,7 +51,6 @@ router.get('/api/admin/approvals/pending', requireAdminApi, async (req, res) => 
       .from('user_profiles')
       .select('id, email, username, roll_number, batch_year, section, approval_status, created_at')
       .eq('approval_status', 'pending')
-      .not('roll_number', 'is', null)
       .order('created_at', { ascending: true });
 
     if (pendingError) {
@@ -53,9 +59,7 @@ router.get('/api/admin/approvals/pending', requireAdminApi, async (req, res) => 
 
     const filteredStudents = isSuperAdmin
       ? pendingStudents
-      : pendingStudents.filter((st) =>
-          matchesSectionAssignment(myAssignments, st.batch_year, st.section)
-        );
+      : pendingStudents.filter((st) => canFacultyReviewStudent(allAssignments, myAssignments, st));
 
     return res.json({
       role: req.auth.role,
@@ -99,12 +103,12 @@ router.post('/api/admin/approvals/:studentId/decision', requireAdminApi, async (
     }
 
     if (req.auth.role !== 'admin') {
-      const { data: myAssignments } = await adminClient
+      const { data: allAssignments } = await adminClient
         .from('section_approvers')
-        .select('batch_year, section')
-        .eq('teacher_user_id', req.auth.userId);
+        .select('batch_year, section, teacher_user_id');
+      const myAssignments = (allAssignments || []).filter((a) => a.teacher_user_id === req.auth.userId);
 
-      if (!matchesSectionAssignment(myAssignments || [], student.batch_year, student.section)) {
+      if (!canFacultyReviewStudent(allAssignments || [], myAssignments, student)) {
         return res.status(403).json({
           error: `Forbidden: You are not assigned as the Class Teacher for ${student.batch_year || ''} Section ${student.section || ''}.`,
         });
@@ -157,13 +161,13 @@ router.post('/api/admin/approvals/bulk-approve', requireAdminApi, async (req, re
 
     let allowedIds = (targets || []).map((t) => t.id);
     if (req.auth.role !== 'admin') {
-      const { data: myAssignments } = await adminClient
+      const { data: allAssignments } = await adminClient
         .from('section_approvers')
-        .select('batch_year, section')
-        .eq('teacher_user_id', req.auth.userId);
+        .select('batch_year, section, teacher_user_id');
+      const myAssignments = (allAssignments || []).filter((a) => a.teacher_user_id === req.auth.userId);
 
       allowedIds = (targets || [])
-        .filter((t) => matchesSectionAssignment(myAssignments || [], t.batch_year, t.section))
+        .filter((t) => canFacultyReviewStudent(allAssignments || [], myAssignments, t))
         .map((t) => t.id);
 
       if (allowedIds.length === 0) {
@@ -325,6 +329,87 @@ router.post('/api/admin/approval-codes', requireSuperAdminApi, async (req, res) 
     return res.json({ ok: true, codeEntry: data });
   } catch (err) {
     return res.status(500).json({ error: 'Failed to register faculty approval code.' });
+  }
+});
+
+// 8. Admin/Faculty live notifications feed (student approvals + club join requests + student chats)
+router.get('/api/admin/notifications', requireAdminApi, async (req, res) => {
+  try {
+    const adminClient = createSupabaseAdminClient();
+    if (!adminClient) return res.json({ items: [] });
+
+    const isSuperAdmin = req.auth.role === 'admin';
+    const [{ data: allAssignments }, { data: pendingStudents }, { data: clubRequests }, { data: myProfiles }] =
+      await Promise.all([
+        adminClient.from('section_approvers').select('batch_year, section, teacher_user_id'),
+        adminClient
+          .from('user_profiles')
+          .select('id, email, roll_number, batch_year, section, created_at')
+          .eq('approval_status', 'pending')
+          .order('created_at', { ascending: false })
+          .limit(10),
+        adminClient
+          .from('club_join_requests')
+          .select('id, applicant_name, applicant_usn, created_at, clubs(name)')
+          .eq('status', 'pending')
+          .order('created_at', { ascending: false })
+          .limit(10),
+        adminClient
+          .from('faculty_profiles')
+          .select('id')
+          .eq('owner_user_id', req.auth.userId),
+      ]);
+
+    const myAssignments = isSuperAdmin
+      ? allAssignments || []
+      : (allAssignments || []).filter((a) => a.teacher_user_id === req.auth.userId);
+
+    const visibleStudents = isSuperAdmin
+      ? pendingStudents || []
+      : (pendingStudents || []).filter((st) => canFacultyReviewStudent(allAssignments || [], myAssignments, st));
+
+    const items = [];
+    visibleStudents.forEach((st) => {
+      items.push({
+        title: `Student access request (${st.roll_number || 'Roll pending'})`,
+        body: `${st.email}${st.section ? ` · Section ${st.section}` : ''}`,
+        createdAt: st.created_at,
+        href: '../admin-panel/AdminPanel.html#pending-students-list',
+      });
+    });
+
+    (clubRequests || []).forEach((r) => {
+      items.push({
+        title: `Club join request · ${r.clubs?.name || 'Club'}`,
+        body: `${r.applicant_name} (${r.applicant_usn}) requested membership`,
+        createdAt: r.created_at,
+        href: '../admin-clubs/AdminClubs.html#ac-notif-bar',
+      });
+    });
+
+    if (Array.isArray(myProfiles) && myProfiles.length > 0) {
+      const { data: studentMsgs } = await adminClient
+        .from('faculty_messages')
+        .select('id, body, created_at')
+        .in('faculty_id', myProfiles.map((p) => p.id))
+        .eq('sender_role', 'student')
+        .order('created_at', { ascending: false })
+        .limit(5);
+
+      (studentMsgs || []).forEach((m) => {
+        items.push({
+          title: 'New student message',
+          body: String(m.body || '').slice(0, 80),
+          createdAt: m.created_at,
+          href: '../admin-chat/AdminFacultyChat.html',
+        });
+      });
+    }
+
+    items.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+    return res.json({ items: items.slice(0, 12) });
+  } catch (err) {
+    return res.json({ items: [] });
   }
 });
 

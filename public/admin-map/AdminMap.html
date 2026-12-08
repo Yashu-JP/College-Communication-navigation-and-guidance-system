@@ -160,7 +160,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       <!-- Add / Edit Stop Form -->
       <section class="rounded-md bg-surface-container border border-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
-        <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Add campus stop</h2>
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Add campus stop</h2>
+          <button id="am-retrieve-btn" type="button" onclick="retrieveAdminStops()" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-secondary-container text-on-secondary-container border border-outline-variant font-label text-label-sm hover:bg-primary-container">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">sync</span>
+            <span>Retrieve</span>
+          </button>
+        </div>
         <form onsubmit="publishStop(event)" class="flex flex-col gap-gutter-sm">
           <input id="am-name" type="text" required placeholder="Block or stop name" aria-label="Stop name" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-0">
           <select id="am-line" aria-label="Map line" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface focus:border-primary focus:ring-0">
@@ -241,7 +247,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       if (stops.length === 0) {
         if (empty) empty.classList.remove('hidden');
-        return;
+        svgLayer.innerHTML =
+          '<text x="170" y="106" text-anchor="middle" font-family="Lato, sans-serif" font-size="11" font-weight="700" fill="#58413F">2D Campus Map Canvas</text>' +
+          '<text x="170" y="124" text-anchor="middle" font-family="Lato, sans-serif" font-size="9" fill="#58413F">Tap map to set stop coordinates</text>';
+        return 0;
       }
       if (empty) empty.classList.add('hidden');
       svgLayer.innerHTML = '';
@@ -273,6 +282,20 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         };
         list.appendChild(card);
       });
+      return stops.length;
+    }
+
+    async function retrieveAdminStops() {
+      const btn = document.getElementById('am-retrieve-btn');
+      const icon = btn ? btn.querySelector('.material-symbols-outlined') : null;
+      if (btn) btn.disabled = true;
+      if (icon) icon.classList.add('animate-spin');
+      try {
+        await loadAdminStops();
+      } finally {
+        if (icon) icon.classList.remove('animate-spin');
+        if (btn) btn.disabled = false;
+      }
     }
 
     async function publishStop(e) {
@@ -298,6 +321,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
     document.addEventListener('DOMContentLoaded', loadAdminStops);
   </script>
+  <script src="/js/notifications.js"></script>
 
 
 </body></html>

@@ -141,15 +141,32 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </div>
       </section>
 
-      <!-- Private Message Box (No Personal Phone Numbers Shared) -->
+      <!-- Private Message Box (Instagram / Telegram Style Verified Teacher Profiles + Doubt Chat) -->
       <section id="chat-box" class="rounded-md bg-surface-container-lowest border border-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
         <header class="flex items-center justify-between gap-gutter-sm pb-gutter-sm border-b border-outline-variant">
           <div>
-            <h2 id="chat-recipient" data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Select a faculty member</h2>
+            <h2 id="chat-recipient" data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Select a verified teacher</h2>
             <p id="chat-dept" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Private campus chat · Phone hidden</p>
           </div>
           <span class="material-symbols-outlined text-primary" aria-hidden="true">lock</span>
         </header>
+
+        <!-- Scrollable Verified Teachers Bar inside Chat Box -->
+        <div class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase tracking-wide">Verified faculty profiles</span>
+          <div id="chat-teacher-strip" class="flex items-center gap-gutter-sm overflow-x-auto pb-gutter-xs">
+            <p class="font-body text-body-md text-on-surface-variant">Loading verified faculty profiles...</p>
+          </div>
+        </div>
+
+        <!-- Active Teacher Skills & Uploaded Resume Quick Card -->
+        <div id="chat-teacher-profile" class="hidden rounded-DEFAULT bg-surface-container border border-outline-variant p-gutter-sm flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span id="chat-teacher-handle" class="font-mono text-mono-sm text-primary">@faculty</span>
+            <div id="chat-teacher-links" class="flex items-center gap-gutter-sm"></div>
+          </div>
+          <p id="chat-teacher-skills" class="font-body text-body-md text-on-surface-variant"></p>
+        </div>
 
         <div id="chat-messages" class="flex flex-col gap-gutter-sm py-gutter-sm">
           <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-center">No messages yet.</p>
@@ -166,7 +183,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </main>
 
     <!-- Shared Bottom Navigation -->
-    <nav aria-label="Primary navigation" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-20 bg-surface-container border-t border-outline-variant px-gutter-sm py-gutter-sm grid grid-cols-5 items-center">
+    <nav aria-label="Primary navigation" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-20 bg-surface-container border-t border-outline-variant px-gutter-xs py-gutter-sm grid grid-cols-6 items-center">
       <a href="../student-home/StudentHome.html" class="flex flex-col items-center gap-gutter-xs py-gutter-xs text-on-surface-variant hover:text-primary">
         <span class="material-symbols-outlined text-title-lg" aria-hidden="true">home</span>
         <span data-design-text-token="label-sm" class="font-label text-label-sm">Home</span>
@@ -174,6 +191,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <a href="../clubs-directory/ClubsDirectory.html" class="flex flex-col items-center gap-gutter-xs py-gutter-xs text-on-surface-variant hover:text-primary">
         <span class="material-symbols-outlined text-title-lg" aria-hidden="true">groups</span>
         <span data-design-text-token="label-sm" class="font-label text-label-sm">Clubs</span>
+      </a>
+      <a href="../live-recordings/LiveRecordings.html" class="flex flex-col items-center gap-gutter-xs py-gutter-xs text-on-surface-variant hover:text-primary">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">play_circle</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Videos</span>
       </a>
       <a href="FacultyDirectory.html" aria-current="page" class="flex flex-col items-center gap-gutter-xs py-gutter-xs text-primary">
         <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">school</span>
@@ -200,6 +221,41 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       const data = await res.json();
       facultyStore = data.faculty || [];
       renderFacultyList();
+      renderChatTeacherStrip();
+      if (facultyStore.length > 0 && !activeFacultyId) {
+        openChat(facultyStore[0].id, facultyStore[0].name, facultyStore[0].department, false);
+      }
+    }
+
+    function renderChatTeacherStrip() {
+      const strip = document.getElementById('chat-teacher-strip');
+      if (!strip) return;
+      strip.innerHTML = '';
+      if (facultyStore.length === 0) {
+        strip.innerHTML = '<p class="font-body text-body-md text-on-surface-variant">No verified teachers added yet.</p>';
+        return;
+      }
+
+      facultyStore.forEach((f) => {
+        const initials = String(f.name || 'F').split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+        const isActive = f.id === activeFacultyId;
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.onclick = () => openChat(f.id, f.name, f.department, true);
+        chip.className = isActive
+          ? 'shrink-0 rounded-DEFAULT border-2 border-primary bg-secondary-container px-gutter-sm py-gutter-xs flex items-center gap-gutter-xs text-left'
+          : 'shrink-0 rounded-DEFAULT border border-outline-variant bg-surface-container px-gutter-sm py-gutter-xs flex items-center gap-gutter-xs text-left hover:bg-tertiary-container';
+        chip.innerHTML =
+          '<div class="w-8 h-8 rounded-full bg-primary text-on-primary font-label text-label-sm flex items-center justify-center shrink-0"></div>' +
+          '<div class="min-w-0">' +
+            '<p class="chip-name font-label text-label-lg text-on-surface truncate max-w-[110px]"></p>' +
+            '<p class="chip-user font-mono text-mono-sm text-primary truncate max-w-[110px]"></p>' +
+          '</div>';
+        chip.querySelector('.rounded-full').textContent = initials;
+        chip.querySelector('.chip-name').textContent = f.name;
+        chip.querySelector('.chip-user').textContent = f.username;
+        strip.appendChild(chip);
+      });
     }
 
     function renderFacultyList() {
@@ -209,7 +265,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       Array.from(list.querySelectorAll('article')).forEach((el) => el.remove());
 
       const filtered = facultyStore.filter((f) =>
-        !q || [f.name, f.department, f.designation, f.username].some((v) => String(v || '').toLowerCase().includes(q))
+        !q || [f.name, f.department, f.designation, f.username, f.skills].some((v) => String(v || '').toLowerCase().includes(q))
       );
 
       if (filtered.length === 0) {
@@ -225,17 +281,23 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           '<div class="flex items-start justify-between gap-gutter-sm">' +
             '<div class="min-w-0 flex-1">' +
               '<h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface truncate"></h3>' +
-              '<p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant truncate"></p>' +
+              '<p data-design-text-token="body-md" class="fac-role font-body text-body-md text-on-surface-variant truncate"></p>' +
               '<p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary truncate"></p>' +
             '</div>' +
             '<button type="button" class="msg-btn px-gutter-md py-gutter-xs rounded-full bg-primary text-on-primary font-label text-label-sm shrink-0 hover:bg-secondary">Message</button>' +
           '</div>' +
+          '<p class="fac-skills hidden font-body text-body-md text-on-surface-variant"></p>' +
           '<div class="links-row flex flex-wrap items-center gap-gutter-sm pt-gutter-xs border-t border-outline-variant"></div>';
 
         card.querySelector('h3').textContent = f.name;
-        card.querySelector('p.font-body').textContent = f.designation + ' · ' + f.department;
+        card.querySelector('.fac-role').textContent = f.designation + ' · ' + f.department;
         card.querySelector('p.font-mono').textContent = f.username;
-        card.querySelector('.msg-btn').onclick = () => openChat(f.id, f.name, f.department);
+        if (f.skills) {
+          const sk = card.querySelector('.fac-skills');
+          sk.textContent = 'Skills: ' + f.skills;
+          sk.classList.remove('hidden');
+        }
+        card.querySelector('.msg-btn').onclick = () => openChat(f.id, f.name, f.department, true);
 
         const linksRow = card.querySelector('.links-row');
         const links = [
@@ -262,11 +324,42 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       });
     }
 
-    async function openChat(facultyId, name, dept) {
+    async function openChat(facultyId, name, dept, shouldScroll = true) {
       activeFacultyId = facultyId;
+      const teacher = facultyStore.find((f) => f.id === facultyId);
       document.getElementById('chat-recipient').textContent = name;
-      document.getElementById('chat-dept').textContent = dept + ' · Phone hidden';
-      document.getElementById('chat-box').scrollIntoView({ behavior: 'smooth' });
+      document.getElementById('chat-dept').textContent = (teacher?.designation ? teacher.designation + ' · ' : '') + dept + ' · Phone hidden';
+
+      const profileCard = document.getElementById('chat-teacher-profile');
+      if (profileCard && teacher) {
+        profileCard.classList.remove('hidden');
+        document.getElementById('chat-teacher-handle').textContent = teacher.username || '';
+        document.getElementById('chat-teacher-skills').textContent = teacher.skills
+          ? 'Skills: ' + teacher.skills
+          : 'Skills not listed yet.';
+        const linksBox = document.getElementById('chat-teacher-links');
+        linksBox.innerHTML = '';
+        [
+          ['Resume PDF', teacher.resumePdfUrl],
+          ['LinkedIn', teacher.linkedinUrl],
+          ['GitHub', teacher.githubUrl],
+        ]
+          .filter(([, url]) => Boolean(url))
+          .forEach(([label, url]) => {
+            const a = document.createElement('a');
+            a.href = url;
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+            a.className = 'font-label text-label-sm text-primary hover:underline';
+            a.textContent = label;
+            linksBox.appendChild(a);
+          });
+      }
+
+      renderChatTeacherStrip();
+      if (shouldScroll) {
+        document.getElementById('chat-box').scrollIntoView({ behavior: 'smooth' });
+      }
       await loadChatHistory();
     }
 
@@ -315,6 +408,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
     document.addEventListener('DOMContentLoaded', loadFaculty);
   </script>
+  <script src="/js/notifications.js"></script>
 
 
 </body></html>

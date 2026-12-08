@@ -27,6 +27,11 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(attachSession);
 
+// Shared frontend notification helper
+app.get('/js/notifications.js', (req, res) => {
+  return res.sendFile(path.join(PUBLIC_DIR, 'js', 'notifications.js'));
+});
+
 // Auth, Approval, Student & Module API routes
 app.use(authRouter);
 app.use(approvalsRouter);

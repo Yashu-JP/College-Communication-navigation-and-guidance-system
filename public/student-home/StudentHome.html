@@ -199,6 +199,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Weekly campus sessions</p>
           </div>
           <div class="flex items-center gap-gutter-xs">
+            <button id="chart-refresh-btn" type="button" onclick="refreshActivityGraph()" title="Refresh activity graph" aria-label="Refresh activity graph" class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-surface-container-low border border-outline-variant text-on-surface-variant hover:text-primary hover:bg-tertiary-container transition-colors">
+              <span class="material-symbols-outlined text-body-lg" aria-hidden="true">refresh</span>
+            </button>
             <button type="button" onclick="setChartMode(&#39;line&#39;, this)" aria-pressed="true" class="chart-mode-btn px-gutter-sm py-gutter-xs rounded-full bg-primary text-on-primary font-label text-label-sm">
               <span data-design-text-token="label-sm">Line</span>
             </button>
@@ -208,9 +211,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </div>
         </header>
 
-        <!-- Empty Graph-Sheet SVG -->
+        <!-- Graph-Sheet SVG -->
         <div class="w-full rounded-DEFAULT bg-surface-container-lowest border border-outline-variant p-gutter-sm">
-          <svg viewBox="0 0 300 130" class="w-full h-auto" role="img" aria-label="Empty activity graph sheet awaiting student sessions">
+          <svg viewBox="0 0 300 130" class="w-full h-auto" role="img" aria-label="Activity tracker line and bar graph">
             <line x1="28" y1="20" x2="290" y2="20" stroke="#E8E4E1" stroke-width="1"></line>
             <line x1="28" y1="45" x2="290" y2="45" stroke="#E8E4E1" stroke-width="1"></line>
             <line x1="28" y1="70" x2="290" y2="70" stroke="#E8E4E1" stroke-width="1"></line>
@@ -223,8 +226,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <line x1="242" y1="15" x2="242" y2="95" stroke="#E8E4E1" stroke-width="1"></line>
             <line x1="290" y1="15" x2="290" y2="95" stroke="#E8E4E1" stroke-width="1"></line>
 
-            <text x="20" y="23" text-anchor="end" font-family="Spline Sans Mono, monospace" font-size="8" fill="#58413F">10</text>
-            <text x="20" y="58" text-anchor="end" font-family="Spline Sans Mono, monospace" font-size="8" fill="#58413F">5</text>
+            <text id="y-tick-top" x="20" y="23" text-anchor="end" font-family="Spline Sans Mono, monospace" font-size="8" fill="#58413F">5</text>
+            <text id="y-tick-mid" x="20" y="58" text-anchor="end" font-family="Spline Sans Mono, monospace" font-size="8" fill="#58413F">3</text>
             <text x="20" y="98" text-anchor="end" font-family="Spline Sans Mono, monospace" font-size="8" fill="#58413F">0</text>
 
             <g id="chart-line-view">
@@ -318,7 +321,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </main>
 
     <!-- Shared Bottom Navigation -->
-    <nav aria-label="Primary navigation" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-20 bg-surface-container border-t border-outline-variant px-gutter-sm py-gutter-sm grid grid-cols-5 items-center">
+    <nav aria-label="Primary navigation" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-20 bg-surface-container border-t border-outline-variant px-gutter-xs py-gutter-sm grid grid-cols-6 items-center">
       <a href="StudentHome.html" aria-current="page" class="flex flex-col items-center gap-gutter-xs py-gutter-xs text-primary">
         <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">home</span>
         <span data-design-text-token="label-sm" class="font-label text-label-sm">Home</span>
@@ -326,6 +329,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <a href="../clubs-directory/ClubsDirectory.html" class="flex flex-col items-center gap-gutter-xs py-gutter-xs text-on-surface-variant hover:text-primary">
         <span class="material-symbols-outlined text-title-lg" aria-hidden="true">groups</span>
         <span data-design-text-token="label-sm" class="font-label text-label-sm">Clubs</span>
+      </a>
+      <a href="../live-recordings/LiveRecordings.html" class="flex flex-col items-center gap-gutter-xs py-gutter-xs text-on-surface-variant hover:text-primary">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">play_circle</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Videos</span>
       </a>
       <a href="../faculty-directory/FacultyDirectory.html" class="flex flex-col items-center gap-gutter-xs py-gutter-xs text-on-surface-variant hover:text-primary">
         <span class="material-symbols-outlined text-title-lg" aria-hidden="true">school</span>
@@ -424,14 +431,19 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       const lineGroup = document.getElementById('chart-line-view');
       const barGroup = document.getElementById('chart-bar-view');
       const emptyLabel = document.getElementById('chart-empty-label');
-      if (!days.length || total === 0) return;
+      if (!days.length) return;
 
-      if (emptyLabel) emptyLabel.classList.add('hidden');
-      const maxVal = Math.max(10, ...days.map((d) => d.count));
-      const xStart = 42;
+      if (emptyLabel) emptyLabel.classList.toggle('hidden', total > 0);
+      const maxVal = Math.max(5, ...days.map((d) => d.count));
+      const topTick = document.getElementById('y-tick-top');
+      const midTick = document.getElementById('y-tick-mid');
+      if (topTick) topTick.textContent = String(maxVal);
+      if (midTick) midTick.textContent = String(Math.ceil(maxVal / 2));
+
+      const xStart = 46;
       const xStep = 38;
       const yBottom = 95;
-      const height = 75;
+      const height = 74;
 
       const points = days.map((d, idx) => {
         const x = xStart + idx * xStep;
@@ -445,7 +457,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         points
           .map(
             (p) =>
-              '<circle cx="' + p.x + '" cy="' + p.y + '" r="3.5" fill="#73070E"></circle>' +
+              '<circle cx="' + p.x + '" cy="' + p.y + '" r="3.5" fill="' + (p.count > 0 ? '#73070E' : '#C69789') + '"></circle>' +
+              (p.count > 0
+                ? '<text x="' + p.x + '" y="' + Math.max(12, p.y - 6) + '" text-anchor="middle" font-family="Spline Sans Mono, monospace" font-size="7" fill="#73070E">' + p.count + '</text>'
+                : '') +
               '<text x="' + p.x + '" y="112" text-anchor="middle" font-family="Spline Sans Mono, monospace" font-size="8" fill="#58413F">' +
               p.label +
               '</text>'
@@ -454,15 +469,33 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       barGroup.innerHTML = points
         .map((p) => {
-          const barH = Math.max(2, yBottom - p.y);
+          const barH = p.count > 0 ? Math.max(6, yBottom - p.y) : 3;
+          const barY = yBottom - barH;
+          const barFill = p.count > 0 ? '#73070E' : '#DFBFBC';
           return (
-            '<rect x="' + (p.x - 8) + '" y="' + p.y + '" width="16" height="' + barH + '" rx="3" fill="#73070E"></rect>' +
+            '<rect x="' + (p.x - 9) + '" y="' + barY + '" width="18" height="' + barH + '" rx="3" fill="' + barFill + '"></rect>' +
+            (p.count > 0
+              ? '<text x="' + p.x + '" y="' + Math.max(12, barY - 4) + '" text-anchor="middle" font-family="Spline Sans Mono, monospace" font-size="7" fill="#73070E">' + p.count + '</text>'
+              : '') +
             '<text x="' + p.x + '" y="112" text-anchor="middle" font-family="Spline Sans Mono, monospace" font-size="8" fill="#58413F">' +
             p.label +
             '</text>'
           );
         })
         .join('');
+    }
+
+    async function refreshActivityGraph() {
+      const btn = document.getElementById('chart-refresh-btn');
+      const icon = btn ? btn.querySelector('span') : null;
+      if (btn) btn.disabled = true;
+      if (icon) icon.classList.add('animate-spin');
+      try {
+        await loadStudentHome();
+      } finally {
+        if (icon) icon.classList.remove('animate-spin');
+        if (btn) btn.disabled = false;
+      }
     }
 
     function applyHomeData(data) {
@@ -722,6 +755,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
     document.addEventListener('DOMContentLoaded', loadStudentHome);
   </script>
+  <script src="/js/notifications.js"></script>
 
 
 </body></html>

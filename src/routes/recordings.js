@@ -9,9 +9,9 @@ const mediaUpload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 50 * 1024 * 1024 },
   fileFilter: (req, file, cb) => {
-    const allowed = ['video/mp4', 'video/webm', 'audio/mpeg', 'audio/mp4', 'audio/wav', 'audio/ogg'];
+    const allowed = ['video/mp4', 'video/webm', 'video/quicktime', 'audio/mpeg', 'audio/mp4', 'audio/wav', 'audio/ogg'];
     if (!allowed.includes(file.mimetype)) {
-      return cb(new Error('Allowed media formats: MP4, WebM, MP3, M4A, WAV, OGG (max 50 MB).'));
+      return cb(new Error('Allowed media formats: MP4, WebM, MOV, MP3, M4A, WAV, OGG (max 50 MB).'));
     }
     return cb(null, true);
   },

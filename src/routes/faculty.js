@@ -5,6 +5,18 @@ const { requireStudentApi, requireAdminApi } = require('../middleware/auth');
 
 const router = express.Router();
 
+const avatarUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 2 * 1024 * 1024 },
+  fileFilter: (req, file, cb) => {
+    const allowed = ['image/png', 'image/jpeg', 'image/webp'];
+    if (!allowed.includes(file.mimetype)) {
+      return cb(new Error('Avatar must be a PNG, JPEG, or WebP image (max 2 MB).'));
+    }
+    return cb(null, true);
+  },
+});
+
 const cvUpload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 5 * 1024 * 1024 },
@@ -34,14 +46,21 @@ router.get('/api/faculty', requireStudentApi, async (req, res) => {
     const adminClient = createSupabaseAdminClient();
     const { data, error } = await req.supabase
       .from('faculty_profiles')
-      .select('id, name, username, department, designation, linkedin_url, github_url, social_url, resume_pdf_path, resume_pdf_name')
+      .select('id, name, username, department, designation, skills, linkedin_url, github_url, social_url, avatar_path, resume_pdf_path, resume_pdf_name')
       .order('name', { ascending: true });
 
     if (error) return res.status(500).json({ error: error.message });
 
     const faculty = [];
     for (const f of data || []) {
+      let avatarUrl = null;
       let resumePdfUrl = null;
+      if (f.avatar_path && adminClient) {
+        const { data: av } = await adminClient.storage
+          .from('faculty-avatars')
+          .createSignedUrl(f.avatar_path, 3600);
+        avatarUrl = av?.signedUrl || null;
+      }
       if (f.resume_pdf_path && adminClient) {
         const { data: signed } = await adminClient.storage
           .from('faculty-resumes')
@@ -54,6 +73,8 @@ router.get('/api/faculty', requireStudentApi, async (req, res) => {
         username: f.username,
         department: f.department,
         designation: f.designation,
+        skills: f.skills || '',
+        avatarUrl,
         linkedinUrl: f.linkedin_url,
         githubUrl: f.github_url,
         socialUrl: f.social_url,
@@ -118,6 +139,150 @@ router.post('/api/chat/:facultyId', requireStudentApi, async (req, res) => {
   }
 });
 
+// 3B. Admin/Faculty: Hydrate own faculty profile (auto-initializes name & login email)
+router.get('/api/admin/faculty/me', requireAdminApi, async (req, res) => {
+  try {
+    const adminClient = createSupabaseAdminClient();
+    if (!adminClient) return res.status(503).json({ error: 'Server secret key not configured.' });
+
+    const { data: existingList } = await adminClient
+      .from('faculty_profiles')
+      .select('*')
+      .eq('owner_user_id', req.auth.userId)
+      .order('created_at', { ascending: true })
+      .limit(1);
+
+    let fac = existingList && existingList[0] ? existingList[0] : null;
+    const loginEmail = req.auth.email || '';
+    const defaultName = req.auth.fullName || (loginEmail ? loginEmail.split('@')[0] : 'Faculty Member');
+
+    if (!fac) {
+      const baseSlug = (loginEmail ? loginEmail.split('@')[0] : 'faculty')
+        .toLowerCase()
+        .replace(/[^a-z0-9_-]/g, '');
+      const candidateUsername = `@${baseSlug || 'faculty'}`;
+      const { data: clash } = await adminClient
+        .from('faculty_profiles')
+        .select('id')
+        .eq('username', candidateUsername)
+        .maybeSingle();
+
+      const uniqueUsername = clash
+        ? `${candidateUsername}_${String(req.auth.userId).slice(0, 4)}`
+        : candidateUsername;
+
+      const { data: created } = await adminClient
+        .from('faculty_profiles')
+        .insert({
+          owner_user_id: req.auth.userId,
+          name: defaultName,
+          username: uniqueUsername,
+          department: 'DBIT Campus',
+          designation: req.auth.role === 'admin' ? 'Admin & Faculty' : 'Faculty',
+        })
+        .select()
+        .single();
+      fac = created || null;
+    }
+
+    let avatarUrl = null;
+    let resumePdfUrl = null;
+    if (fac?.avatar_path) {
+      const { data: av } = await adminClient.storage
+        .from('faculty-avatars')
+        .createSignedUrl(fac.avatar_path, 3600);
+      avatarUrl = av?.signedUrl || null;
+    }
+    if (fac?.resume_pdf_path) {
+      const { data: cv } = await adminClient.storage
+        .from('faculty-resumes')
+        .createSignedUrl(fac.resume_pdf_path, 3600);
+      resumePdfUrl = cv?.signedUrl || null;
+    }
+
+    return res.json({
+      profile: {
+        id: fac?.id || null,
+        name: fac?.name || defaultName,
+        email: loginEmail,
+        username: fac?.username || '',
+        department: fac?.department || 'DBIT Campus',
+        designation: fac?.designation || 'Faculty',
+        skills: fac?.skills || '',
+        githubUrl: fac?.github_url || '',
+        linkedinUrl: fac?.linkedin_url || '',
+        socialUrl: fac?.social_url || '',
+        avatarUrl,
+        resumePdfName: fac?.resume_pdf_name || '',
+        resumePdfUrl,
+      },
+    });
+  } catch (err) {
+    return res.status(500).json({ error: 'Failed to load faculty profile.' });
+  }
+});
+
+// 3C. Admin/Faculty: Upload profile photo (avatar)
+router.post('/api/admin/faculty/avatar', requireAdminApi, (req, res) => {
+  avatarUpload.single('avatar')(req, res, async (uploadErr) => {
+    if (uploadErr) return res.status(400).json({ error: uploadErr.message });
+    if (!req.file) return res.status(400).json({ error: 'Select an image file to upload.' });
+
+    const adminClient = createSupabaseAdminClient();
+    if (!adminClient) return res.status(503).json({ error: 'Server secret key not configured.' });
+
+    try {
+      const extMap = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' };
+      const ext = extMap[req.file.mimetype] || 'png';
+      const storagePath = `${req.auth.userId}/avatar.${ext}`;
+
+      const { error: storageErr } = await adminClient.storage
+        .from('faculty-avatars')
+        .upload(storagePath, req.file.buffer, {
+          contentType: req.file.mimetype,
+          upsert: true,
+        });
+
+      if (storageErr) return res.status(500).json({ error: storageErr.message });
+
+      const { data: existingList } = await adminClient
+        .from('faculty_profiles')
+        .select('id')
+        .eq('owner_user_id', req.auth.userId)
+        .order('created_at', { ascending: true })
+        .limit(1);
+
+      if (existingList && existingList[0]) {
+        await adminClient
+          .from('faculty_profiles')
+          .update({ avatar_path: storagePath, updated_at: new Date().toISOString() })
+          .eq('id', existingList[0].id);
+      } else {
+        const loginEmail = req.auth.email || '';
+        const baseSlug = (loginEmail ? loginEmail.split('@')[0] : 'faculty')
+          .toLowerCase()
+          .replace(/[^a-z0-9_-]/g, '');
+        await adminClient.from('faculty_profiles').insert({
+          owner_user_id: req.auth.userId,
+          name: req.auth.fullName || baseSlug || 'Faculty Member',
+          username: `@${baseSlug || 'faculty'}_${String(req.auth.userId).slice(0, 4)}`,
+          department: 'DBIT Campus',
+          designation: req.auth.role === 'admin' ? 'Admin & Faculty' : 'Faculty',
+          avatar_path: storagePath,
+        });
+      }
+
+      const { data: signed } = await adminClient.storage
+        .from('faculty-avatars')
+        .createSignedUrl(storagePath, 3600);
+
+      return res.json({ ok: true, avatarUrl: signed?.signedUrl || null });
+    } catch (err) {
+      return res.status(500).json({ error: 'Avatar upload failed.' });
+    }
+  });
+});
+
 // 4. Admin/Faculty: List faculty portfolios
 router.get('/api/admin/faculty', requireAdminApi, async (req, res) => {
   try {
@@ -126,7 +291,7 @@ router.get('/api/admin/faculty', requireAdminApi, async (req, res) => {
 
     const { data, error } = await adminClient
       .from('faculty_profiles')
-      .select('id, owner_user_id, name, username, department, designation, linkedin_url, github_url, social_url, resume_pdf_name, created_at')
+      .select('id, owner_user_id, name, username, department, designation, skills, linkedin_url, github_url, social_url, resume_pdf_name, created_at')
       .order('created_at', { ascending: false });
 
     if (error) return res.status(500).json({ error: error.message });
@@ -150,6 +315,7 @@ router.post('/api/admin/faculty', requireAdminApi, (req, res) => {
       const username = rawUser ? (rawUser.startsWith('@') ? rawUser : `@${rawUser}`) : '';
       const department = String(req.body?.department || '').trim().slice(0, 80);
       const designation = String(req.body?.designation || '').trim().slice(0, 80);
+      const skills = String(req.body?.skills || '').trim().slice(0, 300);
       const linkedinUrl = sanitizeHttpUrl(req.body?.linkedinUrl);
       const githubUrl = sanitizeHttpUrl(req.body?.githubUrl);
       const socialUrl = sanitizeHttpUrl(req.body?.socialUrl);
@@ -206,6 +372,7 @@ router.post('/api/admin/faculty', requireAdminApi, (req, res) => {
         username,
         department,
         designation,
+        skills: skills || null,
         linkedin_url: linkedinUrl,
         github_url: githubUrl,
         social_url: socialUrl,
@@ -221,6 +388,12 @@ router.post('/api/admin/faculty', requireAdminApi, (req, res) => {
         : await adminClient.from('faculty_profiles').upsert(payload, { onConflict: 'username' }).select().single();
 
       if (error) return res.status(400).json({ error: error.message });
+      if (name) {
+        await adminClient
+          .from('user_profiles')
+          .update({ full_name: name, updated_at: new Date().toISOString() })
+          .eq('id', req.auth.userId);
+      }
       return res.json({ ok: true, faculty: data });
     } catch (err) {
       return res.status(500).json({ error: 'Failed to save faculty portfolio.' });

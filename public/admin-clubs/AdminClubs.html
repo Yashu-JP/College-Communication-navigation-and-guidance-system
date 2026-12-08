@@ -145,6 +145,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <option value="Technical">Technical</option>
             <option value="Cultural">Cultural</option>
           </select>
+          <input id="ac-mentor" type="text" placeholder="Faculty mentor / advisor (optional)" aria-label="Faculty mentor" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-0">
           <textarea id="ac-does" rows="2" required placeholder="What the club does" aria-label="What the club does" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-0"></textarea>
           <input id="ac-specialty" type="text" required placeholder="Specialty" aria-label="Specialty" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-0">
           <input id="ac-role" type="text" required placeholder="Role in college" aria-label="Role in college" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-0">
@@ -176,6 +177,18 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <button id="ac-submit-btn" type="submit" class="px-gutter-lg py-gutter-sm rounded-full bg-primary text-on-primary font-label text-label-lg hover:bg-secondary">Publish club</button>
           </div>
         </form>
+      </section>
+
+      <!-- Group Requests Notification Bar -->
+      <section id="ac-notif-bar" class="rounded-md bg-secondary-container border border-outline-variant p-gutter-md flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">notifications_active</span>
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-secondary-container">Group notifications &amp; requests</h2>
+          </div>
+          <span id="ac-notif-count" data-design-text-token="mono-sm" class="font-mono text-mono-sm px-gutter-sm py-gutter-xs rounded-full bg-primary text-on-primary">0 pending</span>
+        </div>
+        <p id="ac-notif-desc" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Incoming student requests for your created groups appear here and inside each group card below.</p>
       </section>
 
       <!-- Published Clubs List (Editable / Deletable) -->
@@ -226,6 +239,45 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </nav>
   </div>
 
+  <!-- Admin View Published Club Profile Modal -->
+  <div id="ac-view-modal" class="hidden fixed inset-0 z-40 bg-on-surface/40 flex items-center justify-center p-page-margin">
+    <section class="w-full max-w-md rounded-md bg-surface-container border border-outline-variant p-gutter-lg flex flex-col gap-gutter-md max-h-[85vh] overflow-y-auto">
+      <header class="flex items-start justify-between gap-gutter-sm pb-gutter-xs border-b border-outline-variant">
+        <div class="min-w-0 flex-1">
+          <h2 id="ac-view-name" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Club Name</h2>
+          <p id="ac-view-handle" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary">@handle</p>
+        </div>
+        <button type="button" onclick="closeAdminClubView()" class="font-label text-label-sm text-primary hover:underline shrink-0">Close</button>
+      </header>
+      <div class="grid grid-cols-2 gap-gutter-sm">
+        <div class="rounded-DEFAULT bg-surface-container-low p-gutter-sm">
+          <span class="font-label text-label-sm text-primary uppercase">Category</span>
+          <p id="ac-view-cat" class="font-body text-body-md text-on-surface"></p>
+        </div>
+        <div class="rounded-DEFAULT bg-surface-container-low p-gutter-sm">
+          <span class="font-label text-label-sm text-primary uppercase">Faculty mentor</span>
+          <p id="ac-view-mentor" class="font-body text-body-md text-on-surface"></p>
+        </div>
+      </div>
+      <div class="rounded-DEFAULT bg-surface-container-low p-gutter-sm">
+        <span class="font-label text-label-sm text-primary uppercase">What the club does</span>
+        <p id="ac-view-does" class="font-body text-body-md text-on-surface-variant"></p>
+      </div>
+      <div class="rounded-DEFAULT bg-surface-container-low p-gutter-sm">
+        <span class="font-label text-label-sm text-primary uppercase">Specialty</span>
+        <p id="ac-view-spec" class="font-body text-body-md text-on-surface-variant"></p>
+      </div>
+      <div class="rounded-DEFAULT bg-surface-container-low p-gutter-sm">
+        <span class="font-label text-label-sm text-primary uppercase">Role in college</span>
+        <p id="ac-view-role" class="font-body text-body-md text-on-surface-variant"></p>
+      </div>
+      <div class="flex flex-col gap-gutter-xs">
+        <span class="font-label text-label-sm text-primary uppercase">Leader &amp; core team</span>
+        <div id="ac-view-members" class="flex flex-col gap-gutter-xs"></div>
+      </div>
+    </section>
+  </div>
+
   <script>
     let editingClubId = null;
     let adminClubsCache = [];
@@ -263,6 +315,53 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       addAdminMemberRow('', 'Club Leader', '');
     }
 
+    function viewAdminClub(clubId) {
+      const club = adminClubsCache.find((c) => c.id === clubId);
+      if (!club) return;
+      document.getElementById('ac-view-name').textContent = club.name;
+      document.getElementById('ac-view-handle').textContent = club.handle;
+      document.getElementById('ac-view-cat').textContent = club.category || 'Technical';
+      document.getElementById('ac-view-mentor').textContent = club.mentor || 'Not assigned yet';
+      document.getElementById('ac-view-does').textContent = club.does || 'Not specified';
+      document.getElementById('ac-view-spec').textContent = club.specialty || 'Not specified';
+      document.getElementById('ac-view-role').textContent = club.roleInCollege || 'Not specified';
+
+      const membersBox = document.getElementById('ac-view-members');
+      membersBox.innerHTML = '';
+      const members = club.members || [];
+      if (!members.length) {
+        membersBox.innerHTML = '<p class="font-body text-body-md text-on-surface-variant">No team members added yet.</p>';
+      } else {
+        members.forEach((m) => {
+          const item = document.createElement('div');
+          item.className = 'rounded-DEFAULT bg-surface-container-lowest border border-outline-variant p-gutter-xs flex items-center gap-gutter-sm';
+          if (m.photoUrl) {
+            const img = document.createElement('img');
+            img.src = m.photoUrl;
+            img.alt = m.name;
+            img.className = 'w-9 h-9 rounded-full object-cover border border-outline-variant shrink-0';
+            item.appendChild(img);
+          } else {
+            const av = document.createElement('div');
+            av.className = 'w-9 h-9 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center shrink-0';
+            av.innerHTML = '<span class="material-symbols-outlined text-body-lg" aria-hidden="true">person</span>';
+            item.appendChild(av);
+          }
+          const info = document.createElement('div');
+          info.innerHTML = '<p class="font-title text-label-lg text-on-surface"></p><p class="font-body text-body-md text-on-surface-variant"></p>';
+          info.querySelector('p.font-title').textContent = m.name;
+          info.querySelector('p.font-body').textContent = m.role;
+          item.appendChild(info);
+          membersBox.appendChild(item);
+        });
+      }
+      document.getElementById('ac-view-modal').classList.remove('hidden');
+    }
+
+    function closeAdminClubView() {
+      document.getElementById('ac-view-modal').classList.add('hidden');
+    }
+
     function editAdminClub(clubId) {
       const club = adminClubsCache.find((c) => c.id === clubId);
       if (!club) return;
@@ -270,6 +369,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       document.getElementById('ac-name').value = club.name;
       document.getElementById('ac-handle').value = club.handle;
       document.getElementById('ac-cat').value = club.category;
+      document.getElementById('ac-mentor').value = club.mentor || '';
       document.getElementById('ac-does').value = club.does;
       document.getElementById('ac-specialty').value = club.specialty;
       document.getElementById('ac-role').value = club.roleInCollege;
@@ -296,31 +396,76 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       const empty = document.getElementById('ac-empty');
       Array.from(list.querySelectorAll('article')).forEach((el) => el.remove());
 
+      const pendingAll = (data.requests || []).filter((r) => r.status === 'pending');
+      const notifCount = document.getElementById('ac-notif-count');
+      const notifDesc = document.getElementById('ac-notif-desc');
+      if (notifCount) notifCount.textContent = pendingAll.length + ' pending';
+      if (notifDesc) {
+        notifDesc.textContent = pendingAll.length > 0
+          ? pendingAll.map((r) => r.applicant_name + ' → ' + (r.clubs?.name || 'Club')).slice(0, 3).join(' · ')
+          : 'No pending student join requests across your created groups.';
+      }
+
       if (adminClubsCache.length === 0) {
         if (empty) empty.classList.remove('hidden');
       } else {
         if (empty) empty.classList.add('hidden');
         adminClubsCache.forEach((club) => {
+          const clubPending = pendingAll.filter((r) => r.club_id === club.id);
           const card = document.createElement('article');
-          card.className = 'rounded-md bg-surface-container border border-outline-variant p-gutter-md flex items-center justify-between gap-gutter-md';
+          card.className = 'rounded-md bg-surface-container border border-outline-variant p-gutter-md flex flex-col gap-gutter-sm';
           card.innerHTML =
-            '<div class="min-w-0 flex-1">' +
-              '<h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface truncate"></h3>' +
-              '<p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary truncate"></p>' +
-              '<p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant truncate"></p>' +
+            '<div class="flex items-center justify-between gap-gutter-md">' +
+              '<div class="min-w-0 flex-1">' +
+                '<div class="flex items-center gap-gutter-xs">' +
+                  '<h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface truncate"></h3>' +
+                  (clubPending.length > 0 ? '<span class="px-gutter-sm py-0.5 rounded-full bg-primary text-on-primary font-label text-label-sm shrink-0">' + clubPending.length + ' pending</span>' : '') +
+                '</div>' +
+                '<p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary truncate"></p>' +
+                '<p data-design-text-token="body-md" class="club-meta-desc font-body text-body-md text-on-surface-variant truncate"></p>' +
+              '</div>' +
+              '<div class="flex items-center gap-gutter-sm shrink-0">' +
+                '<button type="button" class="view-club-btn font-label text-label-sm text-primary hover:underline">View</button>' +
+                '<button type="button" class="edit-club-btn font-label text-label-sm text-secondary hover:underline">Edit</button>' +
+                '<button type="button" class="del-club-btn font-label text-label-sm text-error hover:underline">Delete</button>' +
+              '</div>' +
             '</div>' +
-            '<div class="flex items-center gap-gutter-sm shrink-0">' +
-              '<button type="button" class="edit-club-btn font-label text-label-sm text-secondary hover:underline">Edit</button>' +
-              '<button type="button" class="del-club-btn font-label text-label-sm text-primary hover:underline">Delete</button>' +
-            '</div>';
+            '<div class="club-inbox hidden flex flex-col gap-gutter-xs pt-gutter-xs border-t border-outline-variant"></div>';
+
           card.querySelector('h3').textContent = club.name + ' · ' + club.category;
-          card.querySelector('p.font-mono').textContent = club.handle;
-          card.querySelector('p.font-body').textContent = club.does;
+          card.querySelector('p.font-mono').textContent = club.handle + (club.mentor ? ' · Mentor: ' + club.mentor : '');
+          card.querySelector('.club-meta-desc').textContent = club.does;
+          card.querySelector('.view-club-btn').onclick = () => viewAdminClub(club.id);
           card.querySelector('.edit-club-btn').onclick = () => editAdminClub(club.id);
           card.querySelector('.del-club-btn').onclick = async () => {
             await fetch('/api/admin/clubs/' + club.id, { method: 'DELETE' });
             loadAdminClubs();
+            if (window.refreshCampusNotifications) window.refreshCampusNotifications();
           };
+
+          const inbox = card.querySelector('.club-inbox');
+          if (clubPending.length > 0 && inbox) {
+            inbox.classList.remove('hidden');
+            clubPending.forEach((reqItem) => {
+              const row = document.createElement('div');
+              row.className = 'rounded-DEFAULT bg-surface-container-lowest border border-outline-variant p-gutter-sm flex items-center justify-between gap-gutter-sm';
+              row.innerHTML =
+                '<div class="min-w-0 flex-1">' +
+                  '<p class="inbox-title font-label text-label-lg text-on-surface truncate"></p>' +
+                  '<p class="inbox-note font-body text-body-md text-on-surface-variant truncate"></p>' +
+                '</div>' +
+                '<div class="flex items-center gap-gutter-xs shrink-0">' +
+                  '<button type="button" class="inb-app px-gutter-sm py-1 rounded-full bg-primary text-on-primary font-label text-label-sm">Approve</button>' +
+                  '<button type="button" class="inb-rej px-gutter-sm py-1 rounded-full bg-surface-container border border-outline-variant text-on-surface-variant font-label text-label-sm">Reject</button>' +
+                '</div>';
+              row.querySelector('.inbox-title').textContent = reqItem.applicant_name + ' · ' + reqItem.applicant_usn;
+              row.querySelector('.inbox-note').textContent = reqItem.note || 'Membership request pending approval';
+              row.querySelector('.inb-app').onclick = () => decideClubRequest(reqItem.id, 'approved');
+              row.querySelector('.inb-rej').onclick = () => decideClubRequest(reqItem.id, 'rejected');
+              inbox.appendChild(row);
+            });
+          }
+
           list.appendChild(card);
         });
       }
@@ -364,6 +509,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         body: JSON.stringify({ decision }),
       });
       loadAdminClubs();
+      if (window.refreshCampusNotifications) window.refreshCampusNotifications();
     }
 
     async function publishAdminClub(e) {
@@ -374,6 +520,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       fd.append('name', document.getElementById('ac-name').value.trim());
       fd.append('handle', document.getElementById('ac-handle').value.trim());
       fd.append('category', document.getElementById('ac-cat').value);
+      fd.append('mentor', document.getElementById('ac-mentor').value.trim());
       fd.append('does', document.getElementById('ac-does').value.trim());
       fd.append('specialty', document.getElementById('ac-specialty').value.trim());
       fd.append('roleInCollege', document.getElementById('ac-role').value.trim());
@@ -408,6 +555,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
     document.addEventListener('DOMContentLoaded', loadAdminClubs);
   </script>
+  <script src="/js/notifications.js"></script>
 
 
 </body></html>

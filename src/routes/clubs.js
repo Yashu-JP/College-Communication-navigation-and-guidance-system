@@ -42,6 +42,7 @@ async function hydrateClubsWithMembers(adminClient, clubs, members) {
     name: c.name,
     handle: c.handle,
     category: c.category,
+    mentor: c.mentor || '',
     does: c.does,
     specialty: c.specialty,
     roleInCollege: c.role_in_college,
@@ -175,6 +176,7 @@ router.post('/api/admin/clubs', requireAdminApi, (req, res) => {
       const rawHandle = String(req.body?.handle || '').trim();
       const handle = rawHandle ? (rawHandle.startsWith('@') ? rawHandle : `@${rawHandle}`) : '';
       const category = req.body?.category === 'Cultural' ? 'Cultural' : 'Technical';
+      const mentor = String(req.body?.mentor || '').trim().slice(0, 120);
       const does = String(req.body?.does || '').trim().slice(0, 600);
       const specialty = String(req.body?.specialty || '').trim().slice(0, 300);
       const roleInCollege = String(req.body?.roleInCollege || '').trim().slice(0, 300);
@@ -198,6 +200,7 @@ router.post('/api/admin/clubs', requireAdminApi, (req, res) => {
             name,
             handle,
             category,
+            mentor: mentor || null,
             does,
             specialty,
             role_in_college: roleInCollege,
@@ -216,6 +219,7 @@ router.post('/api/admin/clubs', requireAdminApi, (req, res) => {
             name,
             handle,
             category,
+            mentor: mentor || null,
             does,
             specialty,
             role_in_college: roleInCollege,

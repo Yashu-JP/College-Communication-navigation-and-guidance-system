@@ -739,6 +739,19 @@ router.post('/api/auth/admin/signup', async (req, res) => {
       return res.status(503).json({ error: 'Server secret key not configured.' });
     }
 
+    const codeHash = crypto.createHash('sha256').update(adminCode.toUpperCase()).digest('hex');
+    const { data: claimedCode } = await adminClient
+      .from('claimed_approval_codes')
+      .select('claimed_by_user_id, claimed_by_email')
+      .eq('code_hash', codeHash)
+      .maybeSingle();
+
+    if (claimedCode) {
+      return res.status(403).json({
+        error: 'This approval ID has already been used. Once registered, sign in with your email and password only.',
+      });
+    }
+
     const { data: existingProfile } = await adminClient
       .from('user_profiles')
       .select('id')
@@ -791,6 +804,14 @@ router.post('/api/auth/admin/signup', async (req, res) => {
             updated_at: new Date().toISOString(),
           })
           .eq('id', existingProfile.id);
+
+        await adminClient
+          .from('claimed_approval_codes')
+          .insert({
+            code_hash: codeHash,
+            claimed_by_user_id: existingProfile.id,
+            claimed_by_email: email,
+          });
 
         const { error: signInErr } = await req.supabase.auth.signInWithPassword({ email, password });
         if (signInErr) {
@@ -847,6 +868,14 @@ router.post('/api/auth/admin/signup', async (req, res) => {
       })
       .eq('id', created.user.id);
 
+    await adminClient
+      .from('claimed_approval_codes')
+      .insert({
+        code_hash: codeHash,
+        claimed_by_user_id: created.user.id,
+        claimed_by_email: email,
+      });
+
     const { error: signInErr } = await req.supabase.auth.signInWithPassword({ email, password });
     if (signInErr) {
       return res.status(400).json({ error: signInErr.message });
@@ -866,20 +895,14 @@ router.post('/api/auth/admin/signup', async (req, res) => {
   }
 });
 
-// 7B. Admin & Faculty Login
+// 7B. Admin & Faculty Login (repeat login requires email + password only; approval ID is one-time during setup)
 router.post('/api/auth/admin/login', async (req, res) => {
   try {
     const email = String(req.body?.email || '').trim().toLowerCase();
-    const adminCode = String(req.body?.adminCode || '').trim();
     const password = String(req.body?.password || '');
 
-    if (!email || !adminCode || !password) {
-      return res.status(400).json({ error: 'Email ID, Admin approval ID, and password are required.' });
-    }
-
-    const codeCheck = await verifyAdminApprovalCode(adminCode, email);
-    if (!codeCheck.ok) {
-      return res.status(codeCheck.status || 403).json({ error: codeCheck.reason });
+    if (!email || !password) {
+      return res.status(400).json({ error: 'Faculty/Admin email ID and password are required.' });
     }
 
     const adminClient = createSupabaseAdminClient();
@@ -892,7 +915,7 @@ router.post('/api/auth/admin/login', async (req, res) => {
 
       if (!existingProfile) {
         return res.status(401).json({
-          error: 'No admin account exists yet for this email. Switch to the "Set up admin" tab to register first.',
+          error: 'No admin account exists yet for this email. Switch to the "Set up admin" tab to register with your approval ID first.',
         });
       }
 

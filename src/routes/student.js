@@ -520,38 +520,55 @@ router.get('/api/student/resume-export', requireStudentApi, async (req, res) => 
   }
 });
 
-// 7. Student Notifications Feed (aggregates real institutional updates)
+// 7. Student Notifications Feed (aggregates real institutional updates across all pages)
 router.get('/api/student/notifications', requireStudentApi, async (req, res) => {
   try {
-    const [{ data: requests }, { data: notices }] = await Promise.all([
+    const [{ data: requests }, { data: notices }, { data: replies }] = await Promise.all([
       req.supabase
         .from('club_join_requests')
-        .select('id, status, reviewed_at, clubs(name)')
+        .select('id, status, created_at, reviewed_at, clubs(name)')
         .eq('student_user_id', req.auth.userId)
-        .in('status', ['approved', 'rejected'])
-        .order('reviewed_at', { ascending: false })
-        .limit(5),
+        .order('created_at', { ascending: false })
+        .limit(6),
       req.supabase
         .from('notices')
         .select('id, title, category, created_at')
+        .order('created_at', { ascending: false })
+        .limit(6),
+      req.supabase
+        .from('faculty_messages')
+        .select('id, body, created_at, faculty_profiles(name, username)')
+        .eq('student_user_id', req.auth.userId)
+        .eq('sender_role', 'faculty')
         .order('created_at', { ascending: false })
         .limit(5),
     ]);
 
     const items = [
       ...(requests || []).map((r) => ({
-        title: `Club request ${r.status}`,
-        body: `${r.clubs?.name || 'Club'} marked your membership request as ${r.status}.`,
-        createdAt: r.reviewed_at,
+        title: `Club request · ${r.status}`,
+        body:
+          r.status === 'pending'
+            ? `Waiting for approval from ${r.clubs?.name || 'Club'}.`
+            : `${r.clubs?.name || 'Club'} marked your membership request as ${r.status}.`,
+        createdAt: r.reviewed_at || r.created_at,
+        href: '../clubs-directory/ClubsDirectory.html',
       })),
       ...(notices || []).map((n) => ({
         title: `${n.category}: ${n.title}`,
-        body: 'Posted on Noticeboard',
+        body: 'Posted on Campus Noticeboard',
         createdAt: n.created_at,
+        href: '../noticeboard/Noticeboard.html',
+      })),
+      ...(replies || []).map((m) => ({
+        title: `Reply from ${m.faculty_profiles?.name || 'Faculty'}`,
+        body: String(m.body || '').slice(0, 80),
+        createdAt: m.created_at,
+        href: '../faculty-directory/FacultyDirectory.html',
       })),
     ].sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
 
-    return res.json({ items: items.slice(0, 8) });
+    return res.json({ items: items.slice(0, 12) });
   } catch (err) {
     return res.json({ items: [] });
   }

@@ -162,11 +162,17 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </svg>
         </div>
 
-        <!-- Selected Stop Info -->
-        <div class="px-gutter-xs flex flex-col gap-gutter-xs">
-          <span id="spot-tag" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">No stop selected</span>
-          <h2 id="spot-title" data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Campus directory</h2>
-          <p id="spot-desc" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-balance">Verified campus blocks and branches will appear here.</p>
+        <!-- Selected Stop Info & Retrieve Button -->
+        <div class="px-gutter-xs flex items-start justify-between gap-gutter-sm">
+          <div class="min-w-0 flex-1 flex flex-col gap-gutter-xs">
+            <span id="spot-tag" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">No stop selected</span>
+            <h2 id="spot-title" data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Campus directory</h2>
+            <p id="spot-desc" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-balance">Verified campus blocks and branches will appear here.</p>
+          </div>
+          <button id="map-retrieve-btn" type="button" onclick="retrieveCampusStops()" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-secondary-container text-on-secondary-container border border-outline-variant font-label text-label-sm shrink-0 hover:bg-primary-container">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">sync</span>
+            <span>Retrieve</span>
+          </button>
         </div>
       </section>
 
@@ -184,7 +190,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </main>
 
     <!-- Shared Bottom Navigation -->
-    <nav aria-label="Primary navigation" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-20 bg-surface-container border-t border-outline-variant px-gutter-sm py-gutter-sm grid grid-cols-5 items-center">
+    <nav aria-label="Primary navigation" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-20 bg-surface-container border-t border-outline-variant px-gutter-xs py-gutter-sm grid grid-cols-6 items-center">
       <a href="../student-home/StudentHome.html" class="flex flex-col items-center gap-gutter-xs py-gutter-xs text-on-surface-variant hover:text-primary">
         <span class="material-symbols-outlined text-title-lg" aria-hidden="true">home</span>
         <span data-design-text-token="label-sm" class="font-label text-label-sm">Home</span>
@@ -192,6 +198,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <a href="../clubs-directory/ClubsDirectory.html" class="flex flex-col items-center gap-gutter-xs py-gutter-xs text-on-surface-variant hover:text-primary">
         <span class="material-symbols-outlined text-title-lg" aria-hidden="true">groups</span>
         <span data-design-text-token="label-sm" class="font-label text-label-sm">Clubs</span>
+      </a>
+      <a href="../live-recordings/LiveRecordings.html" class="flex flex-col items-center gap-gutter-xs py-gutter-xs text-on-surface-variant hover:text-primary">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">play_circle</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Videos</span>
       </a>
       <a href="../faculty-directory/FacultyDirectory.html" class="flex flex-col items-center gap-gutter-xs py-gutter-xs text-on-surface-variant hover:text-primary">
         <span class="material-symbols-outlined text-title-lg" aria-hidden="true">school</span>
@@ -300,10 +310,28 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       });
 
       selectStop(stops[0].name, stops[0].line + ' Line', stops[0].description);
+      return stops.length;
+    }
+
+    async function retrieveCampusStops() {
+      const btn = document.getElementById('map-retrieve-btn');
+      const icon = btn ? btn.querySelector('.material-symbols-outlined') : null;
+      if (btn) btn.disabled = true;
+      if (icon) icon.classList.add('animate-spin');
+      try {
+        const count = await loadCampusMap();
+        if (typeof count === 'number') {
+          document.getElementById('spot-tag').textContent = 'Retrieved ' + count + ' stop(s)';
+        }
+      } finally {
+        if (icon) icon.classList.remove('animate-spin');
+        if (btn) btn.disabled = false;
+      }
     }
 
     document.addEventListener('DOMContentLoaded', loadCampusMap);
   </script>
+  <script src="/js/notifications.js"></script>
 
 
 </body></html>

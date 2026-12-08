@@ -135,12 +135,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <form id="admin-login-form" onsubmit="handleAdminSignIn(event)" class="flex flex-col gap-gutter-md">
           <div class="flex flex-col gap-gutter-xs">
             <label for="admin-email" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Faculty or admin email ID</label>
-            <input id="admin-email" type="email" required autocomplete="email" placeholder="Enter approved faculty email ID" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-0">
-          </div>
-
-          <div class="flex flex-col gap-gutter-xs">
-            <label for="admin-code" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Admin approval ID</label>
-            <input id="admin-code" type="text" required placeholder="Enter institutional approval code" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-mono text-mono-sm uppercase text-on-surface placeholder:text-outline focus:border-primary focus:ring-0">
+            <input id="admin-email" type="email" required autocomplete="email" placeholder="Enter your registered email ID" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-0">
           </div>
 
           <div class="flex flex-col gap-gutter-xs">
@@ -278,10 +273,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     async function handleAdminSignIn(e) {
       e.preventDefault();
       const email = document.getElementById('admin-email').value.trim();
-      const code = document.getElementById('admin-code').value.trim();
       const pw = document.getElementById('admin-password').value;
       const status = document.getElementById('admin-login-status');
-      if (!email || !code || !pw) return;
+      if (!email || !pw) return;
 
       if (status) status.classList.add('hidden');
 
@@ -289,7 +283,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         const res = await fetch('/api/auth/admin/login', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email, adminCode: code, password: pw }),
+          body: JSON.stringify({ email, password: pw }),
         });
         const data = await res.json();
         if (!res.ok) {

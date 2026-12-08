@@ -110,9 +110,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <header class="sticky top-0 z-20 bg-surface border-b border-outline-variant px-page-margin py-gutter-md flex items-center justify-between gap-gutter-md">
       <div class="flex items-center gap-gutter-sm">
         <div class="w-8 h-8 rounded-sm bg-secondary text-on-secondary flex items-center justify-center shrink-0">
-          <span class="material-symbols-outlined text-title-md" aria-hidden="true">admin_panel_settings</span>
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">school</span>
         </div>
-        <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Admin Panel</span>
+        <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Faculty</span>
       </div>
       <div class="flex items-center gap-gutter-xs">
         <a href="../admin-chat/AdminFacultyChat.html" aria-label="Open student messages inbox" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface-container text-on-surface border border-outline-variant hover:bg-tertiary-container">
@@ -125,15 +125,55 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </div>
     </header>
 
-    <!-- Main Admin Content -->
+    <!-- Main Faculty Content -->
     <main class="flex-1 px-page-margin pt-gutter-lg pb-24 flex flex-col gap-gutter-xl">
 
-      <!-- Role Banner -->
-      <section class="flex flex-col gap-gutter-xs">
-        <span data-design-text-token="label-sm" class="self-start font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-secondary-container text-on-secondary-container border border-outline-variant">Admin &amp; faculty view</span>
-        <h1 data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile text-on-surface">Faculty &amp; Campus Control</h1>
-        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Manage your faculty portfolio, resume, social links, student messages, and all campus modules.</p>
-      </section>
+      <!-- 1. Faculty Profile Summary (Auto-populated from Login Name & Email + Profile Photo) -->
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded-md bg-surface-container border border-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <button id="faculty-avatar-btn" type="button" onclick="document.getElementById('faculty-avatar-input').click()" data-component-id="avatar-editable" data-component-type="avatar" data-component-variant="editable" aria-label="Upload faculty profile photo" class="relative w-16 h-16 rounded-full border-2 border-outline-variant bg-surface-container-low flex items-center justify-center shrink-0 overflow-hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+            <img id="faculty-avatar-img" src="" alt="Faculty profile photo" class="hidden w-full h-full object-cover">
+            <span id="faculty-avatar-fallback" class="material-symbols-outlined text-headline-md text-outline" aria-hidden="true">person</span>
+            <span class="absolute bottom-0 right-0 w-5 h-5 rounded-full bg-secondary text-on-secondary flex items-center justify-center" aria-hidden="true">
+              <span class="material-symbols-outlined text-label-sm">edit</span>
+            </span>
+          </button>
+          <input id="faculty-avatar-input" type="file" accept="image/png,image/jpeg,image/webp" class="sr-only" onchange="uploadFacultyAvatar(this)">
+
+          <div class="min-w-0 flex-1 flex flex-col gap-gutter-xs">
+            <div class="flex items-start justify-between gap-gutter-xs">
+              <h1 id="faculty-name-display" data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile text-on-surface text-balance">Faculty Name</h1>
+              <button type="button" onclick="openFacultyModal()" aria-label="Edit faculty profile" class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-surface-container-low text-primary border border-outline-variant hover:bg-tertiary-container shrink-0">
+                <span class="material-symbols-outlined text-body-lg" aria-hidden="true">edit</span>
+              </button>
+            </div>
+            <p id="faculty-meta-display" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">@faculty · Department · Faculty</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 gap-gutter-xs pt-gutter-xs border-t border-outline-variant">
+          <div class="flex items-center gap-gutter-sm text-on-surface-variant">
+            <span class="material-symbols-outlined text-body-lg text-outline" aria-hidden="true">mail</span>
+            <span id="faculty-email-display" data-design-text-token="body-md" class="font-body text-body-md truncate">Loading login email...</span>
+          </div>
+          <p id="faculty-skills-display" data-design-text-token="body-md" class="hidden font-body text-body-md text-on-surface-variant truncate"></p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-gutter-sm">
+          <button id="fac-chip-github" onclick="handleFacultySocial('github')" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-surface-container-low text-on-surface-variant border border-outline-variant font-label text-label-lg hover:bg-tertiary-container">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">code</span>
+            <span data-design-text-token="label-lg">GitHub</span>
+          </button>
+          <button id="fac-chip-linkedin" onclick="handleFacultySocial('linkedin')" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-surface-container-low text-on-surface-variant border border-outline-variant font-label text-label-lg hover:bg-tertiary-container">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">work</span>
+            <span data-design-text-token="label-lg">LinkedIn</span>
+          </button>
+          <button id="fac-chip-social" onclick="handleFacultySocial('social')" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-surface-container-low text-on-surface-variant border border-outline-variant font-label text-label-lg hover:bg-tertiary-container">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">alternate_email</span>
+            <span data-design-text-token="label-lg">Socials</span>
+          </button>
+        </div>
+      </article>
 
       <!-- Student Messages Quick Card -->
       <a href="../admin-chat/AdminFacultyChat.html" class="rounded-md bg-secondary text-on-secondary p-gutter-lg flex items-center justify-between gap-gutter-md hover:bg-primary transition-colors">
@@ -143,61 +183,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </div>
         <span class="material-symbols-outlined text-headline-md shrink-0" aria-hidden="true">forum</span>
       </a>
-
-      <!-- Faculty Portfolio, Resume & Connections -->
-      <section class="rounded-md bg-surface-container border border-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
-        <div class="flex items-center justify-between gap-gutter-sm">
-          <div>
-            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Faculty portfolio &amp; resume</h2>
-            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Set your username, CV, and student connection links.</p>
-          </div>
-          <span class="material-symbols-outlined text-title-lg text-primary" aria-hidden="true">badge</span>
-        </div>
-
-        <form id="faculty-profile-form" onsubmit="saveFacultyProfile(event)" class="flex flex-col gap-gutter-sm">
-          <div class="grid grid-cols-2 gap-gutter-sm">
-            <input id="fac-name-input" type="text" required placeholder="Faculty name" aria-label="Faculty name" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-0">
-            <input id="fac-username-input" type="text" required placeholder="@username" aria-label="Faculty chat username" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-mono text-mono-sm text-on-surface placeholder:text-outline focus:border-primary focus:ring-0">
-          </div>
-
-          <div class="grid grid-cols-2 gap-gutter-sm">
-            <input id="fac-dept-input" type="text" required placeholder="Department" aria-label="Department" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-0">
-            <input id="fac-role-input" type="text" required placeholder="Designation" aria-label="Designation" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-0">
-          </div>
-
-          <div class="grid grid-cols-2 gap-gutter-sm">
-            <input id="fac-linkedin-input" type="url" placeholder="LinkedIn URL" aria-label="LinkedIn URL" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-0">
-            <input id="fac-github-input" type="url" placeholder="GitHub URL" aria-label="GitHub URL" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-0">
-          </div>
-
-          <input id="fac-social-input" type="url" placeholder="Other connection or social link" aria-label="Other connection or social link" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-0">
-
-          <div class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm">
-            <div class="min-w-0">
-              <p data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Resume / CV (PDF)</p>
-              <p id="fac-resume-status" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant truncate">No resume uploaded yet.</p>
-            </div>
-            <div class="flex items-center gap-gutter-xs shrink-0">
-              <button id="fac-resume-del-btn" type="button" onclick="deleteFacultyResume()" class="hidden inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-surface-container-low text-error border border-outline-variant font-label text-label-sm hover:bg-primary-container">Delete CV</button>
-              <label class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-secondary-container text-on-secondary-container border border-outline-variant font-label text-label-sm cursor-pointer hover:bg-primary-container">
-                <span class="material-symbols-outlined text-title-md" aria-hidden="true">upload_file</span>
-                <span id="fac-resume-btn-label">Upload</span>
-                <input id="fac-resume-file" type="file" accept=".pdf,application/pdf" class="sr-only" onchange="updateResumeLabel(this)">
-              </label>
-            </div>
-          </div>
-
-          <div class="flex items-center justify-between gap-gutter-sm pt-gutter-xs">
-            <span id="fac-save-status" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Portfolio not saved yet.</span>
-            <div class="flex items-center gap-gutter-xs">
-              <button id="fac-cancel-edit" type="button" onclick="resetFacultyForm()" class="hidden px-gutter-md py-gutter-sm rounded-full bg-surface-container-low border border-outline-variant font-label text-label-sm text-on-surface-variant">Cancel edit</button>
-              <button type="submit" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full bg-primary text-on-primary font-label text-label-lg hover:bg-secondary">
-                <span id="fac-submit-label" data-design-text-token="label-lg">Save portfolio</span>
-              </button>
-            </div>
-          </div>
-        </form>
-      </section>
 
       <!-- Campus Module Ownership (Add / Edit / Delete) -->
       <section class="flex flex-col gap-gutter-md">
@@ -222,11 +207,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <div class="flex items-center gap-gutter-md min-w-0">
               <span class="material-symbols-outlined text-title-lg text-primary shrink-0" aria-hidden="true">school</span>
               <div class="min-w-0">
-                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Faculty directory</h3>
-                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Add, edit, or remove faculty profiles</p>
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Faculty profile</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Update your name, @username, skills, or links</p>
               </div>
             </div>
-            <a href="#faculty-profile-form" data-design-text-token="label-lg" class="font-label text-label-lg text-primary shrink-0 hover:underline">Manage</a>
+            <button type="button" onclick="openFacultyModal()" data-design-text-token="label-lg" class="font-label text-label-lg text-primary shrink-0 hover:underline">Edit</button>
           </div>
 
           <div class="rounded-md bg-surface-container border border-outline-variant p-gutter-md flex items-center justify-between gap-gutter-md">
@@ -260,17 +245,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               </div>
             </div>
             <a href="../admin-map/AdminMap.html" data-design-text-token="label-lg" class="font-label text-label-lg text-primary shrink-0 hover:underline">Manage</a>
-          </div>
-        </div>
-      </section>
-
-      <!-- Published Faculty Portfolios (Empty State) -->
-      <section class="flex flex-col gap-gutter-md">
-        <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Published portfolios</h2>
-        <div id="faculty-saved-list" class="flex flex-col gap-gutter-sm">
-          <div id="faculty-saved-empty" class="rounded-md bg-surface-container-lowest border border-outline-variant p-gutter-xl flex flex-col items-center text-center gap-gutter-xs">
-            <span class="material-symbols-outlined text-headline-md text-on-surface-variant" aria-hidden="true">description</span>
-            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">No faculty portfolios published yet.</p>
           </div>
         </div>
       </section>
@@ -340,141 +314,133 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </nav>
   </div>
 
+  <!-- Edit Faculty Profile Modal -->
+  <div id="faculty-modal" class="hidden fixed inset-0 z-40 bg-on-surface/40 flex items-center justify-center p-page-margin">
+    <section class="w-full max-w-md rounded-md bg-surface-container border border-outline-variant p-gutter-lg flex flex-col gap-gutter-md max-h-[85vh] overflow-y-auto">
+      <header class="flex items-center justify-between pb-gutter-xs border-b border-outline-variant">
+        <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Edit Faculty Profile</h2>
+        <button type="button" onclick="closeFacultyModal()" class="font-label text-label-sm text-primary hover:underline">Close</button>
+      </header>
+      <form onsubmit="saveFacultyModalProfile(event)" class="flex flex-col gap-gutter-sm">
+        <input id="fm-name" type="text" required placeholder="Faculty full name" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface">
+        <input id="fm-username" type="text" required placeholder="@username" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-mono text-mono-sm text-on-surface">
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <input id="fm-dept" type="text" required placeholder="Department" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface">
+          <input id="fm-role" type="text" required placeholder="Designation" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface">
+        </div>
+        <input id="fm-skills" type="text" placeholder="Skills &amp; subjects (e.g. AI, Data Structures)" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface">
+        <input id="fm-github" type="url" placeholder="GitHub URL" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface">
+        <input id="fm-linkedin" type="url" placeholder="LinkedIn URL" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface">
+        <input id="fm-social" type="url" placeholder="Other link" class="rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface">
+        <p id="fm-status" class="hidden font-label text-label-sm text-error"></p>
+        <button type="submit" class="w-full px-gutter-lg py-gutter-sm rounded-full bg-primary text-on-primary font-label text-label-lg hover:bg-secondary">Save changes</button>
+      </form>
+    </section>
+  </div>
+
   <script>
-    let editingFacultyId = null;
-    let facultyCache = [];
+    let cachedFacultyProfile = null;
 
-    function updateResumeLabel(input) {
-      const label = document.getElementById('fac-resume-status');
-      if (!label) return;
-      label.textContent = input.files && input.files[0] ? input.files[0].name : 'No resume uploaded yet.';
-    }
+    function applyFacultyProfile(p) {
+      cachedFacultyProfile = p;
+      document.getElementById('faculty-name-display').textContent = p.name || 'Faculty Name';
+      const meta = [p.username, p.department, p.designation].filter(Boolean).join(' · ');
+      document.getElementById('faculty-meta-display').textContent = meta || '@faculty · DBIT Campus';
+      document.getElementById('faculty-email-display').textContent = p.email || 'No email linked';
 
-    function resetFacultyForm() {
-      editingFacultyId = null;
-      document.getElementById('faculty-profile-form').reset();
-      document.getElementById('fac-resume-status').textContent = 'No resume uploaded yet.';
-      document.getElementById('fac-resume-btn-label').textContent = 'Upload';
-      document.getElementById('fac-resume-del-btn').classList.add('hidden');
-      document.getElementById('fac-cancel-edit').classList.add('hidden');
-      document.getElementById('fac-submit-label').textContent = 'Save portfolio';
-    }
-
-    function editFacultyPortfolio(facultyId) {
-      const f = facultyCache.find((item) => item.id === facultyId);
-      if (!f) return;
-      editingFacultyId = f.id;
-      document.getElementById('fac-name-input').value = f.name || '';
-      document.getElementById('fac-username-input').value = f.username || '';
-      document.getElementById('fac-dept-input').value = f.department || '';
-      document.getElementById('fac-role-input').value = f.designation || '';
-      document.getElementById('fac-linkedin-input').value = f.linkedin_url || '';
-      document.getElementById('fac-github-input').value = f.github_url || '';
-      document.getElementById('fac-social-input').value = f.social_url || '';
-      document.getElementById('fac-resume-file').value = '';
-      document.getElementById('fac-resume-status').textContent = f.resume_pdf_name || 'No resume uploaded yet.';
-      document.getElementById('fac-resume-btn-label').textContent = f.resume_pdf_name ? 'Edit / Replace' : 'Upload';
-      document.getElementById('fac-resume-del-btn').classList.toggle('hidden', !f.resume_pdf_name);
-      document.getElementById('fac-cancel-edit').classList.remove('hidden');
-      document.getElementById('fac-submit-label').textContent = 'Update portfolio';
-      document.getElementById('fac-save-status').textContent = 'Editing ' + (f.name || 'portfolio');
-      document.getElementById('faculty-profile-form').scrollIntoView({ behavior: 'smooth' });
-    }
-
-    async function deleteFacultyResume(targetId) {
-      const id = targetId || editingFacultyId;
-      if (!id) return;
-      const res = await fetch('/api/admin/faculty/' + id + '/resume', { method: 'DELETE' });
-      if (!res.ok) return;
-      if (editingFacultyId === id) {
-        document.getElementById('fac-resume-file').value = '';
-        document.getElementById('fac-resume-status').textContent = 'No resume uploaded yet.';
-        document.getElementById('fac-resume-btn-label').textContent = 'Upload';
-        document.getElementById('fac-resume-del-btn').classList.add('hidden');
+      const sk = document.getElementById('faculty-skills-display');
+      if (sk) {
+        if (p.skills) {
+          sk.textContent = 'Skills: ' + p.skills;
+          sk.classList.remove('hidden');
+        } else {
+          sk.classList.add('hidden');
+        }
       }
-      document.getElementById('fac-save-status').textContent = 'Resume PDF deleted from database.';
-      loadFacultyPortfolios();
+
+      const img = document.getElementById('faculty-avatar-img');
+      const fallback = document.getElementById('faculty-avatar-fallback');
+      if (p.avatarUrl) {
+        img.src = p.avatarUrl;
+        img.classList.remove('hidden');
+        fallback.classList.add('hidden');
+      } else {
+        img.classList.add('hidden');
+        fallback.classList.remove('hidden');
+      }
     }
 
-    async function loadFacultyPortfolios() {
-      const list = document.getElementById('faculty-saved-list');
-      const emptyEl = document.getElementById('faculty-saved-empty');
+    async function loadMyFacultyProfile() {
       try {
-        const res = await fetch('/api/admin/faculty');
+        const res = await fetch('/api/admin/faculty/me');
         if (!res.ok) return;
         const data = await res.json();
-        const items = data.faculty || [];
-        facultyCache = items;
-        Array.from(list.querySelectorAll('article')).forEach((el) => el.remove());
-
-        if (items.length === 0) {
-          if (emptyEl) emptyEl.classList.remove('hidden');
-          return;
-        }
-        if (emptyEl) emptyEl.classList.add('hidden');
-
-        items.forEach((f) => {
-          const card = document.createElement('article');
-          card.className = 'rounded-md bg-surface-container border border-outline-variant p-gutter-md flex items-center justify-between gap-gutter-md';
-          card.innerHTML =
-            '<div class="min-w-0 flex-1">' +
-              '<h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface truncate"></h3>' +
-              '<p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant truncate"></p>' +
-              '<p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary truncate"></p>' +
-            '</div>' +
-            '<div class="flex items-center gap-gutter-sm shrink-0">' +
-              '<button type="button" class="edit-fac-btn font-label text-label-sm text-secondary hover:underline">Edit</button>' +
-              (f.resume_pdf_name ? '<button type="button" class="del-cv-btn font-label text-label-sm text-error hover:underline">Delete CV</button>' : '') +
-              '<button type="button" class="del-fac-btn font-label text-label-sm text-primary hover:underline">Delete</button>' +
-            '</div>';
-
-          card.querySelector('h3').textContent = f.name + ' · ' + f.department;
-          card.querySelector('p.font-body').textContent = f.designation + (f.username ? ' · ' + f.username : '');
-          card.querySelector('p.font-mono').textContent = f.resume_pdf_name || 'Portfolio only (no PDF)';
-          card.querySelector('.edit-fac-btn').onclick = () => editFacultyPortfolio(f.id);
-          const delCvBtn = card.querySelector('.del-cv-btn');
-          if (delCvBtn) delCvBtn.onclick = () => deleteFacultyResume(f.id);
-          card.querySelector('.del-fac-btn').onclick = async () => {
-            await fetch('/api/admin/faculty/' + f.id, { method: 'DELETE' });
-            if (editingFacultyId === f.id) resetFacultyForm();
-            loadFacultyPortfolios();
-          };
-          list.appendChild(card);
-        });
+        if (data.profile) applyFacultyProfile(data.profile);
       } catch (err) {}
     }
 
-    async function saveFacultyProfile(e) {
-      e.preventDefault();
-      const statusEl = document.getElementById('fac-save-status');
+    async function uploadFacultyAvatar(input) {
+      if (!input.files || !input.files[0]) return;
       const fd = new FormData();
-      if (editingFacultyId) fd.append('id', editingFacultyId);
-      fd.append('name', document.getElementById('fac-name-input').value.trim());
-      fd.append('username', document.getElementById('fac-username-input').value.trim());
-      fd.append('department', document.getElementById('fac-dept-input').value.trim());
-      fd.append('designation', document.getElementById('fac-role-input').value.trim());
-      fd.append('linkedinUrl', document.getElementById('fac-linkedin-input').value.trim());
-      fd.append('githubUrl', document.getElementById('fac-github-input').value.trim());
-      fd.append('socialUrl', document.getElementById('fac-social-input').value.trim());
+      fd.append('avatar', input.files[0]);
+      const res = await fetch('/api/admin/faculty/avatar', { method: 'POST', body: fd });
+      if (res.ok) await loadMyFacultyProfile();
+    }
 
-      const fileInput = document.getElementById('fac-resume-file');
-      if (fileInput.files && fileInput.files[0]) {
-        fd.append('resume', fileInput.files[0]);
+    function handleFacultySocial(type) {
+      const p = cachedFacultyProfile || {};
+      const map = { github: p.githubUrl, linkedin: p.linkedinUrl, social: p.socialUrl };
+      if (map[type]) {
+        window.open(map[type], '_blank', 'noopener,noreferrer');
+      } else {
+        openFacultyModal();
       }
+    }
+
+    function openFacultyModal() {
+      const p = cachedFacultyProfile || {};
+      document.getElementById('fm-name').value = p.name || '';
+      document.getElementById('fm-username').value = p.username || '';
+      document.getElementById('fm-dept').value = p.department || '';
+      document.getElementById('fm-role').value = p.designation || '';
+      document.getElementById('fm-skills').value = p.skills || '';
+      document.getElementById('fm-github').value = p.githubUrl || '';
+      document.getElementById('fm-linkedin').value = p.linkedinUrl || '';
+      document.getElementById('fm-social').value = p.socialUrl || '';
+      document.getElementById('fm-status').classList.add('hidden');
+      document.getElementById('faculty-modal').classList.remove('hidden');
+    }
+
+    function closeFacultyModal() {
+      document.getElementById('faculty-modal').classList.add('hidden');
+    }
+
+    async function saveFacultyModalProfile(e) {
+      e.preventDefault();
+      const statusEl = document.getElementById('fm-status');
+      const fd = new FormData();
+      if (cachedFacultyProfile?.id) fd.append('id', cachedFacultyProfile.id);
+      fd.append('name', document.getElementById('fm-name').value.trim());
+      fd.append('username', document.getElementById('fm-username').value.trim());
+      fd.append('department', document.getElementById('fm-dept').value.trim());
+      fd.append('designation', document.getElementById('fm-role').value.trim());
+      fd.append('skills', document.getElementById('fm-skills').value.trim());
+      fd.append('githubUrl', document.getElementById('fm-github').value.trim());
+      fd.append('linkedinUrl', document.getElementById('fm-linkedin').value.trim());
+      fd.append('socialUrl', document.getElementById('fm-social').value.trim());
 
       const res = await fetch('/api/admin/faculty', { method: 'POST', body: fd });
       const data = await res.json();
       if (!res.ok) {
-        statusEl.textContent = data.error || 'Could not save portfolio.';
+        statusEl.textContent = data.error || 'Could not update faculty profile.';
+        statusEl.classList.remove('hidden');
         return;
       }
-
-      statusEl.textContent = editingFacultyId ? 'Portfolio updated.' : 'Portfolio saved.';
-      resetFacultyForm();
-      loadFacultyPortfolios();
+      await loadMyFacultyProfile();
+      closeFacultyModal();
     }
 
-    document.addEventListener('DOMContentLoaded', loadFacultyPortfolios);
+    document.addEventListener('DOMContentLoaded', loadMyFacultyProfile);
 
     let currentPendingIds = [];
 
@@ -572,7 +538,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ decision }),
       });
-      if (res.ok) loadSectionApprovals();
+      if (res.ok) {
+        loadSectionApprovals();
+        if (window.refreshCampusNotifications) window.refreshCampusNotifications();
+      }
     }
 
     async function bulkApproveStudents() {
@@ -582,7 +551,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ studentIds: currentPendingIds }),
       });
-      if (res.ok) loadSectionApprovals();
+      if (res.ok) {
+        loadSectionApprovals();
+        if (window.refreshCampusNotifications) window.refreshCampusNotifications();
+      }
     }
 
     async function assignSectionApprover(e) {
@@ -612,6 +584,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
     document.addEventListener('DOMContentLoaded', loadSectionApprovals);
   </script>
+  <script src="/js/notifications.js"></script>
 
 
 </body></html>

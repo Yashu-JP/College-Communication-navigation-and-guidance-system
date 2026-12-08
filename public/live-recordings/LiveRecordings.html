@@ -199,7 +199,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </main>
 
     <!-- Shared Bottom Navigation -->
-    <nav aria-label="Primary navigation" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-20 bg-surface-container border-t border-outline-variant px-gutter-sm py-gutter-sm grid grid-cols-5 items-center">
+    <nav aria-label="Primary navigation" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-20 bg-surface-container border-t border-outline-variant px-gutter-xs py-gutter-sm grid grid-cols-6 items-center">
       <a href="../student-home/StudentHome.html" class="flex flex-col items-center gap-gutter-xs py-gutter-xs text-on-surface-variant hover:text-primary">
         <span class="material-symbols-outlined text-title-lg" aria-hidden="true">home</span>
         <span data-design-text-token="label-sm" class="font-label text-label-sm">Home</span>
@@ -207,6 +207,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <a href="../clubs-directory/ClubsDirectory.html" class="flex flex-col items-center gap-gutter-xs py-gutter-xs text-on-surface-variant hover:text-primary">
         <span class="material-symbols-outlined text-title-lg" aria-hidden="true">groups</span>
         <span data-design-text-token="label-sm" class="font-label text-label-sm">Clubs</span>
+      </a>
+      <a href="LiveRecordings.html" aria-current="page" class="flex flex-col items-center gap-gutter-xs py-gutter-xs text-primary">
+        <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">play_circle</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Videos</span>
       </a>
       <a href="../faculty-directory/FacultyDirectory.html" class="flex flex-col items-center gap-gutter-xs py-gutter-xs text-on-surface-variant hover:text-primary">
         <span class="material-symbols-outlined text-title-lg" aria-hidden="true">school</span>
@@ -268,9 +272,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         card.querySelector('p.font-mono').textContent = r.category + (r.duration ? ' · ' + r.duration : '');
         list.appendChild(card);
       });
+
+      if (recordingsStore.length > 0) {
+        loadSession(recordingsStore[0], false);
+      }
     }
 
-    function loadSession(rec) {
+    function loadSession(rec, autoPlay = true) {
       document.getElementById('player-title').textContent = rec.title;
       document.getElementById('player-host').textContent = rec.host;
       document.getElementById('player-time').textContent = '00:00 / ' + (rec.duration || '00:00');
@@ -294,9 +302,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         extLink.classList.remove('hidden');
         [playBtn, rBtn, fBtn].forEach((b) => { b.disabled = true; });
       } else if (rec.mediaUrl) {
-        const isVideo = String(rec.mediaMime || '').startsWith('video/') || /\.(mp4|webm)$/i.test(rec.mediaUrl);
+        const cleanUrl = String(rec.mediaUrl).split('?')[0];
+        const isAudio = String(rec.mediaMime || '').startsWith('audio/') || /\.(mp3|m4a|wav|ogg)$/i.test(cleanUrl);
+        const isVideo = !isAudio && (String(rec.mediaMime || '').startsWith('video/') || /\.(mp4|webm|mov)$/i.test(cleanUrl) || Boolean(rec.mediaUrl));
         activeMediaEl = isVideo ? videoEl : audioEl;
-        if (isVideo) videoEl.classList.remove('hidden');
+        if (isVideo) {
+          videoEl.classList.remove('hidden');
+          videoEl.setAttribute('playsinline', '');
+        }
         activeMediaEl.src = rec.mediaUrl;
         activeMediaEl.ontimeupdate = () => {
           if (!activeMediaEl) return;
@@ -310,13 +323,20 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           b.classList.remove('cursor-not-allowed');
         });
         playBtn.className = 'inline-flex items-center justify-center gap-gutter-xs px-gutter-xl py-gutter-sm rounded-full bg-primary text-on-primary font-label text-label-lg hover:bg-secondary';
-        activeMediaEl.play().catch(() => {});
-        playBtn.querySelector('.material-symbols-outlined').textContent = 'pause';
-        playBtn.querySelector('[data-design-text-token]').textContent = 'Pause';
+        if (autoPlay) {
+          activeMediaEl.play().catch(() => {});
+          playBtn.querySelector('.material-symbols-outlined').textContent = 'pause';
+          playBtn.querySelector('[data-design-text-token]').textContent = 'Pause';
+        } else {
+          playBtn.querySelector('.material-symbols-outlined').textContent = 'play_arrow';
+          playBtn.querySelector('[data-design-text-token]').textContent = 'Play';
+        }
       }
 
-      fetch('/api/recordings/' + rec.id + '/watch', { method: 'POST' }).catch(() => {});
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (autoPlay) {
+        fetch('/api/recordings/' + rec.id + '/watch', { method: 'POST' }).catch(() => {});
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
     }
 
     function seekPlayer(delta) {
@@ -355,6 +375,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
     document.addEventListener('DOMContentLoaded', loadRecordings);
   </script>
+  <script src="/js/notifications.js"></script>
 
 
 </body></html>

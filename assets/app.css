@@ -1,0 +1,226 @@
+/* Shared app-level styles (used together with Tailwind on each page). */
+
+html.auth-pending body {
+  visibility: hidden;
+}
+
+/* ---- Google map surfaces ------------------------------------------------ */
+.dbit-map-shell {
+  position: relative;
+  width: 100%;
+  height: 380px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid #DFBFBC;
+  background: #F4F0ED;
+  isolation: isolate;
+}
+
+.dbit-map-shell.is-expanded {
+  height: min(72vh, 680px);
+}
+
+.dbit-map-shell gmp-map-3d,
+.dbit-map-shell > iframe.dbit-map-frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.dbit-map-shell gmp-map-3d {
+  --gmp-map-3d-background-color: #E8E4E1;
+}
+
+.dbit-map-loading {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 24px;
+  text-align: center;
+  background:
+    radial-gradient(circle at 30% 25%, rgba(115, 7, 14, 0.10), transparent 55%),
+    linear-gradient(135deg, #F4F0ED 0%, #E8E4E1 55%, #F4F0ED 100%);
+  color: #58413F;
+  font-family: Lato, sans-serif;
+  font-size: 13px;
+  transition: opacity 200ms ease;
+}
+
+.dbit-map-loading.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.dbit-map-spinner {
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  border: 3px solid rgba(115, 7, 14, 0.18);
+  border-top-color: #73070E;
+  animation: dbit-spin 800ms linear infinite;
+}
+
+@keyframes dbit-spin {
+  to { transform: rotate(360deg); }
+}
+
+.dbit-map-shell.is-fallback .dbit-map-loading {
+  display: none;
+}
+
+.dbit-map-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 9999px;
+  background: rgba(28, 27, 26, 0.82);
+  color: #FFFFFF;
+  font-family: Lato, sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  pointer-events: none;
+  backdrop-filter: blur(4px);
+}
+
+.dbit-map-expand {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9999px;
+  border: 1px solid #DFBFBC;
+  background: rgba(254, 252, 250, 0.94);
+  color: #1C1B1A;
+  box-shadow: 0 2px 8px rgba(28, 27, 26, 0.12);
+  cursor: pointer;
+}
+
+.dbit-map-expand:hover {
+  background: #FFEDE8;
+}
+
+.dbit-map-expand:focus-visible {
+  outline: 2px solid #73070E;
+  outline-offset: 2px;
+}
+
+/* Popovers rendered inside the photorealistic 3D map */
+.dbit-popover {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-width: 220px;
+  padding: 4px 2px;
+  font-family: Lato, sans-serif;
+  color: #1C1B1A;
+}
+
+.dbit-popover strong {
+  font-size: 14px;
+  line-height: 18px;
+}
+
+.dbit-popover span {
+  font-size: 12px;
+  line-height: 16px;
+  color: #58413F;
+}
+
+/* ---- Small utilities ---------------------------------------------------- */
+.dbit-hidden {
+  display: none !important;
+}
+
+.dbit-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 92px;
+  z-index: 80;
+  max-width: min(360px, calc(100vw - 32px));
+  transform: translateX(-50%) translateY(8px);
+  padding: 10px 16px;
+  border-radius: 9999px;
+  background: #1C1B1A;
+  color: #FFFFFF;
+  font-family: Lato, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+  box-shadow: 0 8px 24px rgba(28, 27, 26, 0.25);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms ease, transform 160ms ease;
+}
+
+.dbit-toast.is-visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.dbit-toast[data-tone="error"] {
+  background: #BA1A1A;
+}
+
+.dbit-toast[data-tone="success"] {
+  background: #2E6B47;
+}
+
+.dbit-otp-input {
+  letter-spacing: 0.42em;
+  text-align: center;
+  font-family: "Spline Sans Mono", monospace;
+  font-size: 22px;
+  font-weight: 700;
+  padding-left: calc(0.75rem + 0.42em);
+}
+
+.dbit-busy {
+  opacity: 0.65;
+  pointer-events: none;
+}
+
+.dbit-demo-box {
+  border: 1px dashed #DFBFBC;
+  background: #F4F0ED;
+  border-radius: 12px;
+  padding: 12px;
+}
+
+.dbit-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Keep the mobile app shell comfortable on short screens */
+@media (max-height: 700px) {
+  .dbit-map-shell {
+    height: 330px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dbit-map-spinner {
+    animation-duration: 2.4s;
+  }
+  .dbit-toast,
+  .dbit-map-loading {
+    transition: none;
+  }
+}

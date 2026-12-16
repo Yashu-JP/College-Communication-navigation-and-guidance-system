@@ -4,7 +4,8 @@
   "description": "1% NEWS — Integrated Digital Teaching and Learning Platform for DBIT Bengaluru",
   "main": "src/server.js",
   "scripts": {
-    "start": "node src/server.js"
+    "start": "node src/server.js",
+    "demo": "node scripts/serve-portal.js"
   },
   "dependencies": {
     "@supabase/ssr": "^0.9.0",

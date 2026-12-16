@@ -1,6 +1,7 @@
 /*
  * 1% NEWS — sign-in / activation UI controller.
- * Loaded only by student-login/StudentLogin.html and admin-login/AdminLogin.html.
+ * Loaded by the unified root index.html and by the standalone
+ * student-login/StudentLogin.html and admin-login/AdminLogin.html pages.
  */
 (function () {
   'use strict';
@@ -26,9 +27,18 @@
     'admin-chat/AdminFacultyChat.html'
   ];
   var ROLE_HOME = {
-    student: '../student-home/StudentHome.html',
-    staff: '../admin-panel/AdminPanel.html'
+    student: 'student-home/StudentHome.html',
+    staff: 'admin-panel/AdminPanel.html'
   };
+
+  // The unified login lives at the site root; legacy login pages are one folder deep.
+  function basePrefix() {
+    return document.body && document.body.getAttribute('data-page') === 'unified-login' ? '' : '../';
+  }
+
+  function roleHome(role) {
+    return basePrefix() + (ROLE_HOME[role] || ROLE_HOME.student);
+  }
 
   var MSG_CLASSES = {
     error: 'rounded-DEFAULT bg-primary-container border border-outline-variant px-gutter-md py-gutter-sm font-body text-body-md text-on-primary-container',
@@ -78,8 +88,8 @@
 
   function destinationFor(role, next) {
     var allowed = role === 'staff' ? STAFF_PAGES : STUDENT_PAGES;
-    if (next && allowed.indexOf(next) !== -1) return '../' + next;
-    return ROLE_HOME[role] || ROLE_HOME.student;
+    if (next && allowed.indexOf(next) !== -1) return basePrefix() + next;
+    return roleHome(role);
   }
 
   function bindPasswordToggles() {
@@ -507,7 +517,10 @@
         }
         if (res.user.role !== 'student') {
           DBIT.signOut();
-          showMsg($('signin-msg'), 'That is a faculty/admin account. Use the "Faculty or admin? Sign in here" link below.', 'error');
+          var staffHint = $('role-tab-staff')
+            ? 'Switch to the "Faculty / Admin" tab above to sign in.'
+            : 'Use the "Faculty or admin? Sign in here" link below.';
+          showMsg($('signin-msg'), 'That is a faculty/admin account. ' + staffHint, 'error');
           return;
         }
         window.location.href = destinationFor('student', next);
@@ -624,7 +637,10 @@
         if (res.user.role !== 'staff') {
           // A student account should use the student portal, never staff pages.
           DBIT.signOut();
-          showMsg($('staff-signin-msg'), 'That is a student account. Please use the student sign-in instead.', 'error');
+          var studentHint = $('role-tab-student')
+            ? 'Switch to the "Student" tab above to sign in.'
+            : 'Please use the student sign-in instead.';
+          showMsg($('staff-signin-msg'), 'That is a student account. ' + studentHint, 'error');
           return;
         }
         window.location.href = destinationFor('staff', next);
@@ -654,15 +670,24 @@
     // If a valid session already exists, skip the login screen.
     var existing = DBIT.getSession();
     if (existing) {
-      window.location.replace(ROLE_HOME[existing.user.role] || ROLE_HOME.student);
+      window.location.replace(destinationFor(existing.user.role, getNextParam()));
       return;
     }
 
     warnIfStorageBlocked();
 
     var page = document.body.getAttribute('data-page') || '';
-    if (page === 'student-login' || $('signin-form')) initStudentPage();
-    else if (page === 'admin-login' || $('staff-signin-form')) initStaffPage();
+    var hasStudentForm = !!$('signin-form');
+    var hasStaffForm = !!$('staff-signin-form');
+    if (page === 'unified-login' || (hasStudentForm && hasStaffForm)) {
+      // Both portals share one entry page but keep completely separate forms.
+      if (hasStudentForm) initStudentPage();
+      if (hasStaffForm) initStaffPage();
+    } else if (page === 'student-login' || hasStudentForm) {
+      initStudentPage();
+    } else if (page === 'admin-login' || hasStaffForm) {
+      initStaffPage();
+    }
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true });

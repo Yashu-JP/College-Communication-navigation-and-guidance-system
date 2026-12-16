@@ -4,8 +4,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DBIT Campus Portal — 1% NEWS</title>
-  <meta name="description" content="DBIT Kumbalagodu campus portal. Students sign in with a temporary first-year ID, and faculty and admin use one staff sign-in.">
+  <title>DBIT Portal — Student, Faculty &amp; Admin Sign In — 1% NEWS</title>
+  <meta name="description" content="One DBIT portal for students, faculty and admin. First-year students activate with a class code and no USN; faculty and admin share one sign-in.">
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
     globalThis.tailwind = globalThis.tailwind || {};
@@ -14,6 +14,10 @@
       theme: {
         extend: {
           colors: {
+            'deep-cherry-red': '#73070E',
+            'dark-maroon-brown': '#611A15',
+            'soft-blush-nude': '#C69789',
+            'off-white': '#E8E4E1',
             'primary': '#73070E',
             'on-primary': '#FFFFFF',
             'primary-container': '#FFDAD6',
@@ -36,6 +40,9 @@
             'outline': '#8C716E',
             'outline-variant': '#DFBFBC',
             'error': '#BA1A1A',
+            'on-error': '#FFFFFF',
+            'success': '#2E6B47',
+            'on-success': '#FFFFFF',
           },
           borderRadius: {
             'sm': '6px',
@@ -65,6 +72,7 @@
           fontSize: {
             'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
             'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+            'headline-lg': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
             'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
             'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
             'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
@@ -74,12 +82,31 @@
             'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '700' }],
             'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
           },
+          transitionDuration: {
+            'state-change': '120ms',
+            'surface-enter': '220ms',
+            'surface-exit': '150ms',
+          },
+          transitionDelay: {
+            'state-change': '0ms',
+            'surface-enter': '0ms',
+            'surface-exit': '0ms',
+          },
+          transitionTimingFunction: {
+            'state-change': 'ease-out',
+            'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+            'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+          },
         },
       },
     };
   </script>
-  <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@600;700&amp;family=Lato:wght@400;700&amp;family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@600;700&amp;family=Lato:wght@400;700&amp;family=Spline+Sans+Mono:wght@500&amp;display=swap"
+    rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block"
+    rel="stylesheet">
   <link href="assets/app.css" rel="stylesheet">
   <style>
     .material-symbols-outlined {
@@ -96,106 +123,416 @@
   </style>
 </head>
 
-<body class="bg-surface text-on-surface font-body antialiased">
+<body class="bg-surface text-on-surface font-body antialiased" data-page="unified-login">
   <div class="min-h-screen max-w-md mx-auto bg-surface flex flex-col px-page-margin pt-gutter-xl pb-gutter-lg">
 
+    <!-- Brand header -->
     <header class="flex items-center justify-between gap-gutter-md pb-gutter-lg">
-      <div class="flex flex-col">
-        <span class="font-display text-headline-md font-bold text-primary leading-none">1% NEWS</span>
-        <span class="font-mono text-mono-sm text-on-surface-variant">DBIT · Kumbalagodu</span>
+      <div class="flex items-center gap-gutter-sm">
+        <div class="w-10 h-10 rounded-sm bg-primary text-on-primary flex items-center justify-center shadow-sm shrink-0">
+          <span class="font-headline text-headline-md">1%</span>
+        </div>
+        <div class="leading-tight">
+          <p class="font-headline text-headline-md text-on-surface">1% NEWS</p>
+          <p class="font-mono text-mono-sm text-on-surface-variant">DBIT · Kumbalagodu</p>
+        </div>
       </div>
-      <span class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-tertiary-container text-on-tertiary-container border border-outline-variant">
-        <span class="material-symbols-outlined text-title-sm" aria-hidden="true">school</span>
-        <span class="font-label text-label-sm">Campus portal</span>
+      <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-surface-container border border-outline-variant font-label text-label-sm text-on-surface-variant">
+        <span class="material-symbols-outlined text-label-sm text-primary" aria-hidden="true">school</span>
+        Unified portal
       </span>
     </header>
 
-    <main class="flex flex-col gap-gutter-lg flex-1">
-      <section class="flex flex-col gap-gutter-sm">
-        <p class="font-mono text-mono-sm text-primary uppercase tracking-wide">Don Bosco Institute of Technology</p>
-        <h1 class="font-display text-display-lg-mobile text-on-surface text-balance">Your campus, one place to start.</h1>
-        <p class="font-body text-body-lg text-on-surface-variant">Choose how you want to sign in. Student and faculty accounts are kept separate so each person gets the right view.</p>
-      </section>
+    <!-- Hero -->
+    <section class="pb-gutter-lg">
+      <p class="font-mono text-mono-sm text-primary uppercase tracking-wide">Don Bosco Institute of Technology</p>
+      <h1 id="portal-hero-title" class="mt-gutter-xs font-display text-display-lg-mobile text-on-surface text-balance">Your campus, one sign-in.</h1>
+      <p id="portal-hero-copy" class="mt-gutter-xs font-body text-body-lg text-on-surface-variant text-pretty">
+        Joined first semester? Activate with your class code — no USN or college email needed yet. Faculty and admin use the same page.
+      </p>
+    </section>
 
-      <div id="signed-in-box" class="hidden rounded-md bg-primary-container text-on-primary-container border border-outline-variant p-gutter-md flex-col gap-gutter-sm" role="status">
-        <p class="font-label text-label-sm uppercase tracking-wide">Already signed in</p>
-        <p id="signed-in-text" class="font-body text-body-md"></p>
-        <a id="signed-in-link" href="#" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full bg-primary text-on-primary font-label text-label-lg hover:bg-secondary self-start">
-          Continue <span class="material-symbols-outlined text-title-sm" aria-hidden="true">arrow_forward</span>
-        </a>
+    <main class="flex-1 flex flex-col gap-gutter-md">
+      <p id="login-notice" class="hidden font-body text-body-md" role="status" aria-live="polite"></p>
+
+      <!-- Account type switcher -->
+      <div id="role-switch" class="grid grid-cols-2 gap-gutter-xs rounded-full bg-surface-container-low p-1 border border-outline-variant"
+        role="tablist" aria-label="Choose account type">
+        <button id="role-tab-student" type="button" role="tab" aria-selected="true" aria-controls="student-access-section"
+          tabindex="0"
+          class="dbit-role-tab inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full font-label text-label-lg transition-colors bg-primary text-on-primary shadow-sm">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">groups</span>
+          Student
+        </button>
+        <button id="role-tab-staff" type="button" role="tab" aria-selected="false" aria-controls="staff-access-section"
+          tabindex="-1"
+          class="dbit-role-tab inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full font-label text-label-lg transition-colors text-on-surface-variant hover:text-primary">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">admin_panel_settings</span>
+          Faculty / Admin
+        </button>
       </div>
 
-      <section aria-label="Choose portal" class="flex flex-col gap-gutter-md">
-        <!-- Student door -->
-        <article class="rounded-md bg-surface-container border border-outline-variant p-gutter-lg flex flex-col gap-gutter-sm">
-          <div class="flex items-start gap-gutter-md">
-            <div class="w-12 h-12 rounded-full bg-secondary-container text-on-secondary-container border border-outline-variant flex items-center justify-center shrink-0">
-              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">groups</span>
-            </div>
-            <div class="min-w-0 flex-1">
-              <h2 class="font-headline text-headline-md text-on-surface">Student portal</h2>
-              <p class="font-body text-body-md text-on-surface-variant">Clubs, faculty chat, notices, recordings and the Google 3D campus map.</p>
-            </div>
-          </div>
-          <p class="rounded-DEFAULT bg-tertiary-container text-on-tertiary-container px-gutter-md py-gutter-sm font-body text-body-md">
-            <strong class="font-label">New first-year student?</strong> No USN or college email yet? Pick <em>New student</em> on the next page and activate with the class code from your faculty.
-          </p>
-          <a href="student-login/StudentLogin.html" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full bg-primary text-on-primary font-label text-label-lg hover:bg-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
-            Student sign in <span class="material-symbols-outlined text-title-sm" aria-hidden="true">arrow_forward</span>
-          </a>
-        </article>
+      <!-- ================================================================ -->
+      <!-- Student portal access (sign in, first-year activation, recovery) -->
+      <!-- ================================================================ -->
+      <section id="student-access-section" role="tabpanel" aria-labelledby="role-tab-student"
+        class="flex flex-col gap-gutter-md" aria-label="Student access">
 
-        <!-- Staff door -->
-        <article class="rounded-md bg-surface-container border border-outline-variant p-gutter-lg flex flex-col gap-gutter-sm">
-          <div class="flex items-start gap-gutter-md">
-            <div class="w-12 h-12 rounded-full bg-tertiary-container text-on-tertiary-container border border-outline-variant flex items-center justify-center shrink-0">
-              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">admin_panel_settings</span>
-            </div>
-            <div class="min-w-0 flex-1">
-              <h2 class="font-headline text-headline-md text-on-surface">Faculty &amp; admin</h2>
-              <p class="font-body text-body-md text-on-surface-variant">One sign-in for teachers and the admin view that oversees students, clubs, notices, recordings and the campus map.</p>
-            </div>
+        <section class="rounded-md bg-surface-container border border-outline-variant p-gutter-lg flex flex-col gap-gutter-md shadow-sm"
+          aria-label="Student sign in and first-year activation">
+
+          <!-- Tabs -->
+          <div id="auth-tabs" class="grid grid-cols-2 gap-gutter-xs rounded-full bg-surface-container-low p-1 border border-outline-variant"
+            role="tablist" aria-label="Student access mode">
+            <button id="tab-signin" type="button" role="tab" aria-selected="true" aria-controls="panel-signin"
+              class="px-gutter-md py-gutter-xs rounded-full bg-primary text-on-primary font-label text-label-lg transition-colors">
+              Sign in
+            </button>
+            <button id="tab-activate" type="button" role="tab" aria-selected="false" aria-controls="panel-activate"
+              class="px-gutter-md py-gutter-xs rounded-full text-on-surface-variant font-label text-label-lg transition-colors hover:text-primary">
+              New student
+            </button>
           </div>
-          <p class="font-body text-body-md text-on-surface-variant">Admin is not a separate account — it is the management view of a faculty account.</p>
-          <a href="admin-login/AdminLogin.html" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full bg-surface-container-lowest text-primary border border-primary font-label text-label-lg hover:bg-tertiary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
-            Faculty / admin sign in <span class="material-symbols-outlined text-title-sm" aria-hidden="true">arrow_forward</span>
-          </a>
-        </article>
+
+          <!-- Panel: Sign in -->
+          <section id="panel-signin" role="tabpanel" aria-labelledby="tab-signin" class="flex flex-col gap-gutter-md">
+            <form id="signin-form" novalidate class="flex flex-col gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="signin-identifier" class="font-label text-label-lg text-on-surface">Temporary ID or college email</label>
+                <input id="signin-identifier" name="identifier" type="text" required autocomplete="username"
+                  autocapitalize="characters" spellcheck="false" placeholder="DBIT-FY26-0001"
+                  class="w-full rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-0">
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <label for="signin-password" class="font-label text-label-lg text-on-surface">Password</label>
+                  <button id="open-recovery-btn" type="button"
+                    class="font-label text-label-sm text-primary hover:underline">Forgot password?</button>
+                </div>
+                <div class="relative flex items-center">
+                  <input id="signin-password" name="password" type="password" required autocomplete="current-password"
+                    placeholder="Enter your password"
+                    class="w-full rounded-DEFAULT border border-outline-variant bg-surface-container-lowest pl-gutter-md pr-11 py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-0">
+                  <button type="button" data-toggle-password="signin-password" aria-label="Show password"
+                    class="absolute right-2 w-8 h-8 rounded-full text-on-surface-variant hover:text-primary flex items-center justify-center">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
+                  </button>
+                </div>
+              </div>
+
+              <p id="signin-msg" class="hidden" role="alert" aria-live="assertive"></p>
+
+              <button id="signin-submit" type="submit"
+                class="w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full bg-primary text-on-primary font-label text-label-lg transition-colors hover:bg-secondary disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+                <span>Sign in</span>
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+              </button>
+            </form>
+
+            <!-- Demo helper (only shown in demo mode) -->
+            <div id="demo-student-box" class="dbit-demo-box hidden flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span class="font-label text-label-sm text-on-surface-variant uppercase tracking-wide">Demo student</span>
+                <button id="demo-fill-btn" type="button"
+                  class="px-gutter-md py-gutter-xs rounded-full bg-surface-container border border-outline-variant font-label text-label-sm text-primary hover:bg-tertiary-container">Fill demo login</button>
+              </div>
+              <p id="demo-student-creds" class="font-mono text-mono-sm text-on-surface-variant break-words"></p>
+            </div>
+          </section>
+
+          <!-- Panel: First-year activation wizard -->
+          <section id="panel-activate" role="tabpanel" aria-labelledby="tab-activate" class="hidden flex-col gap-gutter-md">
+            <!-- Step indicator -->
+            <div class="flex flex-col gap-gutter-xs" aria-live="polite">
+              <div class="grid grid-cols-3 gap-gutter-xs" aria-hidden="true">
+                <span id="step-bar-1" class="h-1.5 rounded-full bg-primary"></span>
+                <span id="step-bar-2" class="h-1.5 rounded-full bg-surface-container-high"></span>
+                <span id="step-bar-3" class="h-1.5 rounded-full bg-surface-container-high"></span>
+              </div>
+              <p id="activation-step-label" class="font-label text-label-sm text-on-surface-variant">Step 1 of 3 · Find your class</p>
+            </div>
+
+            <!-- Step 1 -->
+            <form id="activate-step1" novalidate class="flex flex-col gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="activate-class-code" class="font-label text-label-lg text-on-surface">Class code</label>
+                <input id="activate-class-code" name="classCode" type="text" required autocomplete="off" autocapitalize="characters"
+                  spellcheck="false" placeholder="e.g. DBIT-FY26"
+                  class="w-full rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-mono text-mono-sm text-on-surface placeholder:text-outline focus:border-primary focus:ring-0">
+                <p class="font-body text-label-sm text-on-surface-variant">Shared by your faculty coordinator or class representative.</p>
+                <p id="demo-class-hint" class="hidden font-label text-label-sm text-primary"></p>
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="activate-full-name" class="font-label text-label-lg text-on-surface">Full name</label>
+                <input id="activate-full-name" name="fullName" type="text" required autocomplete="name" maxlength="60"
+                  placeholder="As on your admission records"
+                  class="w-full rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-0">
+              </div>
+
+              <div class="grid grid-cols-2 gap-gutter-sm">
+                <div class="flex flex-col gap-gutter-xs">
+                  <label for="activate-branch" class="font-label text-label-lg text-on-surface">Branch</label>
+                  <select id="activate-branch" name="branch" required
+                    class="w-full rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-sm py-gutter-sm font-body text-body-md text-on-surface focus:border-primary focus:ring-0">
+                    <option value="" disabled selected>Select branch</option>
+                  </select>
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <label for="activate-section" class="font-label text-label-lg text-on-surface">Section</label>
+                  <select id="activate-section" name="section"
+                    class="w-full rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-sm py-gutter-sm font-body text-body-md text-on-surface focus:border-primary focus:ring-0">
+                  </select>
+                </div>
+              </div>
+
+              <p id="activate-step1-msg" class="hidden" role="alert" aria-live="assertive"></p>
+
+              <button id="activate-step1-submit" type="submit"
+                class="w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full bg-primary text-on-primary font-label text-label-lg transition-colors hover:bg-secondary disabled:opacity-60 disabled:cursor-not-allowed">
+                <span>Continue</span>
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+              </button>
+            </form>
+
+            <!-- Step 2 -->
+            <form id="activate-step2" novalidate class="hidden flex-col gap-gutter-md">
+              <div id="activate-summary" class="rounded-DEFAULT bg-surface-container-low border border-outline-variant px-gutter-md py-gutter-sm"></div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="activate-password" class="font-label text-label-lg text-on-surface">Create a password</label>
+                <div class="relative flex items-center">
+                  <input id="activate-password" name="password" type="password" required autocomplete="new-password"
+                    placeholder="At least 8 characters"
+                    class="w-full rounded-DEFAULT border border-outline-variant bg-surface-container-lowest pl-gutter-md pr-11 py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-0">
+                  <button type="button" data-toggle-password="activate-password" aria-label="Show password"
+                    class="absolute right-2 w-8 h-8 rounded-full text-on-surface-variant hover:text-primary flex items-center justify-center">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
+                  </button>
+                </div>
+                <p class="font-body text-label-sm text-on-surface-variant">Use 8+ characters with at least one letter and one number.</p>
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="activate-confirm" class="font-label text-label-lg text-on-surface">Confirm password</label>
+                <input id="activate-confirm" name="confirmPassword" type="password" required autocomplete="new-password"
+                  placeholder="Re-enter your password"
+                  class="w-full rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-0">
+              </div>
+
+              <p id="activate-step2-msg" class="hidden" role="alert" aria-live="assertive"></p>
+
+              <div class="flex items-center gap-gutter-sm">
+                <button id="activate-step2-back" type="button"
+                  class="px-gutter-md py-gutter-sm rounded-full text-on-surface-variant font-label text-label-lg hover:text-primary">Back</button>
+                <button id="activate-step2-submit" type="submit"
+                  class="flex-1 inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full bg-primary text-on-primary font-label text-label-lg transition-colors hover:bg-secondary disabled:opacity-60 disabled:cursor-not-allowed">
+                  <span>Send code</span>
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">sms</span>
+                </button>
+              </div>
+            </form>
+
+            <!-- Step 3 -->
+            <form id="activate-step3" novalidate class="hidden flex-col gap-gutter-md">
+              <div>
+                <h2 class="font-title text-title-lg text-on-surface">Verify &amp; get your ID</h2>
+                <p class="mt-gutter-xs font-body text-body-md text-on-surface-variant">Enter the 6-digit code to confirm activation.</p>
+              </div>
+
+              <div id="demo-otp-box" class="dbit-demo-box hidden flex-col gap-gutter-xs">
+                <span class="font-label text-label-sm text-on-surface-variant uppercase tracking-wide">Demo mode</span>
+                <p class="font-body text-body-md text-on-surface-variant">No SMS or email is sent in demo mode. Your code is:</p>
+                <p id="demo-otp-code" class="font-mono text-headline-md text-primary tracking-widest"></p>
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="activate-otp" class="font-label text-label-lg text-on-surface">Verification code</label>
+                <input id="activate-otp" name="otp" type="text" required inputmode="numeric" pattern="[0-9]*" maxlength="6"
+                  autocomplete="one-time-code" placeholder="••••••" class="dbit-otp-input w-full rounded-DEFAULT border border-outline-variant bg-surface-container-lowest py-gutter-sm text-on-surface placeholder:text-outline focus:border-primary focus:ring-0">
+              </div>
+
+              <p id="activate-step3-msg" class="hidden" role="alert" aria-live="assertive"></p>
+
+              <button id="activate-step3-submit" type="submit"
+                class="w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full bg-primary text-on-primary font-label text-label-lg transition-colors hover:bg-secondary disabled:opacity-60 disabled:cursor-not-allowed">
+                <span>Verify &amp; create my ID</span>
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">verified_user</span>
+              </button>
+
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <button id="activate-step3-back" type="button"
+                  class="px-gutter-sm py-gutter-xs rounded-full text-on-surface-variant font-label text-label-lg hover:text-primary">Change password</button>
+                <button id="activate-resend" type="button"
+                  class="px-gutter-sm py-gutter-xs rounded-full text-primary font-label text-label-lg hover:underline disabled:text-outline disabled:no-underline disabled:cursor-not-allowed">Resend code</button>
+              </div>
+            </form>
+
+            <!-- Success -->
+            <section id="activate-success" class="hidden flex-col items-center text-center gap-gutter-md py-gutter-xs" aria-live="polite">
+              <div class="w-14 h-14 rounded-full bg-surface-container-low border border-outline-variant text-success flex items-center justify-center">
+                <span class="material-symbols-outlined text-headline-md" aria-hidden="true">check_circle</span>
+              </div>
+              <div>
+                <h2 class="font-headline text-headline-md text-on-surface">Your first-year pass is ready</h2>
+                <p id="success-who" class="mt-gutter-xs font-body text-body-md text-on-surface-variant"></p>
+              </div>
+
+              <div class="w-full rounded-DEFAULT bg-surface-container-low border border-outline-variant px-gutter-md py-gutter-md flex flex-col items-center gap-gutter-xs">
+                <span class="font-label text-label-sm text-on-surface-variant uppercase tracking-wide">Your temporary student ID</span>
+                <div class="flex items-center gap-gutter-sm">
+                  <span id="success-temp-id" class="font-mono text-title-lg text-primary tracking-wide"></span>
+                  <button id="copy-temp-id-btn" type="button" aria-label="Copy temporary student ID"
+                    class="inline-flex items-center justify-center w-8 h-8 rounded-full border border-outline-variant bg-surface-container text-on-surface-variant hover:text-primary">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">content_copy</span>
+                  </button>
+                </div>
+              </div>
+
+              <p class="font-body text-body-md text-on-surface-variant text-pretty">
+                Save this ID. Sign in with it and your password until DBIT issues your official USN and college email.
+              </p>
+
+              <button id="activate-enter-btn" type="button"
+                class="w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full bg-primary text-on-primary font-label text-label-lg hover:bg-secondary">
+                <span>Enter student portal</span>
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+              </button>
+            </section>
+          </section>
+
+          <!-- Panel: Forgot password / reset with staff code -->
+          <section id="panel-recovery" class="hidden flex-col gap-gutter-md" aria-label="Reset password">
+            <button id="close-recovery-btn" type="button"
+              class="self-start inline-flex items-center gap-gutter-xs font-label text-label-lg text-primary hover:underline">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+              Back to sign in
+            </button>
+
+            <div>
+              <h2 class="font-title text-title-lg text-on-surface">Reset your password</h2>
+              <p class="mt-gutter-xs font-body text-body-md text-on-surface-variant">
+                Ask your faculty coordinator for a 6-digit reset code from the admin panel, then set a new password here.
+              </p>
+            </div>
+
+            <form id="recovery-form" novalidate class="flex flex-col gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="recovery-id" class="font-label text-label-lg text-on-surface">Temporary student ID</label>
+                <input id="recovery-id" type="text" required autocomplete="username" autocapitalize="characters" spellcheck="false"
+                  placeholder="DBIT-FY26-0002"
+                  class="w-full rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-0">
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="recovery-code" class="font-label text-label-lg text-on-surface">Reset code from faculty</label>
+                <input id="recovery-code" type="text" required inputmode="numeric" maxlength="6" autocomplete="off" placeholder="6-digit code"
+                  class="w-full rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-mono text-mono-sm text-on-surface placeholder:text-outline focus:border-primary focus:ring-0">
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="recovery-password" class="font-label text-label-lg text-on-surface">New password</label>
+                <input id="recovery-password" type="password" required autocomplete="new-password" placeholder="At least 8 characters"
+                  class="w-full rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-0">
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="recovery-confirm" class="font-label text-label-lg text-on-surface">Confirm new password</label>
+                <input id="recovery-confirm" type="password" required autocomplete="new-password" placeholder="Re-enter new password"
+                  class="w-full rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-0">
+              </div>
+              <p id="recovery-msg" class="hidden" role="alert" aria-live="assertive"></p>
+              <button id="recovery-submit" type="submit"
+                class="w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full bg-primary text-on-primary font-label text-label-lg hover:bg-secondary disabled:opacity-60 disabled:cursor-not-allowed">
+                Update password
+              </button>
+            </form>
+          </section>
+        </section>
+
+        <!-- Student trust note -->
+        <div class="rounded-md bg-surface-container-lowest border border-outline-variant px-gutter-md py-gutter-sm flex items-start gap-gutter-sm">
+          <span class="material-symbols-outlined text-title-md text-primary shrink-0 mt-0.5" aria-hidden="true">verified_user</span>
+          <p class="font-body text-body-md text-on-surface-variant">
+            Activation needs a class code from DBIT faculty, so this portal stays limited to DBIT students. Each student gets one temporary ID tied to their name, branch and section.
+          </p>
+        </div>
       </section>
 
-      <section class="rounded-md bg-surface-container-low border border-outline-variant p-gutter-md flex items-start gap-gutter-sm">
-        <span class="material-symbols-outlined text-title-lg text-primary shrink-0" aria-hidden="true">verified_user</span>
-        <p class="font-body text-body-md text-on-surface-variant">Access is limited to DBIT students and staff. Student activation needs a valid class code and every first-year account is tied to the student's name, branch and section.</p>
+      <!-- ================================================================ -->
+      <!-- Faculty & admin access (one unified staff role)                   -->
+      <!-- ================================================================ -->
+      <section id="staff-access-section" role="tabpanel" aria-labelledby="role-tab-staff"
+        class="hidden flex-col gap-gutter-md" aria-label="Faculty and admin access">
+
+        <section class="rounded-md bg-surface-container border border-outline-variant p-gutter-lg flex flex-col gap-gutter-md shadow-sm"
+          aria-label="Faculty and admin sign in">
+
+          <form id="staff-signin-form" novalidate class="flex flex-col gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="staff-email" class="font-label text-label-lg text-on-surface">College email or username</label>
+              <input id="staff-email" name="identifier" type="text" required autocomplete="username"
+                autocapitalize="none" spellcheck="false" placeholder="name@dbit.edu.in or username"
+                class="w-full rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-0">
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <label for="staff-password" class="font-label text-label-lg text-on-surface">Password</label>
+                <span class="font-label text-label-sm text-on-surface-variant">No approval code needed</span>
+              </div>
+              <div class="relative flex items-center">
+                <input id="staff-password" name="password" type="password" required autocomplete="current-password"
+                  placeholder="Enter your password"
+                  class="w-full rounded-DEFAULT border border-outline-variant bg-surface-container-lowest pl-gutter-md pr-11 py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-0">
+                <button type="button" data-toggle-password="staff-password" aria-label="Show password"
+                  class="absolute right-2 w-8 h-8 rounded-full text-on-surface-variant hover:text-primary flex items-center justify-center">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
+                </button>
+              </div>
+            </div>
+
+            <p id="staff-signin-msg" class="hidden" role="alert" aria-live="assertive"></p>
+
+            <button id="staff-signin-submit" type="submit"
+              class="w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full bg-primary text-on-primary font-label text-label-lg transition-colors hover:bg-secondary disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+              <span>Sign in to staff view</span>
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+            </button>
+          </form>
+
+          <!-- Demo helper (only shown in demo mode) -->
+          <div id="demo-staff-box" class="dbit-demo-box hidden flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span class="font-label text-label-sm text-on-surface-variant uppercase tracking-wide">Demo staff</span>
+              <button id="demo-staff-fill-btn" type="button"
+                class="px-gutter-md py-gutter-xs rounded-full bg-surface-container border border-outline-variant font-label text-label-sm text-primary hover:bg-tertiary-container">Fill demo login</button>
+            </div>
+            <p id="demo-staff-creds" class="font-mono text-mono-sm text-on-surface-variant break-words"></p>
+          </div>
+
+          <p class="font-body text-label-sm text-on-surface-variant border-t border-outline-variant pt-gutter-md">
+            Forgot your staff password? Contact the campus app administrator to reset it.
+          </p>
+        </section>
+
+        <!-- Staff role explainer -->
+        <div class="rounded-md bg-surface-container-lowest border border-outline-variant px-gutter-md py-gutter-sm flex items-start gap-gutter-sm">
+          <span class="material-symbols-outlined text-title-md text-primary shrink-0 mt-0.5" aria-hidden="true">shield_person</span>
+          <p class="font-body text-body-md text-on-surface-variant">
+            Students cannot open staff pages. Faculty and admin share one role: manage your portfolio and inbox, and use the admin view to run notices, clubs, recordings, the campus map and first-year access.
+          </p>
+        </div>
       </section>
     </main>
 
-    <footer class="pt-gutter-xl text-center">
+    <footer class="text-center pt-gutter-lg">
       <p class="font-mono text-mono-sm text-on-surface-variant">Don Bosco Institute of Technology · Bengaluru</p>
     </footer>
   </div>
 
   <script src="assets/config.js" defer></script>
   <script src="assets/app.js" defer></script>
-  <script>
-    document.addEventListener('DOMContentLoaded', function () {
-      var DBIT = window.DBIT;
-      if (!DBIT) return;
-      DBIT.init().then(function () {
-        var auth = DBIT.getSession();
-        if (!auth || !auth.user) return;
-        var isStaff = auth.user.role === 'staff';
-        var box = document.getElementById('signed-in-box');
-        var text = document.getElementById('signed-in-text');
-        var link = document.getElementById('signed-in-link');
-        if (!box || !text || !link) return;
-        text.textContent = 'Signed in as ' + (auth.user.fullName || auth.user.displayName || 'DBIT user') +
-          (isStaff ? ' (faculty / admin)' : ' (' + (auth.user.studentId || 'student') + ')') + '.';
-        link.setAttribute('href', isStaff ? 'admin-panel/AdminPanel.html' : 'student-home/StudentHome.html');
-        box.classList.remove('hidden');
-        box.classList.add('flex');
-      }).catch(function () { /* stay on launcher if storage is unavailable */ });
-    });
-  </script>
+  <script src="assets/unified-login.js" defer></script>
+  <script src="assets/auth-pages.js" defer></script>
 </body>
 
 </html>

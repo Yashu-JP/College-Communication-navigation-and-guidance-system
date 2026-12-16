@@ -12,8 +12,7 @@
   var role = script.getAttribute('data-role');
   if (!role) return;
 
-  var loginUrl = script.getAttribute('data-login');
-  var homeUrl = script.getAttribute('data-home');
+  var loginUrl = script.getAttribute('data-login') || '../index.html';
   var html = document.documentElement;
   html.setAttribute('data-dbit-role', role);
 
@@ -41,8 +40,13 @@
 
   if (!validShape || session.expiresAt <= Date.now()) {
     try { window.localStorage.removeItem('dbit.session.v1'); } catch (err) { /* ignore */ }
-    var target = loginUrl || (role === 'staff' ? '../admin-login/AdminLogin.html' : '../student-login/StudentLogin.html');
-    if (next) target += '?next=' + encodeURIComponent(next);
+    // One login URL for both portals. `role` opens the right tab and `next`
+    // returns the person to the protected page they asked for after sign-in.
+    var params = [];
+    if (next) params.push('next=' + encodeURIComponent(next));
+    if (role) params.push('role=' + encodeURIComponent(role));
+    var target = loginUrl;
+    if (params.length) target += (target.indexOf('?') === -1 ? '?' : '&') + params.join('&');
     window.location.replace(target);
     return;
   }

@@ -17,18 +17,21 @@ The rest of this README covers the standalone frontend portal.
 
 ## Quick start (standalone frontend portal)
 
-Open root `index.html` through a local web server (not directly as `file://`), because the login flow uses Web Crypto and browser storage.
-
-Examples:
+One command starts a local server that serves the combined Student + Faculty/Admin portal:
 
 ```bash
-npx serve .
-# or use the VS Code "Live Server" extension
+npm run demo
 ```
 
-Then open the URL shown (for example `http://localhost:3000`) and choose **Student sign in** or **Faculty / admin sign in**.
+Open **http://localhost:4173/** (the actual URL is printed in the terminal).
 
-The root `index.html` is a launcher. It also detects an existing session and shows a **Continue** button.
+- No `npm install`, backend, Supabase or `.env` is needed for this demo server — it uses only Node's built-in modules.
+- Port `4173` is chosen to avoid clashing with the Express backend on `3000`. If the port is busy, the server automatically tries the next ports; you can also set one with `PORT=4174 npm run demo` (PowerShell: `$env:PORT=4174; npm run demo`).
+- `scripts/serve-portal.js` exposes only the portal pages and `assets/`; it never serves `.env`, `.git`, `src/`, `public/`, `supabase/`, `node_modules` or other backend files.
+
+The root `index.html` is now the **single sign-in page** for both portals. Use the **Student** and **Faculty / Admin** tabs at the top; every feature of each portal is still on its own page and no separate link is needed. A signed-in session goes straight to the correct portal, and the unified page can also be opened with `?role=staff` or `?role=student`.
+
+> Opening `index.html` directly as a `file://` path will not work because login uses Web Crypto and browser storage. Serve it through `npm run demo` (or any static server / GitHub Pages).
 
 ---
 
@@ -63,8 +66,10 @@ First-year safeguards:
 
 ## What works
 
+### Unified sign-in
+- Root `index.html` — one page with **Student** and **Faculty / Admin** tabs. Student side: sign in, **New student** first-year activation wizard, and forgot-password recovery. Faculty/Admin side: one staff sign-in. Signing out always returns to this page.
+
 ### Student pages
-- `student-login/StudentLogin.html` — sign in, first-year activation wizard, forgot-password recovery with a staff-issued reset code.
 - `student-home/StudentHome.html` — signed-in profile details from the session.
 - `clubs-directory/ClubsDirectory.html` — browse clubs published by staff and submit membership requests.
 - `faculty-directory/FacultyDirectory.html` — view faculty portfolios and send private messages (student phone number is never shown).
@@ -73,7 +78,6 @@ First-year safeguards:
 - `campus-map/CampusMap.html` — Google 3D campus map (or keyless satellite fallback) with verified stops.
 
 ### Staff (faculty + admin) pages
-- `admin-login/AdminLogin.html` — one staff sign-in for faculty and admin.
 - `admin-panel/AdminPanel.html` — faculty portfolio/resume/social links, first-year class-code management, first-year account management (reset codes, disable/enable, delete) and links to all management modules.
 - `admin-clubs/AdminClubs.html` — publish clubs and approve/decline join requests.
 - `admin-chat/AdminFacultyChat.html` — student conversation inbox with replies.
@@ -82,6 +86,8 @@ First-year safeguards:
 - `admin-map/AdminMap.html` — preview the campus map and add/edit/delete stops with validated coordinates.
 
 All data created in the staff pages is immediately visible on the matching student pages in the same browser (persisted in `localStorage`).
+
+> `student-login/StudentLogin.html` and `admin-login/AdminLogin.html` are kept as standalone compatibility pages, but normal use starts at the unified root URL. Unauthenticated visits to any protected page redirect to the unified page with the right tab and return to the requested page after sign-in.
 
 ---
 
@@ -131,14 +137,16 @@ Campus pin: **12.8822713, 77.4448709** (Don Bosco Institute of Technology, Mysor
 
 ## How auth is structured
 
-- `assets/guard.js` runs synchronously in `<head>` on every protected page. It reads the `data-role` (`student` or `staff`) and redirects unauthenticated or wrong-role visitors before the page content paints.
+- `assets/guard.js` runs synchronously in `<head>` on every protected page. It reads the `data-role` (`student` or `staff`) and redirects unauthenticated or wrong-role visitors to the unified root page with `role` (correct tab) and `next` (return page) before the page content paints.
 - `assets/app.js` exposes `window.DBIT`:
   - passwords are hashed with PBKDF2-SHA256 (Web Crypto), never stored in plain text in `localStorage`;
   - sessions have a role, expiry and server-style session token record (demo);
   - unknown account lookups still do a dummy hash derivation to reduce timing differences;
   - repeated failures trigger a progressive lockout;
-  - sign-in is separated by role: a staff account cannot sign in on the student page and a student account cannot sign in on the staff page.
-- `assets/auth-pages.js` controls both login pages (tabs, activation steps, OTP cooldown/resend, recovery, demo autofill).
+  - sign-in is separated by role: a staff account cannot sign in on the Student tab and a student account cannot sign in on the Faculty/Admin tab, even though both forms share one page;
+  - sign-out clears the session and returns to the unified page with the matching tab selected.
+- `assets/auth-pages.js` controls the unified page and the two standalone compatibility login pages (student tabs, activation steps, OTP cooldown/resend, recovery, staff sign-in, demo autofill). It detects which forms exist on the page, so both forms work on the root page without conflicting.
+- `assets/unified-login.js` only switches the **Student** / **Faculty / Admin** tab panels, hero copy and `?role=` URL on the root page.
 - `assets/helpers.js` and `assets/page-*.js` contain the controllers for the protected pages.
 
 Every protected page loads scripts in this order at the end of `<body>`: `config.js` → `app.js` → `helpers.js` → page/map controller(s).
@@ -152,18 +160,21 @@ There is deliberately **no "Continue with Google" button**, because no Google OA
 ## Project layout
 
 ```
-index.html                  Launcher / chooser
+index.html                  Unified Student + Faculty/Admin sign-in page (single entry)
+scripts/
+  serve-portal.js           Single localhost demo server (`npm run demo`)
 assets/
   config.js                 Demo flags, policies, seeds, Google Maps settings
   app.js                    window.DBIT auth, session, admin & data APIs
-  auth-pages.js             Login + first-year activation controller
+  auth-pages.js             Sign-in, activation, recovery & staff login controller
+  unified-login.js          Student / Faculty-Admin tab switcher for index.html
   guard.js                  Synchronous route guard
   helpers.js                Shared page controller helpers
   page-*.js                 Controllers for student and staff pages
   map.js                    Google 3D / satellite fallback map module
   app.css                   Shared styles (map, toast, demo boxes, OTP, etc.)
-student-login/              Student sign in + New student activation
-admin-login/                Unified faculty & admin sign in
+student-login/              Standalone student compatibility login page
+admin-login/                Standalone staff compatibility login page
 student-home/               Student dashboard
 clubs-directory/            Student clubs + join request
 faculty-directory/          Faculty profiles + private chat
@@ -191,4 +202,4 @@ This build is a complete working front-end demo. Browser storage is per-browser 
 5. HTTPS hosting with a restricted Google Maps API key.
 6. Replacing the client-side `window.DBIT` implementation with API calls while keeping the same page controllers.
 
-The legacy single-file prototype that originally lived in `index.html` is preserved in the git history; the current `index.html` is the portal launcher.
+The legacy single-file prototype that originally lived in `index.html` is preserved in the git history; the current `index.html` is the unified Student + Faculty/Admin sign-in entry page.

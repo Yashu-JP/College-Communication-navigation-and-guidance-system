@@ -1301,7 +1301,7 @@
     else fn();
   }
 
-  var roleIcons = { student: '../student-login/StudentLogin.html', staff: '../admin-login/AdminLogin.html' };
+  var portalLogin = '../index.html';
   var roleHomes = { student: '../student-home/StudentHome.html', staff: '../admin-panel/AdminPanel.html' };
 
   function pageRelativePath() {
@@ -1356,7 +1356,7 @@
     }
 
     // Staff pages: reuse an existing "Sign out" link when the page has one.
-    var existing = header.querySelector('a[href*="AdminLogin.html"]');
+    var existing = header.querySelector('a[data-dbit-logout-link], a[href*="AdminLogin.html"]');
     if (existing) {
       existing.setAttribute('href', '#');
       existing.setAttribute('role', 'button');
@@ -1390,9 +1390,10 @@
     if (!auth) {
       document.documentElement.classList.remove('auth-pending');
       var page = pageRelativePath();
-      var login = roleIcons[role] || roleIcons.student;
-      if (page) login += '?next=' + encodeURIComponent(page);
-      window.location.replace(login);
+      var params = [];
+      if (page) params.push('next=' + encodeURIComponent(page));
+      params.push('role=' + encodeURIComponent(role || 'student'));
+      window.location.replace(portalLogin + '?' + params.join('&'));
       resolvePageAuth(null);
       return;
     }
@@ -1418,7 +1419,7 @@
     var auth = getSession();
     var role = auth && auth.user ? auth.user.role : (document.documentElement.getAttribute('data-dbit-role') || 'student');
     signOut();
-    window.location.replace((role === 'staff' ? '../admin-login/AdminLogin.html' : '../student-login/StudentLogin.html') + '?loggedout=1');
+    window.location.replace(portalLogin + '?loggedout=1&role=' + encodeURIComponent(role === 'staff' ? 'staff' : 'student'));
   });
 
   /* ---------------------------------------------------------------------- */

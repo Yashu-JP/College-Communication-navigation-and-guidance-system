@@ -9,6 +9,7 @@ const {
   requireAdminApi,
   isAdminOrFaculty,
 } = require('./middleware/auth');
+const { checkSupabaseConnection } = require('./lib/supabase');
 const authRouter = require('./routes/auth');
 const approvalsRouter = require('./routes/approvals');
 const studentRouter = require('./routes/student');
@@ -25,6 +26,20 @@ const PUBLIC_DIR = path.join(__dirname, '..', 'public');
 app.set('trust proxy', 1);
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
+// Health check (validates env config and live Supabase Auth/PostgREST connectivity)
+// Registered before session middleware so it still reports config/Supabase outages
+// instead of failing in attachSession().
+app.get('/api/health', async (req, res) => {
+  const supabase = await checkSupabaseConnection();
+  res.status(supabase.ok ? 200 : 503).json({
+    ok: supabase.ok,
+    service: '1% NEWS',
+    supabase,
+    timestamp: new Date().toISOString(),
+  });
+});
+
 app.use(attachSession);
 
 // Shared frontend notification helper
@@ -41,11 +56,6 @@ app.use(facultyRouter);
 app.use(recordingsRouter);
 app.use(noticesRouter);
 app.use(campusMapRouter);
-
-// Health check
-app.get('/api/health', (req, res) => {
-  res.json({ ok: true, service: '1% NEWS' });
-});
 
 // Role-protected API boundary endpoints
 app.get('/api/student/session', requireStudentApi, (req, res) => {
@@ -90,7 +100,7 @@ app.get('/', (req, res) => {
 
 // Public auth pages
 app.get('/student-login/StudentLogin.html', (req, res) => {
-  if (req.auth?.userId) {
+  if (req.query.reset !== '1' && req.auth?.userId) {
     if (isAdminOrFaculty(req.auth.role)) {
       return res.redirect('/admin-panel/AdminPanel.html');
     }
@@ -102,7 +112,7 @@ app.get('/student-login/StudentLogin.html', (req, res) => {
 });
 
 app.get('/admin-login/AdminLogin.html', (req, res) => {
-  if (req.auth?.userId && isAdminOrFaculty(req.auth.role)) {
+  if (req.query.reset !== '1' && req.auth?.userId && isAdminOrFaculty(req.auth.role)) {
     return res.redirect('/admin-panel/AdminPanel.html');
   }
   return res.sendFile(path.join(PUBLIC_DIR, 'admin-login', 'AdminLogin.html'));
@@ -143,6 +153,16 @@ adminPages.forEach(([dir, file]) => {
 // Fallback 404 handler
 app.use((req, res) => {
   res.status(404).json({ error: 'Route not found.' });
+});
+
+// JSON error handler for unexpected middleware/route failures
+app.use((err, req, res, next) => {
+  console.error('[server error]', err);
+  if (res.headersSent) return next(err);
+  const status = Number(err.status || err.statusCode || 500);
+  return res.status(status >= 400 && status < 600 ? status : 500).json({
+    error: status >= 500 ? 'Internal server error.' : (err.message || 'Request failed.'),
+  });
 });
 
 app.listen(PORT, () => {

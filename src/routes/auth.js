@@ -130,19 +130,6 @@ async function verifyAdminApprovalCode(rawCode, userEmail) {
     }
   }
 
-  // Temporary testing mode: accept any <ADMIN_APPROVAL_PREFIX><digits> code
-  if (
-    String(process.env.ALLOW_ANY_PREFIX_ADMIN_CODE || '').toLowerCase() === 'true' &&
-    requiredPrefix &&
-    new RegExp(`^${requiredPrefix}\\d+$`).test(submitted)
-  ) {
-    return {
-      ok: true,
-      assignedEmail: null,
-      assignedRole: designatedAdmin ? 'admin' : 'faculty',
-    };
-  }
-
   const envCode = (process.env.ADMIN_APPROVAL_CODE || '').trim().toUpperCase();
   if (envCode && timingSafeEquals(envCode, submitted)) {
     return { ok: true, assignedEmail: null, assignedRole: 'admin' };
@@ -596,8 +583,15 @@ router.get('/auth/callback', async (req, res) => {
     if (typeof code === 'string' && code) {
       const { data, error } = await req.supabase.auth.exchangeCodeForSession(code);
       if (error || !data?.user) {
-        const failTarget = isRecovery && recoveryPortal === 'admin'
-          ? '/admin-login/AdminLogin.html?error=recovery_failed'
+        const isAdminFlow = recoveryPortal === 'admin' || req.query.portal === 'admin';
+        if (isRecovery) {
+          const failTarget = isAdminFlow
+            ? '/admin-login/AdminLogin.html?error=recovery_failed'
+            : '/student-login/StudentLogin.html?error=recovery_failed';
+          return res.redirect(failTarget);
+        }
+        const failTarget = isAdminFlow
+          ? '/admin-login/AdminLogin.html?error=auth_callback_failed'
           : '/student-login/StudentLogin.html?error=oauth_exchange_failed';
         return res.redirect(failTarget);
       }
@@ -696,8 +690,23 @@ router.get('/auth/callback', async (req, res) => {
         }
         return res.redirect('/student-home/StudentHome.html');
       }
+      const isAdminFlow = recoveryPortal === 'admin' || req.query.portal === 'admin';
+      if (isRecovery) {
+        const failTarget = isAdminFlow
+          ? '/admin-login/AdminLogin.html?error=recovery_failed'
+          : '/student-login/StudentLogin.html?error=recovery_failed';
+        return res.redirect(failTarget);
+      }
     }
 
+    const isRecoveryError = req.query.flow === 'recovery' || req.query.type === 'recovery';
+    if (isRecoveryError) {
+      return res.redirect(
+        recoveryPortal === 'admin'
+          ? '/admin-login/AdminLogin.html?error=recovery_failed'
+          : '/student-login/StudentLogin.html?error=recovery_failed'
+      );
+    }
     return res.redirect('/student-login/StudentLogin.html?error=auth_callback_failed');
   } catch (err) {
     return res.redirect('/student-login/StudentLogin.html?error=auth_callback_failed');
@@ -1022,6 +1031,15 @@ router.post('/api/auth/forgot-password', async (req, res) => {
     });
 
     if (error) {
+      if (
+        error.status === 429 ||
+        error.code === 'over_email_send_rate_limit' ||
+        /rate limit/i.test(error.message || '')
+      ) {
+        return res.status(429).json({
+          error: 'Too many password reset emails were requested. Wait a few minutes and try again, or ask an admin to reset your password.',
+        });
+      }
       return res.status(400).json({ error: error.message || 'Unable to send verification email right now.' });
     }
 

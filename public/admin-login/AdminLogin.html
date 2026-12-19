@@ -421,7 +421,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       if (params.get('error') === 'recovery_failed') {
         const status = document.getElementById('admin-login-status');
         if (status) {
-          status.textContent = 'Password recovery link expired or invalid. Request a new link via Forgot password.';
+          status.textContent = 'Password reset link is invalid, expired, or was opened in a different browser. Request a new link and open it in that same browser.';
           status.classList.remove('hidden');
         }
       }

@@ -1,13 +1,35 @@
 const { createServerClient, parseCookieHeader, serializeCookieHeader } = require('@supabase/ssr');
 const { createClient } = require('@supabase/supabase-js');
 
+function normalizeSupabaseUrl(rawUrl) {
+  const url = String(rawUrl || '').trim().replace(/\/+$/, '');
+  if (!url) throw new Error('Missing SUPABASE_URL in environment.');
+  let parsed;
+  try {
+    parsed = new URL(url);
+  } catch (err) {
+    throw new Error('Invalid SUPABASE_URL: expected a full http(s):// project URL.');
+  }
+  if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+    throw new Error('Invalid SUPABASE_URL: expected an http(s):// project URL.');
+  }
+  return parsed.origin;
+}
+
 function getSupabaseEnv() {
-  const url = process.env.SUPABASE_URL;
-  const publishableKey = process.env.SUPABASE_PUBLISHABLE_KEY;
-  if (!url || !publishableKey) {
-    throw new Error('Missing SUPABASE_URL or SUPABASE_PUBLISHABLE_KEY in environment.');
+  const url = normalizeSupabaseUrl(process.env.SUPABASE_URL);
+  const publishableKey = String(process.env.SUPABASE_PUBLISHABLE_KEY || '').trim();
+  if (!publishableKey) {
+    throw new Error('Missing SUPABASE_PUBLISHABLE_KEY in environment.');
   }
   return { url, publishableKey };
+}
+
+function getSupabaseAdminEnv() {
+  const url = normalizeSupabaseUrl(process.env.SUPABASE_URL);
+  const secretKey = String(process.env.SUPABASE_SECRET_KEY || '').trim();
+  if (!secretKey) return null;
+  return { url, secretKey };
 }
 
 /**
@@ -40,16 +62,89 @@ function createSupabaseServerClient(req, res) {
  * Server-only admin client using SUPABASE_SECRET_KEY (never exposed to browser).
  */
 function createSupabaseAdminClient() {
-  const url = process.env.SUPABASE_URL;
-  const secretKey = process.env.SUPABASE_SECRET_KEY;
-  if (!url || !secretKey) return null;
+  let adminEnv;
+  try {
+    adminEnv = getSupabaseAdminEnv();
+  } catch (err) {
+    return null;
+  }
+  if (!adminEnv) return null;
 
-  return createClient(url, secretKey, {
+  return createClient(adminEnv.url, adminEnv.secretKey, {
     auth: {
       autoRefreshToken: false,
       persistSession: false,
     },
   });
+}
+
+/**
+ * Verifies the Supabase Auth and PostgREST endpoints are reachable with the
+ * configured project keys. Used by /api/health so connection problems are
+ * surfaced immediately instead of failing later during auth requests.
+ */
+async function checkSupabaseConnection(timeoutMs = 5000) {
+  const startedAt = Date.now();
+  const result = {
+    ok: false,
+    configured: false,
+    auth: false,
+    database: false,
+    adminConfigured: false,
+  };
+
+  let env;
+  try {
+    env = getSupabaseEnv();
+    result.configured = true;
+  } catch (err) {
+    result.error = err.message;
+    result.latencyMs = Date.now() - startedAt;
+    return result;
+  }
+
+  const adminEnv = getSupabaseAdminEnv();
+  result.adminConfigured = Boolean(adminEnv);
+  if (!adminEnv) {
+    result.error = 'Missing SUPABASE_SECRET_KEY in environment.';
+  }
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const authRes = await fetch(`${env.url}/auth/v1/health`, {
+      headers: { apikey: env.publishableKey },
+      signal: controller.signal,
+    });
+    result.auth = authRes.ok;
+    if (!authRes.ok) result.authStatus = authRes.status;
+
+    if (adminEnv) {
+      const dbRes = await fetch(`${env.url}/rest/v1/user_profiles?select=id&limit=1`, {
+        headers: {
+          apikey: adminEnv.secretKey,
+          Authorization: `Bearer ${adminEnv.secretKey}`,
+        },
+        signal: controller.signal,
+      });
+      result.database = dbRes.ok;
+      if (!dbRes.ok) result.databaseStatus = dbRes.status;
+    }
+
+    result.ok = result.auth && result.database;
+    if (!result.ok && !result.error) {
+      result.error = 'Supabase Auth or database check failed.';
+    }
+  } catch (err) {
+    result.error = err.name === 'AbortError'
+      ? `Supabase connection timed out after ${timeoutMs}ms.`
+      : (err.message || 'Unable to reach Supabase.');
+  } finally {
+    clearTimeout(timer);
+    result.latencyMs = Date.now() - startedAt;
+  }
+
+  return result;
 }
 
 /**
@@ -98,6 +193,7 @@ async function fetchUserAuthProfile(supabase, userId) {
 module.exports = {
   createSupabaseServerClient,
   createSupabaseAdminClient,
+  checkSupabaseConnection,
   fetchUserRole,
   fetchUserAuthProfile,
 };

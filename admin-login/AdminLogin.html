@@ -6,130 +6,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Faculty &amp; Admin Login — 1% NEWS</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
-    globalThis.tailwind = globalThis.tailwind || {};
-    globalThis.tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            'deep-cherry-red': '#73070E',
-            'dark-maroon-brown': '#611A15',
-            'soft-blush-nude': '#C69789',
-            'off-white': '#E8E4E1',
-            'primary': '#73070E',
-            'on-primary': '#FFFFFF',
-            'primary-container': '#FFDAD6',
-            'on-primary-container': '#410003',
-            'secondary': '#611A15',
-            'on-secondary': '#FFFFFF',
-            'secondary-container': '#FFEDEA',
-            'on-secondary-container': '#400203',
-            'tertiary': '#C69789',
-            'on-tertiary': '#2F140B',
-            'tertiary-container': '#FFEDE8',
-            'on-tertiary-container': '#2F140B',
-            'surface': '#E8E4E1',
-            'surface-container-lowest': '#FEFCFA',
-            'surface-container-low': '#F4F0ED',
-            'surface-container': '#FFFFFF',
-            'surface-container-high': '#E6E2DF',
-            'on-surface': '#1C1B1A',
-            'on-surface-variant': '#58413F',
-            'outline': '#8C716E',
-            'outline-variant': '#DFBFBC',
-            'error': '#BA1A1A',
-            'on-error': '#FFFFFF',
-            'success': '#2E6B47',
-            'on-success': '#FFFFFF',
-          },
-          borderRadius: {
-            'sm': '6px',
-            'DEFAULT': '12px',
-            'md': '16px',
-            'lg': '20px',
-            'xl': '24px',
-            'full': '9999px',
-          },
-          spacing: {
-            'gutter-xs': '4px',
-            'gutter-sm': '8px',
-            'gutter-md': '12px',
-            'gutter-lg': '16px',
-            'gutter-xl': '24px',
-            'page-margin': '20px',
-            'section': '28px',
-          },
-          fontFamily: {
-            'display': ['"Crimson Pro"', 'sans-serif'],
-            'headline': ['"Crimson Pro"', 'sans-serif'],
-            'title': ['"Lato"', 'sans-serif'],
-            'body': ['"Lato"', 'sans-serif'],
-            'label': ['"Lato"', 'sans-serif'],
-            'mono': ['"Spline Sans Mono"', 'monospace'],
-          },
-          fontSize: {
-            'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
-            'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
-            'headline-lg': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
-            'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
-            'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
-            'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
-            'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
-            'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '400' }],
-            'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '700' }],
-            'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '700' }],
-            'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
-          },
-          transitionDuration: {
-            'state-change': '120ms',
-            'surface-enter': '220ms',
-            'surface-exit': '150ms',
-          },
-          transitionDelay: {
-            'state-change': '0ms',
-            'surface-enter': '0ms',
-            'surface-exit': '0ms',
-          },
-          transitionTimingFunction: {
-            'state-change': 'ease-out',
-            'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
-            'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
-          },
-        },
-      },
-    };
-    if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
-  </script>
+  <script src="../assets/js/shared/tailwind-config.js"></script>
   <link
     href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@600;700&amp;family=Lato:wght@400;700&amp;family=Spline+Sans+Mono:wght@500&amp;display=swap"
     rel="stylesheet">
   <link
     href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block"
     rel="stylesheet">
-  <link href="../assets/app.css" rel="stylesheet">
-  <style>
-    .material-symbols-outlined {
-      display: inline-block;
-      width: 1em;
-      height: 1em;
-      line-height: 1 !important;
-      box-sizing: content-box;
-      overflow: hidden;
-      white-space: nowrap;
-      direction: ltr;
-      vertical-align: middle;
-    }
-  </style>
+  <link href="../assets/css/base.css" rel="stylesheet">
+  <link href="../assets/css/app.css" rel="stylesheet">
 </head>
 
-<body class="bg-surface text-on-surface font-body antialiased">
+<body class="bg-surface text-on-surface font-body antialiased app-body">
   <div class="min-h-screen max-w-md mx-auto bg-surface flex flex-col px-page-margin pt-gutter-xl pb-gutter-lg">
 
     <!-- Brand header -->
     <header class="flex items-center justify-between gap-gutter-md pb-gutter-lg">
       <div class="flex items-center gap-gutter-sm">
-        <div class="w-10 h-10 rounded-sm bg-secondary text-on-secondary flex items-center justify-center shadow-sm shrink-0">
+        <div class="brand-mark w-10 h-10 rounded-sm bg-primary text-on-primary flex items-center justify-center shadow-sm shrink-0">
           <span class="material-symbols-outlined text-headline-md" aria-hidden="true">admin_panel_settings</span>
         </div>
         <div class="leading-tight">
@@ -143,15 +37,20 @@
     </header>
 
     <!-- Hero -->
-    <section class="pb-gutter-lg">
-      <h1 class="font-display text-display-lg-mobile text-on-surface text-balance">Faculty &amp; admin sign in.</h1>
+    <section class="login-hero">
+      <p class="login-eyebrow">Don Bosco Institute of Technology</p>
+      <h1 class="mt-gutter-sm font-display text-display-lg-mobile text-on-surface text-balance">Faculty &amp; admin, right this way.</h1>
       <p class="mt-gutter-xs font-body text-body-lg text-on-surface-variant text-pretty">
-        One sign-in for DBIT teachers and campus staff. Admin is the faculty view with full campus controls.
+        One sign-in for DBIT teachers and campus staff. Admin is simply the faculty workspace with full campus controls.
       </p>
+      <span class="login-stamp">
+        <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
+        Kumbalagodu · Mysore Road · Bengaluru
+      </span>
     </section>
 
     <main class="flex-1 flex flex-col gap-gutter-md">
-      <section class="rounded-md bg-surface-container border border-outline-variant p-gutter-lg flex flex-col gap-gutter-md shadow-sm"
+      <section class="login-card rounded-md bg-surface-container border border-outline-variant p-gutter-lg flex flex-col gap-gutter-md shadow-sm"
         aria-label="Faculty and admin sign in">
 
         <p id="login-notice" class="hidden font-body text-body-md" role="status" aria-live="polite"></p>
@@ -184,7 +83,7 @@
 
           <button id="staff-signin-submit" type="submit"
             class="w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full bg-primary text-on-primary font-label text-label-lg transition-colors hover:bg-secondary disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
-            <span>Sign in to staff view</span>
+            <span>Open staff workspace</span>
             <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
           </button>
         </form>
@@ -194,7 +93,7 @@
           <div class="flex items-center justify-between gap-gutter-sm">
             <span class="font-label text-label-sm text-on-surface-variant uppercase tracking-wide">Demo staff</span>
             <button id="demo-staff-fill-btn" type="button"
-              class="px-gutter-md py-gutter-xs rounded-full bg-surface-container border border-outline-variant font-label text-label-sm text-primary hover:bg-tertiary-container">Fill demo login</button>
+              class="px-gutter-md py-gutter-xs rounded-full bg-surface-container border border-outline-variant font-label text-label-sm text-primary hover:bg-tertiary-container">Use demo details</button>
           </div>
           <p id="demo-staff-creds" class="font-mono text-mono-sm text-on-surface-variant break-words"></p>
         </div>
@@ -205,10 +104,10 @@
       </section>
 
       <!-- Role explainer -->
-      <div class="rounded-md bg-surface-container-lowest border border-outline-variant px-gutter-md py-gutter-sm flex items-start gap-gutter-sm">
+      <div class="info-strip rounded-md bg-surface-container-lowest border border-outline-variant px-gutter-md py-gutter-sm flex items-start gap-gutter-sm">
         <span class="material-symbols-outlined text-title-md text-primary shrink-0 mt-0.5" aria-hidden="true">shield_person</span>
         <p class="font-body text-body-md text-on-surface-variant">
-          Students cannot open staff pages. Faculty and admin share one role: manage your portfolio and inbox, and use the admin view to run notices, clubs, recordings, the campus map and first-year access.
+          Students can't open staff pages. Faculty and admin share one role: shape your portfolio, answer student messages, and run clubs, notices, recordings, the campus map and first-year access.
         </p>
       </div>
 
@@ -225,9 +124,9 @@
     </footer>
   </div>
 
-  <script src="../assets/config.js" defer></script>
-  <script src="../assets/app.js" defer></script>
-  <script src="../assets/auth-pages.js" defer></script>
+  <script src="../assets/js/shared/config.js" defer></script>
+  <script src="../assets/js/shared/app.js" defer></script>
+  <script src="../assets/js/shared/auth-pages.js" defer></script>
 </body>
 
 </html>

@@ -1,0 +1,97 @@
+/*
+ * 1% NEWS — base layer
+ * Fonts, icon font rendering, page canvas and the mobile app shell.
+ * Loaded before app.css on every page.
+ */
+
+:root {
+  --paper: #F5EFE9;
+  --paper-deep: #EDE2D8;
+  --card: #FFFDFB;
+  --ink: #261D1B;
+  --ink-soft: #604B45;
+  --cherry: #7A1020;
+  --cherry-deep: #5E0A18;
+  --terracotta: #8A3E2F;
+  --sage: #4E6B55;
+  --gold: #D8A24A;
+  --line: #E8D5CD;
+  --line-strong: #D9BFB5;
+  --shell-max: 448px;
+  --font-body: "Lato", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Crimson Pro", Georgia, serif;
+  --font-mono: "Spline Sans Mono", ui-monospace, monospace;
+}
+
+html {
+  background: var(--paper-deep);
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body.app-body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  color: var(--ink);
+  font-family: var(--font-body);
+  background-color: #E7DBD2;
+  background-image:
+    radial-gradient(circle at 12% 8%, rgba(122, 16, 32, 0.10), transparent 34%),
+    radial-gradient(circle at 88% 14%, rgba(216, 162, 74, 0.16), transparent 32%),
+    radial-gradient(circle at 50% 100%, rgba(78, 107, 85, 0.10), transparent 42%),
+    radial-gradient(rgba(91, 42, 35, 0.07) 0.8px, transparent 0.8px);
+  background-size: auto, auto, auto, 14px 14px;
+  background-attachment: fixed;
+}
+
+/* The centered mobile canvas feels like a printed campus handbook on desktop. */
+body.app-body > div.max-w-md {
+  position: relative;
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(circle at 100% 0%, rgba(216, 162, 74, 0.14), transparent 26%),
+    linear-gradient(180deg, rgba(255, 253, 251, 0.72), rgba(245, 239, 233, 0.92));
+  box-shadow:
+    0 0 0 1px rgba(122, 16, 32, 0.08),
+    0 30px 80px -34px rgba(58, 26, 18, 0.45);
+}
+
+@media (min-width: 520px) {
+  body.app-body > div.max-w-md {
+    border-left: 1px solid rgba(255, 255, 255, 0.7);
+    border-right: 1px solid rgba(255, 255, 255, 0.7);
+  }
+}
+
+::selection {
+  background: rgba(122, 16, 32, 0.18);
+  color: var(--cherry-deep);
+}
+
+/* Material Symbols (the inline <style> that used to live on every page). */
+.material-symbols-outlined {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  box-sizing: content-box;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
+
+.material-symbols-outlined[style*="'FILL' 1"] {
+  font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+}
+
+body img {
+  max-width: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

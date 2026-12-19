@@ -1,7 +1,7 @@
 /*
  * 1% NEWS — unified sign-in role switcher (root index.html only).
  * Toggles the Student and Faculty/Admin panels without touching either
- * portal's authentication logic in assets/auth-pages.js.
+ * portal's authentication logic in assets/js/shared/auth-pages.js.
  */
 (function () {
   'use strict';
@@ -21,12 +21,12 @@
 
   var COPY = {
     student: {
-      title: 'Your campus, one sign-in.',
-      copy: 'Joined first semester? Activate with your class code — no USN or college email needed yet. Faculty and admin use the same page.'
+      title: 'Welcome to DBIT. Let’s get you in.',
+      copy: 'New to campus? Activate with your class code — no USN or college email needed yet. Faculty and admin use the same sign-in.'
     },
     staff: {
-      title: 'Faculty & admin sign in.',
-      copy: 'One sign-in for DBIT teachers and campus staff. Admin is the faculty view with full campus controls.'
+      title: 'Faculty & admin, right this way.',
+      copy: 'One sign-in for DBIT teachers and campus staff. Admin is simply the faculty workspace with full campus controls.'
     }
   };
 

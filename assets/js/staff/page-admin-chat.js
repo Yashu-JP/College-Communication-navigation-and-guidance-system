@@ -55,7 +55,7 @@
       activeThreadKey = null;
       listEl.className = 'rounded-md bg-surface-container-lowest border border-outline-variant p-gutter-xl flex flex-col items-center text-center gap-gutter-xs';
       listEl.innerHTML = '<span class="material-symbols-outlined text-headline-md text-on-surface-variant" aria-hidden="true">inbox</span>' +
-        '<p class="font-body text-body-md text-on-surface-variant">No student messages received yet.</p>';
+        '<p class="font-body text-body-md text-on-surface-variant">Your inbox is empty for now. Student questions will land here.</p>';
       return threads;
     }
 

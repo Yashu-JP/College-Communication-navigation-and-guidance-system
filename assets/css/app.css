@@ -1,0 +1,744 @@
+/*
+ * 1% NEWS — shared application styles
+ * Design layer, components, club photo picker, map finishes, toast, OTP.
+ * Loaded after base.css; Tailwind utilities still provide layout/spacing.
+ */
+
+html.auth-pending body {
+  visibility: hidden;
+}
+
+/* Tailwind's `DEFAULT` radius key generates `.rounded`, not `.rounded-DEFAULT`;
+   the pages use `.rounded-DEFAULT`, so give it the same friendly 14px. */
+.rounded-DEFAULT {
+  border-radius: 14px;
+}
+
+/* Status notes from sign-in / activation / recovery stay soft, never boxy. */
+#login-notice,
+[id$="-msg"] {
+  border-radius: 14px;
+  line-height: 20px;
+}
+
+#login-notice:not(.hidden),
+[id$="-msg"]:not(.hidden) {
+  animation: dbit-note-in 200ms ease both;
+}
+
+@keyframes dbit-note-in {
+  from { opacity: 0; transform: translateY(-3px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ------------------------------------------------------------------------- */
+/* App chrome                                                                */
+/* ------------------------------------------------------------------------- */
+
+.app-header {
+  background: rgba(255, 253, 251, 0.86) !important;
+  border-bottom-color: rgba(232, 213, 205, 0.9) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(1.15);
+  backdrop-filter: blur(14px) saturate(1.15);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.75) inset, 0 10px 24px -22px rgba(58, 26, 18, 0.55);
+}
+
+main.flex-1 {
+  animation: dbit-rise 360ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+@keyframes dbit-rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.font-display,
+.font-headline {
+  font-feature-settings: "kern" 1, "liga" 1;
+}
+
+h1.font-display {
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+/* Warm paper cards with a soft, editorial edge. */
+main section.rounded-md,
+main article.rounded-md,
+main a.rounded-md,
+main > div.rounded-md,
+main div.rounded-md[class~="bg-surface-container-lowest"],
+main div.rounded-md[class~="bg-surface-container"] {
+  border-radius: 20px;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.72) inset, 0 14px 30px -26px rgba(58, 26, 18, 0.5);
+}
+
+main a.rounded-md {
+  transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+}
+
+main a.rounded-md:hover {
+  transform: translateY(-2px);
+  border-color: #D9BFB5;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8) inset, 0 18px 30px -22px rgba(58, 26, 18, 0.42);
+}
+
+/* Inputs feel like soft paper fields, never default browser boxes. */
+.app-body input:not([type="file"]):not([type="checkbox"]):not([type="radio"]),
+.app-body select,
+.app-body textarea {
+  border-radius: 14px !important;
+  border-color: var(--line-strong) !important;
+  background-color: #FFFEFC !important;
+  color: var(--ink);
+  transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+}
+
+.app-body input:not([type="file"]):not([type="checkbox"]):not([type="radio"]):focus,
+.app-body select:focus,
+.app-body textarea:focus {
+  outline: none;
+  border-color: var(--cherry) !important;
+  box-shadow: 0 0 0 3px rgba(122, 16, 32, 0.12) !important;
+}
+
+.app-body input::placeholder,
+.app-body textarea::placeholder {
+  color: #A88E86;
+}
+
+/* Primary submit buttons get depth and a friendly nudge on hover. */
+.app-body button[type="submit"]:not(:disabled) {
+  background-image: linear-gradient(135deg, #861528 0%, #6D0D1B 100%);
+  box-shadow: 0 10px 20px -12px rgba(122, 16, 32, 0.72), 0 1px 0 rgba(255, 255, 255, 0.18) inset;
+  transition: transform 150ms ease, box-shadow 150ms ease, filter 150ms ease;
+}
+
+.app-body button[type="submit"]:not(:disabled):hover {
+  transform: translateY(-1px);
+  filter: brightness(1.04);
+  box-shadow: 0 14px 24px -12px rgba(122, 16, 32, 0.7), 0 1px 0 rgba(255, 255, 255, 0.2) inset;
+}
+
+.app-body button[type="submit"]:disabled {
+  box-shadow: none;
+}
+
+.app-body button:focus-visible,
+.app-body a:focus-visible {
+  outline: 2px solid var(--cherry);
+  outline-offset: 2px;
+}
+
+/* Segmented switches (role switch + student sign-in/activate tabs). */
+#role-switch,
+#auth-tabs {
+  background: rgba(250, 246, 241, 0.9) !important;
+  border-color: var(--line) !important;
+}
+
+#role-switch button,
+#auth-tabs button {
+  border-radius: 9999px;
+}
+
+/* Floating bottom dock (student 6-tab and admin 5-tab navigation). */
+.app-tabbar {
+  bottom: max(10px, env(safe-area-inset-bottom)) !important;
+  width: calc(100% - 20px) !important;
+  max-width: 420px !important;
+  padding: 6px !important;
+  border: 1px solid rgba(217, 191, 181, 0.95) !important;
+  border-radius: 26px !important;
+  background: rgba(255, 253, 251, 0.93) !important;
+  box-shadow: 0 18px 42px -16px rgba(58, 26, 18, 0.42), 0 1px 0 rgba(255, 255, 255, 0.82) inset !important;
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  backdrop-filter: blur(16px) saturate(1.2);
+}
+
+.app-tabbar > a {
+  position: relative;
+  min-height: 50px;
+  justify-content: center;
+  gap: 2px !important;
+  padding: 7px 2px !important;
+  border-radius: 20px !important;
+  color: var(--ink-soft);
+  transition: background-color 160ms ease, color 160ms ease, transform 160ms ease;
+}
+
+.app-tabbar > a:hover {
+  color: var(--cherry);
+  background: rgba(247, 233, 224, 0.65);
+}
+
+.app-tabbar > a:active {
+  transform: scale(0.96);
+}
+
+.app-tabbar > a[aria-current="page"] {
+  color: var(--cherry) !important;
+  background: linear-gradient(180deg, #FBEDE9 0%, #F7DDD8 100%);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.78) inset, 0 6px 14px -10px rgba(122, 16, 32, 0.48);
+}
+
+.app-tabbar > a .material-symbols-outlined {
+  font-size: 21px;
+}
+
+.app-tabbar .tab-label,
+.app-tabbar > a > span:last-child {
+  font-size: 10px;
+  line-height: 12px;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.app-tabbar[data-count="6"] > a > span:last-child {
+  font-size: 9.5px;
+  letter-spacing: -0.1px;
+}
+
+@media (max-width: 370px) {
+  .app-tabbar[data-count="6"] > a > span:last-child {
+    font-size: 9px;
+    letter-spacing: -0.2px;
+  }
+}
+
+/* ------------------------------------------------------------------------- */
+/* Sign-in experience                                                        */
+/* ------------------------------------------------------------------------- */
+
+.login-hero {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  margin-bottom: 16px;
+  padding: 20px;
+  border: 1px solid rgba(217, 191, 181, 0.85);
+  border-radius: 26px;
+  background:
+    linear-gradient(135deg, rgba(255, 253, 251, 0.96) 0%, rgba(249, 234, 226, 0.95) 58%, rgba(243, 219, 209, 0.95) 100%);
+  box-shadow: 0 18px 38px -28px rgba(91, 42, 35, 0.5), 0 1px 0 rgba(255, 255, 255, 0.8) inset;
+}
+
+.login-hero::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: -78px;
+  right: -64px;
+  width: 190px;
+  height: 190px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 36%, rgba(216, 162, 74, 0.48), rgba(216, 162, 74, 0));
+}
+
+.login-hero::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: -58px;
+  bottom: -86px;
+  width: 154px;
+  height: 154px;
+  border-radius: 50%;
+  border: 18px solid rgba(122, 16, 32, 0.065);
+}
+
+.login-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--cherry);
+}
+
+.login-eyebrow::before {
+  content: "";
+  width: 18px;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--gold);
+}
+
+.login-stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 4px 12px 4px 5px;
+  border: 1px solid rgba(217, 191, 181, 0.9);
+  border-radius: 999px;
+  background: rgba(255, 253, 251, 0.72);
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.login-stamp > .material-symbols-outlined {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--cherry);
+  color: #FFF9F5;
+  font-size: 14px;
+}
+
+.login-card {
+  border-radius: 24px !important;
+  border-color: rgba(217, 191, 181, 0.85) !important;
+  box-shadow: 0 22px 48px -34px rgba(58, 26, 18, 0.55), 0 1px 0 rgba(255, 255, 255, 0.8) inset !important;
+}
+
+.info-strip {
+  border-radius: 18px !important;
+  background: rgba(255, 253, 251, 0.7) !important;
+  border-color: rgba(217, 191, 181, 0.75) !important;
+  box-shadow: none !important;
+}
+
+.brand-mark {
+  background: linear-gradient(145deg, #8C172B 0%, #620B19 100%) !important;
+  box-shadow: 0 8px 18px -8px rgba(122, 16, 32, 0.65) !important;
+}
+
+/* ------------------------------------------------------------------------- */
+/* Clubs and leader photos                                                   */
+/* ------------------------------------------------------------------------- */
+
+.club-card {
+  transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.club-card:hover {
+  transform: translateY(-2px);
+  border-color: #D9BFB5;
+  box-shadow: 0 18px 32px -24px rgba(58, 26, 18, 0.48);
+}
+
+.club-card:focus-visible {
+  outline: 2px solid var(--cherry);
+  outline-offset: 2px;
+}
+
+.club-avatar {
+  width: 52px;
+  height: 52px;
+  border-radius: 18px !important;
+  overflow: hidden;
+  flex: 0 0 52px;
+  box-shadow: 0 0 0 1px rgba(217, 191, 181, 0.9), 0 8px 16px -12px rgba(58, 26, 18, 0.45);
+}
+
+.club-avatar img,
+.profile-club-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.club-leader-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #F7E9E0;
+  color: var(--cherry);
+  box-shadow: 0 0 0 1px var(--line);
+  flex: 0 0 20px;
+}
+
+.club-leader-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.team-photo {
+  width: 46px;
+  height: 46px;
+  border-radius: 16px !important;
+  overflow: hidden;
+  flex: 0 0 46px;
+  box-shadow: 0 0 0 1px rgba(217, 191, 181, 0.9);
+}
+
+.team-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.admin-club-card {
+  border-radius: 20px;
+  background: #FFFDFB;
+  border: 1px solid var(--line);
+  padding: 14px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.75) inset, 0 12px 26px -24px rgba(58, 26, 18, 0.5);
+}
+
+.admin-club-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+
+.admin-club-actions button {
+  white-space: nowrap;
+}
+
+/* Build-a-leader rows in the admin club editor. */
+.member-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #FFFEFC;
+}
+
+.member-row-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.member-photo-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
+  overflow: hidden;
+  border-radius: 50%;
+  border: 2px solid #FFFFFF;
+  background: linear-gradient(145deg, #F7E9E0, #F1D9D0);
+  color: var(--cherry);
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+.member-photo-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.member-row-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.member-photo-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 999px;
+  background: #FAF6F1;
+  color: var(--cherry);
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, transform 150ms ease;
+}
+
+.member-photo-btn:hover {
+  background: #F7E9E0;
+  border-color: var(--cherry);
+}
+
+.member-photo-btn:active {
+  transform: scale(0.98);
+}
+
+.member-photo-btn .material-symbols-outlined {
+  font-size: 15px;
+}
+
+.member-photo-btn.is-busy {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.member-remove-btn {
+  padding: 4px 8px;
+  border-radius: 999px;
+  color: var(--ink-soft);
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.member-remove-btn:hover {
+  color: var(--cherry);
+  background: #FBEDE9;
+}
+
+/* ------------------------------------------------------------------------- */
+/* Google map surfaces                                                       */
+/* ------------------------------------------------------------------------- */
+.dbit-map-shell {
+  position: relative;
+  width: 100%;
+  height: 380px;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: #F4F0ED;
+  isolation: isolate;
+  box-shadow: 0 18px 36px -28px rgba(58, 26, 18, 0.55);
+}
+
+.dbit-map-shell.is-expanded {
+  height: min(72vh, 680px);
+}
+
+.dbit-map-shell gmp-map-3d,
+.dbit-map-shell > iframe.dbit-map-frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.dbit-map-shell gmp-map-3d {
+  --gmp-map-3d-background-color: #E8E4E1;
+}
+
+.dbit-map-loading {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 24px;
+  text-align: center;
+  background:
+    radial-gradient(circle at 30% 25%, rgba(122, 16, 32, 0.10), transparent 55%),
+    linear-gradient(135deg, #F4F0ED 0%, #E8E4E1 55%, #F4F0ED 100%);
+  color: #58413F;
+  font-family: Lato, sans-serif;
+  font-size: 13px;
+  transition: opacity 200ms ease;
+}
+
+.dbit-map-loading.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.dbit-map-spinner {
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  border: 3px solid rgba(122, 16, 32, 0.18);
+  border-top-color: #7A1020;
+  animation: dbit-spin 800ms linear infinite;
+}
+
+@keyframes dbit-spin {
+  to { transform: rotate(360deg); }
+}
+
+.dbit-map-shell.is-fallback .dbit-map-loading {
+  display: none;
+}
+
+.dbit-map-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 9999px;
+  background: rgba(38, 29, 27, 0.84);
+  color: #FFFFFF;
+  font-family: Lato, sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+
+.dbit-map-expand {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9999px;
+  border: 1px solid #DFBFBC;
+  background: rgba(254, 252, 250, 0.94);
+  color: #261D1B;
+  box-shadow: 0 2px 8px rgba(38, 29, 27, 0.12);
+  cursor: pointer;
+}
+
+.dbit-map-expand:hover {
+  background: #FFEDE8;
+}
+
+.dbit-map-expand:focus-visible {
+  outline: 2px solid #7A1020;
+  outline-offset: 2px;
+}
+
+/* Popovers rendered inside the photorealistic 3D map */
+.dbit-popover {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-width: 220px;
+  padding: 4px 2px;
+  font-family: Lato, sans-serif;
+  color: #261D1B;
+}
+
+.dbit-popover strong {
+  font-size: 14px;
+  line-height: 18px;
+}
+
+.dbit-popover span {
+  font-size: 12px;
+  line-height: 16px;
+  color: #58413F;
+}
+
+/* ------------------------------------------------------------------------- */
+/* Small utilities                                                           */
+/* ------------------------------------------------------------------------- */
+.dbit-hidden {
+  display: none !important;
+}
+
+.dbit-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 104px;
+  z-index: 80;
+  max-width: min(360px, calc(100vw - 32px));
+  transform: translateX(-50%) translateY(8px);
+  padding: 10px 16px;
+  border-radius: 9999px;
+  background: #261D1B;
+  color: #FFFFFF;
+  font-family: Lato, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+  box-shadow: 0 8px 24px rgba(38, 29, 27, 0.25);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms ease, transform 160ms ease;
+}
+
+.dbit-toast.is-visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.dbit-toast[data-tone="error"] {
+  background: #B3261E;
+}
+
+.dbit-toast[data-tone="success"] {
+  background: #3D7A56;
+}
+
+.dbit-otp-input {
+  letter-spacing: 0.42em;
+  text-align: center;
+  font-family: "Spline Sans Mono", monospace;
+  font-size: 22px;
+  font-weight: 700;
+  padding-left: calc(0.75rem + 0.42em);
+}
+
+.dbit-busy {
+  opacity: 0.65;
+  pointer-events: none;
+}
+
+.dbit-demo-box {
+  border: 1px dashed #D9BFB5;
+  background: rgba(250, 246, 241, 0.85);
+  border-radius: 16px;
+  padding: 12px;
+}
+
+.dbit-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Keep the mobile app shell comfortable on short screens */
+@media (max-height: 700px) {
+  .dbit-map-shell {
+    height: 330px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  main.flex-1 {
+    animation: none;
+  }
+  .dbit-map-spinner {
+    animation-duration: 2.4s;
+  }
+  .dbit-toast,
+  .dbit-map-loading,
+  main a.rounded-md,
+  .club-card,
+  .app-body button[type="submit"]:not(:disabled) {
+    transition: none;
+  }
+  main a.rounded-md:hover,
+  .club-card:hover,
+  .app-body button[type="submit"]:not(:disabled):hover {
+    transform: none;
+  }
+}

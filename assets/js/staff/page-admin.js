@@ -65,8 +65,8 @@
       return (b.updatedAt || 0) - (a.updatedAt || 0);
     });
     if (!list.length) {
-      container.innerHTML = H.emptyCard('description', 'No faculty portfolios published yet',
-        'Saved portfolios appear here and on the student Faculty page.');
+      container.innerHTML = H.emptyCard('description', 'No portfolios on the wall yet',
+        'Save your portfolio on the left and it will appear here and on the student Faculty page.');
       return;
     }
     container.innerHTML = list.map(function (f) {
@@ -313,7 +313,7 @@
           });
           ccForm.reset();
           showOutput(out, 'Class code ready to share', res.classCode.code,
-            'Share this code with first-year students. They enter it on the New student tab along with their full name, branch and section.');
+            'Share this code with first-year students. They enter it on the “I’m new here” tab along with their full name, branch and section.');
           await refreshClasses();
           U.toast('Class code created.', 'success');
         } catch (err) {

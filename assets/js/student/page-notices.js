@@ -32,8 +32,8 @@
     });
 
     if (!notices.length) {
-      el.innerHTML = H.emptyCard('campaign', 'No notices posted yet',
-        'Ongoing and upcoming college events will appear here.');
+      el.innerHTML = H.emptyCard('campaign', 'All quiet for now',
+        'When the college posts a circular or an upcoming event, you’ll see it here first.');
       return;
     }
 

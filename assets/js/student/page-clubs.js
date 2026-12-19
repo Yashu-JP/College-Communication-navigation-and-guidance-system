@@ -43,8 +43,14 @@
     if (!club) return;
     selectedClubId = clubId;
 
+    var members = Array.isArray(club.members) ? club.members : [];
+    var leader = members[0] || null;
+    var leaderPhoto = leader ? H.safeImage(leader.photoUrl || '') : '';
     var initials = initialsOf(club.name);
-    $('profile-avatar').innerHTML = '<span class="font-title text-title-md">' + esc(initials) + '</span>';
+    $('profile-avatar').innerHTML = leaderPhoto
+      ? '<img src="' + esc(leaderPhoto) + '" alt="">'
+      : '<span class="font-title text-title-md">' + esc(initials) + '</span>';
+    $('profile-avatar').classList.add('profile-club-avatar');
     $('profile-club-name').textContent = club.name;
     $('profile-club-handle').textContent = club.handle || '';
     var catEl = $('profile-club-cat');
@@ -55,7 +61,6 @@
     $('profile-specialty').textContent = club.specialty || 'Not specified yet.';
     $('profile-role').textContent = club.role || 'Not specified yet.';
 
-    var members = Array.isArray(club.members) ? club.members : [];
     $('profile-team-count').textContent = members.length + ' member' + (members.length === 1 ? '' : 's');
     var grid = $('profile-team-grid');
     if (!members.length) {
@@ -64,8 +69,8 @@
       grid.innerHTML = members.map(function (m) {
         var photo = H.safeImage(m.photoUrl);
         var avatar = photo
-          ? '<img src="' + esc(photo) + '" alt="" class="w-11 h-11 rounded-full object-cover border border-outline-variant shrink-0">'
-          : '<div class="w-11 h-11 rounded-full bg-secondary-container text-on-secondary-container border border-outline-variant flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-title-md" aria-hidden="true">person</span></div>';
+          ? '<div class="team-photo bg-secondary-container"><img src="' + esc(photo) + '" alt="' + esc(m.name || 'Member') + '"></div>'
+          : '<div class="team-photo bg-secondary-container text-on-secondary-container flex items-center justify-center"><span class="material-symbols-outlined text-title-md" aria-hidden="true">person</span></div>';
         return '<div class="rounded-DEFAULT border border-outline-variant bg-surface p-gutter-sm flex items-center gap-gutter-md">' +
           avatar +
           '<div class="min-w-0 flex-1">' +
@@ -98,20 +103,24 @@
     var clubs = DBIT.data.list('clubs').slice().sort(function (a, b) {
       return (b.createdAt || 0) - (a.createdAt || 0);
     });
-    var heading = '<h2 class="font-headline text-headline-md text-on-surface">Active chapters</h2>';
+    var heading = '<h2 class="font-headline text-headline-md text-on-surface">Clubs on campus</h2>';
     if (!clubs.length) {
       section.innerHTML = heading + H.emptyCard('groups', 'No clubs published yet',
-        'Chapters added by campus admins will appear here.');
+        'When staff add a club, it will show up here with its leader and team.');
       return;
     }
     section.innerHTML = heading + clubs.map(function (club) {
       var members = Array.isArray(club.members) ? club.members : [];
+      var leader = members[0] || null;
+      var leaderPhoto = leader ? H.safeImage(leader.photoUrl || '') : '';
       var catLabel = H.categoryLabel(club.cat);
       var cat = String(club.cat || 'technical').toLowerCase();
+      var avatar = leaderPhoto
+        ? '<div class="club-avatar"><img src="' + esc(leaderPhoto) + '" alt="' + esc(leader.name || 'Club leader') + '"></div>'
+        : '<div class="club-avatar bg-secondary-container text-on-secondary-container flex items-center justify-center"><span class="font-title text-title-md">' + esc(initialsOf(club.name)) + '</span></div>';
       return '<article class="club-card rounded-md bg-surface-container border border-outline-variant p-gutter-lg flex flex-col gap-gutter-sm cursor-pointer transition-colors hover:bg-surface-container-high" data-club-id="' + esc(club.id) + '" data-category="' + esc(cat) + '" role="button" tabindex="0">' +
         '<div class="flex items-center gap-gutter-md">' +
-        '<div class="w-12 h-12 rounded-full bg-secondary-container text-on-secondary-container border border-outline-variant flex items-center justify-center shrink-0">' +
-        '<span class="font-title text-title-md">' + esc(initialsOf(club.name)) + '</span></div>' +
+        avatar +
         '<div class="min-w-0 flex-1">' +
         '<h3 class="font-title text-title-md text-on-surface truncate">' + esc(club.name) + '</h3>' +
         '<p class="font-mono text-mono-sm text-primary truncate">' + esc(club.handle || '') + '</p>' +
@@ -119,9 +128,12 @@
         '<span class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-tertiary-container text-on-tertiary-container shrink-0">' + esc(catLabel) + '</span>' +
         '</div>' +
         '<p class="font-body text-body-md text-on-surface-variant">' + esc(club.does || '') + '</p>' +
+        (leader && leader.name
+          ? '<p class="font-label text-label-sm text-on-surface-variant flex items-center gap-gutter-xs"><span class="material-symbols-outlined text-label-sm" aria-hidden="true">person</span><span class="truncate">Led by ' + esc(leader.name) + '</span></p>'
+          : '') +
         '<div class="flex items-center justify-between pt-gutter-xs">' +
         '<span class="font-label text-label-sm text-on-surface-variant">' + members.length + ' core team member' + (members.length === 1 ? '' : 's') + '</span>' +
-        '<span class="font-label text-label-lg text-primary">Open profile</span>' +
+        '<span class="font-label text-label-lg text-primary">View club</span>' +
         '</div>' +
         '</article>';
     }).join('');
@@ -173,7 +185,7 @@
     DBIT.data.save('clubs', clubs);
     if (noteInput) noteInput.value = '';
     statusEl.textContent = 'Pending approval for ' + club.name + '.';
-    U.toast('Join request submitted for approval.', 'success');
+    U.toast('Join request sent — the club leader will review it.', 'success');
   };
 
   H.onReady(async function () {
@@ -184,7 +196,7 @@
     var nameInput = $('apply-name-input');
     var usnInput = $('apply-usn-input');
     if (nameInput) { nameInput.value = currentUser.fullName; nameInput.readOnly = true; nameInput.classList.add('bg-surface-container-low'); }
-    if (usnInput) { usnInput.value = currentUser.studentId + ' · 1st Sem'; usnInput.readOnly = true; usnInput.classList.add('bg-surface-container-low'); }
+    if (usnInput) { usnInput.value = currentUser.studentId; usnInput.readOnly = true; usnInput.classList.add('bg-surface-container-low'); }
 
     renderClubs();
     var firstClub = DBIT.data.list('clubs')[0];

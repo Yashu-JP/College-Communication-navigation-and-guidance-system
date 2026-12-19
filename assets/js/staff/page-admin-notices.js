@@ -15,8 +15,8 @@
         return (b.createdAt || 0) - (a.createdAt || 0);
       });
       if (!notices.length) {
-        listEl.innerHTML = H.emptyCard('campaign', 'No notices posted yet',
-          'Posted circulars will appear here for students.');
+        listEl.innerHTML = H.emptyCard('campaign', 'You haven’t posted anything yet',
+          'New circulars will appear here the moment you publish them.');
         return;
       }
       listEl.innerHTML = notices.map(function (n) {

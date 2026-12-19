@@ -37,8 +37,8 @@
     var el = $('recordings-list');
     if (!el) return;
     if (!recordings.length) {
-      el.innerHTML = H.emptyCard('podcasts', 'No recordings uploaded yet',
-        'Live streams, podcasts, and event replays will appear here.');
+      el.innerHTML = H.emptyCard('podcasts', 'The archive is waiting for its first recording',
+        'When faculty publish a lecture, podcast or event replay, it will land here ready to play.');
       return;
     }
     el.innerHTML = recordings.map(function (r) {

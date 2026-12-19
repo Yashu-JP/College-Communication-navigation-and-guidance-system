@@ -1,7 +1,7 @@
 /*
  * Quick pre-paint route guard for protected pages.
  * This is a UX guard only (prevents a flash of protected content). The
- * authoritative guard lives in assets/app.js, which checks the server-style
+ * authoritative guard lives in assets/js/shared/app.js, which checks the server-style
  * session record and the user account before showing the page.
  */
 (function () {

@@ -15,8 +15,8 @@
         return (b.createdAt || 0) - (a.createdAt || 0);
       });
       if (!list.length) {
-        listEl.innerHTML = H.emptyCard('podcasts', 'No recordings uploaded yet',
-          'Published videos, podcasts and workshop recordings will appear here.');
+        listEl.innerHTML = H.emptyCard('podcasts', 'Nothing in the archive yet',
+          'Publish a lecture, podcast or event recording and it will appear here — and on every student’s Recordings tab.');
         return;
       }
       listEl.innerHTML = list.map(function (r) {

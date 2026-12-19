@@ -17,8 +17,8 @@
     if (!el) return;
     var list = getFaculty();
     if (!list.length) {
-      el.innerHTML = H.emptyCard('school', 'No faculty profiles yet',
-        'Verified teacher degrees and portfolios will appear here once faculty publish them.');
+      el.innerHTML = H.emptyCard('school', 'No mentors have published yet',
+        'Once faculty share their profile, you’ll find their degrees, portfolio and private chat right here.');
       return;
     }
     el.innerHTML = list.map(function (f) {

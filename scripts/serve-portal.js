@@ -88,14 +88,26 @@ function resolveRequest(rawUrl) {
   }
 
   const segments = trimmed.split('/');
+  if (!segments.length) return { error: 404 };
+
+  // Nested asset paths: /assets/css/base.css, /assets/js/student/page-home.js, ...
+  if (segments[0] === 'assets' && segments.length >= 2) {
+    const rel = segments.slice(1);
+    const dirSafe = rel.slice(0, -1).every(function (seg) { return /^[A-Za-z0-9][A-Za-z0-9_-]*$/.test(seg); });
+    const fileSafe = ASSET_FILE.test(rel[rel.length - 1]);
+    if (!dirSafe || !fileSafe) return { error: 404 };
+    const resolved = path.resolve(ROOT, 'assets', ...rel);
+    if (resolved !== path.join(ROOT, 'assets') && !resolved.startsWith(path.join(ROOT, 'assets') + path.sep)) {
+      return { error: 404 };
+    }
+    return { file: resolved };
+  }
+
   if (segments.length !== 2) return { error: 404 };
   const [dir, file] = segments;
   if (!dir || !file || dir === '.' || dir === '..' || file === '.' || file === '..') return { error: 404 };
   if (dir.includes('\\') || file.includes('\\')) return { error: 404 };
 
-  if (dir === 'assets' && ASSET_FILE.test(file)) {
-    return { file: path.join(ROOT, 'assets', file) };
-  }
   if (Object.prototype.hasOwnProperty.call(PAGES, dir) && PAGES[dir] === file) {
     return { file: path.join(ROOT, dir, file) };
   }

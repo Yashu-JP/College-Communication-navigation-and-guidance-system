@@ -37,7 +37,7 @@ The root `index.html` is now the **single sign-in page** for both portals. Use t
 
 ## Demo details (demo mode is ON by default)
 
-These are defined in `assets/config.js` under `demo`.
+These are defined in `assets/js/shared/config.js` under `demo`.
 
 | Purpose | Value |
 | --- | --- |
@@ -51,7 +51,7 @@ These are defined in `assets/config.js` under `demo`.
 
 ### Trying first-year activation
 
-1. On the student login page choose **New student**.
+1. On the student sign-in card choose **I'm new here**.
 2. Enter a class code (use `DBIT-FY26` in demo mode), full name, branch and section.
 3. Set a password, then enter the 6-digit code shown in the demo box.
 4. The account receives a temporary student ID such as `DBIT-FY26-0002` and can sign in immediately — no USN or college email needed.
@@ -67,19 +67,19 @@ First-year safeguards:
 ## What works
 
 ### Unified sign-in
-- Root `index.html` — one page with **Student** and **Faculty / Admin** tabs. Student side: sign in, **New student** first-year activation wizard, and forgot-password recovery. Faculty/Admin side: one staff sign-in. Signing out always returns to this page.
+- Root `index.html` — one page with **Student** and **Faculty / Admin** tabs. Student side: sign in, **I'm new here** first-year activation wizard, and forgot-password recovery. Faculty/Admin side: one staff sign-in. Signing out always returns to this page.
 
 ### Student pages
 - `student-home/StudentHome.html` — signed-in profile details from the session.
-- `clubs-directory/ClubsDirectory.html` — browse clubs published by staff and submit membership requests.
+- `clubs-directory/ClubsDirectory.html` — browse clubs published by staff, see each club leader's photo, and submit membership requests.
 - `faculty-directory/FacultyDirectory.html` — view faculty portfolios and send private messages (student phone number is never shown).
-- `live-recordings/LiveRecordings.html` — browse published recordings/podcasts/workshops.
+- `live-recordings/LiveRecordings.html` — browse published recordings/podcasts/workshops, with its own **Recordings** button in the student bottom taskbar.
 - `noticeboard/Noticeboard.html` — ongoing and upcoming notices.
 - `campus-map/CampusMap.html` — Google 3D campus map (or keyless satellite fallback) with verified stops.
 
 ### Staff (faculty + admin) pages
 - `admin-panel/AdminPanel.html` — faculty portfolio/resume/social links, first-year class-code management, first-year account management (reset codes, disable/enable, delete) and links to all management modules.
-- `admin-clubs/AdminClubs.html` — publish clubs and approve/decline join requests.
+- `admin-clubs/AdminClubs.html` — add, edit or delete clubs, attach leader and team member photos, and approve/decline join requests.
 - `admin-chat/AdminFacultyChat.html` — student conversation inbox with replies.
 - `admin-recordings/AdminRecordings.html` — publish and delete recordings.
 - `admin-notices/AdminNotices.html` — publish and delete notices.
@@ -93,7 +93,7 @@ All data created in the staff pages is immediately visible on the matching stude
 
 ## Google 3D campus map setup
 
-The map module lives in `assets/map.js` and reads settings from `assets/config.js`:
+The map module lives in `assets/js/shared/map.js` and reads settings from `assets/js/shared/config.js`:
 
 ```js
 googleMaps: {
@@ -114,7 +114,7 @@ googleMaps: {
 3. Create an API key and restrict it:
    - Application restriction: **HTTP referrers (websites)** — add your deployed domain and `http://localhost:*/*` for local testing.
    - API restriction: **Maps JavaScript API** and **Map Tiles API**.
-4. Paste the key into `googleMaps.apiKey` in `assets/config.js` (and optionally set `googleMaps.mapId`).
+4. Paste the key into `googleMaps.apiKey` in `assets/js/shared/config.js` (and optionally set `googleMaps.mapId`).
 5. Reload the map pages.
 
 When a key is present the map uses the Google Photorealistic 3D Maps JavaScript API (`maps3d`, `Map3DElement`). If the key is missing, WebGL is unavailable, or the 3D library fails/times out, it automatically falls back to a keyless Google satellite embed using the same coordinates.
@@ -137,19 +137,19 @@ Campus pin: **12.8822713, 77.4448709** (Don Bosco Institute of Technology, Mysor
 
 ## How auth is structured
 
-- `assets/guard.js` runs synchronously in `<head>` on every protected page. It reads the `data-role` (`student` or `staff`) and redirects unauthenticated or wrong-role visitors to the unified root page with `role` (correct tab) and `next` (return page) before the page content paints.
-- `assets/app.js` exposes `window.DBIT`:
+- `assets/js/shared/guard.js` runs synchronously in `<head>` on every protected page. It reads the `data-role` (`student` or `staff`) and redirects unauthenticated or wrong-role visitors to the unified root page with `role` (correct tab) and `next` (return page) before the page content paints.
+- `assets/js/shared/app.js` exposes `window.DBIT`:
   - passwords are hashed with PBKDF2-SHA256 (Web Crypto), never stored in plain text in `localStorage`;
   - sessions have a role, expiry and server-style session token record (demo);
   - unknown account lookups still do a dummy hash derivation to reduce timing differences;
   - repeated failures trigger a progressive lockout;
   - sign-in is separated by role: a staff account cannot sign in on the Student tab and a student account cannot sign in on the Faculty/Admin tab, even though both forms share one page;
   - sign-out clears the session and returns to the unified page with the matching tab selected.
-- `assets/auth-pages.js` controls the unified page and the two standalone compatibility login pages (student tabs, activation steps, OTP cooldown/resend, recovery, staff sign-in, demo autofill). It detects which forms exist on the page, so both forms work on the root page without conflicting.
-- `assets/unified-login.js` only switches the **Student** / **Faculty / Admin** tab panels, hero copy and `?role=` URL on the root page.
-- `assets/helpers.js` and `assets/page-*.js` contain the controllers for the protected pages.
+- `assets/js/shared/auth-pages.js` controls the unified page and the two standalone compatibility login pages (student tabs, activation steps, OTP cooldown/resend, recovery, staff sign-in, demo autofill). It detects which forms exist on the page, so both forms work on the root page without conflicting.
+- `assets/js/shared/unified-login.js` only switches the **Student** / **Faculty / Admin** tab panels, hero copy and `?role=` URL on the root page.
+- `assets/js/shared/helpers.js`, `assets/js/student/page-*.js` and `assets/js/staff/page-*.js` contain the shared helpers and the controllers for the student and staff pages.
 
-Every protected page loads scripts in this order at the end of `<body>`: `config.js` → `app.js` → `helpers.js` → page/map controller(s).
+Every protected page loads scripts in this order at the end of `<body>`: `assets/js/shared/config.js` → `assets/js/shared/app.js` → `assets/js/shared/helpers.js` → page/map controller(s).
 
 ### No fake Google OAuth button
 
@@ -164,15 +164,25 @@ index.html                  Unified Student + Faculty/Admin sign-in page (single
 scripts/
   serve-portal.js           Single localhost demo server (`npm run demo`)
 assets/
-  config.js                 Demo flags, policies, seeds, Google Maps settings
-  app.js                    window.DBIT auth, session, admin & data APIs
-  auth-pages.js             Sign-in, activation, recovery & staff login controller
-  unified-login.js          Student / Faculty-Admin tab switcher for index.html
-  guard.js                  Synchronous route guard
-  helpers.js                Shared page controller helpers
-  page-*.js                 Controllers for student and staff pages
-  map.js                    Google 3D / satellite fallback map module
-  app.css                   Shared styles (map, toast, demo boxes, OTP, etc.)
+  css/
+    base.css                Theme tokens, fonts, paper canvas and mobile app shell
+    app.css                 Shared components: cards, buttons, taskbar, club photos, map, toast, OTP
+  js/
+    shared/                 Module 1 — shared core and login controllers
+      config.js             Demo flags, policies, seeds, Google Maps settings
+      tailwind-config.js    Shared Tailwind CDN theme (no inline config in pages)
+      app.js                window.DBIT auth, session, admin & data APIs
+      auth-pages.js         Sign-in, activation, recovery & staff login controller
+      unified-login.js      Student / Faculty-Admin tab switcher for index.html
+      guard.js              Synchronous route guard
+      helpers.js            Shared page controller helpers (safeImage, emptyCard, etc.)
+      map.js                Google 3D / satellite fallback map module
+    student/                Module 2 — student page controllers
+      page-home.js, page-clubs.js, page-faculty.js, page-notices.js,
+      page-recordings.js, page-map.js
+    staff/                  Module 3 — staff (faculty + admin) page controllers
+      page-admin.js, page-admin-clubs.js, page-admin-chat.js,
+      page-admin-notices.js, page-admin-recordings.js
 student-login/              Standalone student compatibility login page
 admin-login/                Standalone staff compatibility login page
 student-home/               Student dashboard
@@ -189,6 +199,8 @@ admin-notices/              Manage notices
 admin-map/                  Manage map stops + live map preview
 ```
 
+Every page keeps its markup, styling and behaviour in separate files: HTML pages contain no inline `<style>` or inline Tailwind config; shared styling lives in `assets/css/`; behaviour is split across the three `assets/js/` module folders (`shared/`, `student/`, `staff/`).
+
 ---
 
 ## Demo limitations / what needs a backend for production
@@ -197,7 +209,7 @@ This build is a complete working front-end demo. Browser storage is per-browser 
 
 1. A backend database/API for students, staff, class codes, clubs, messages, notices, recordings and map stops.
 2. Real OTP delivery (SMS/email) via `window.DBIT_OTP_SENDER`, plus rate limiting on the server.
-3. Real file storage for resumes, circular attachments and recording media (the demo stores file names only, not file contents).
+3. Real file storage for resumes, circular attachments, recording media and club leader photos (the demo stores file names only for resumes/attachments/media, and compresses club photos to small square JPEG data URLs inside `localStorage`).
 4. Real Google OAuth / institutional SSO if required later.
 5. HTTPS hosting with a restricted Google Maps API key.
 6. Replacing the client-side `window.DBIT` implementation with API calls while keeping the same page controllers.

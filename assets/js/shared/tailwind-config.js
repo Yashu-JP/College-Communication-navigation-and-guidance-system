@@ -1,0 +1,100 @@
+/*
+ * 1% NEWS — shared Tailwind CDN theme (loaded after the Tailwind CDN script).
+ * Every page reads this one file instead of carrying its own inline config.
+ */
+/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'deep-cherry-red': '#7A1020',
+        'dark-maroon-brown': '#5B2A23',
+        'soft-blush-nude': '#C88E7A',
+        'off-white': '#F5EFE9',
+        'primary': '#7A1020',
+        'on-primary': '#FFF9F5',
+        'primary-container': '#F7DAD7',
+        'on-primary-container': '#3B0710',
+        'secondary': '#8A3E2F',
+        'on-secondary': '#FFF9F5',
+        'secondary-container': '#F6E3DA',
+        'on-secondary-container': '#3A1A12',
+        'tertiary': '#B47B66',
+        'on-tertiary': '#FFFAF7',
+        'tertiary-container': '#F7E9E0',
+        'on-tertiary-container': '#3A1D14',
+        'surface': '#F5EFE9',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#FAF6F1',
+        'surface-container': '#FFFDFB',
+        'surface-container-high': '#EFE4DB',
+        'on-surface': '#261D1B',
+        'on-surface-variant': '#604B45',
+        'outline': '#9A7E76',
+        'outline-variant': '#E8D5CD',
+        'error': '#B3261E',
+        'on-error': '#FFFFFF',
+        'success': '#3D7A56',
+        'on-success': '#FFFFFF',
+        'sage': '#4E6B55',
+        'gold': '#D8A24A',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '14px',
+        'md': '20px',
+        'lg': '24px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'page-margin': '20px',
+        'section': '28px',
+      },
+      fontFamily: {
+        'display': ['"Crimson Pro"', 'Georgia', 'serif'],
+        'headline': ['"Crimson Pro"', 'Georgia', 'serif'],
+        'title': ['"Lato"', 'system-ui', 'sans-serif'],
+        'body': ['"Lato"', 'system-ui', 'sans-serif'],
+        'label': ['"Lato"', 'system-ui', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'ui-monospace', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['38px', { lineHeight: '42px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '34px', letterSpacing: '-0.35px', fontWeight: '700' }],
+        'headline-lg': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['15px', { lineHeight: '23px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '700' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '140ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;

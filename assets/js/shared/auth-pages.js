@@ -112,7 +112,7 @@
       if (params.get('loggedout') === '1') {
         showMsg($('login-notice'), 'You have been signed out.', 'info');
       } else if (params.get('expired') === '1') {
-        showMsg($('login-notice'), 'Your session expired. Sign in again to continue.', 'info');
+        showMsg($('login-notice'), 'Good to see you back. Sign in again to pick up where you left off.', 'info');
       }
     } catch (err) { /* ignore */ }
   }
@@ -518,9 +518,9 @@
         if (res.user.role !== 'student') {
           DBIT.signOut();
           var staffHint = $('role-tab-staff')
-            ? 'Switch to the "Faculty / Admin" tab above to sign in.'
-            : 'Use the "Faculty or admin? Sign in here" link below.';
-          showMsg($('signin-msg'), 'That is a faculty/admin account. ' + staffHint, 'error');
+            ? 'Switch to the “Faculty / Admin” tab above to sign in.'
+            : 'Use the “Faculty or admin? Sign in here” link below.';
+          showMsg($('signin-msg'), 'That’s a faculty/admin account. ' + staffHint, 'error');
           return;
         }
         window.location.href = destinationFor('student', next);
@@ -638,9 +638,9 @@
           // A student account should use the student portal, never staff pages.
           DBIT.signOut();
           var studentHint = $('role-tab-student')
-            ? 'Switch to the "Student" tab above to sign in.'
+            ? 'Switch to the “Student” tab above to sign in.'
             : 'Please use the student sign-in instead.';
-          showMsg($('staff-signin-msg'), 'That is a student account. ' + studentHint, 'error');
+          showMsg($('staff-signin-msg'), 'That’s a student account. ' + studentHint, 'error');
           return;
         }
         window.location.href = destinationFor('staff', next);

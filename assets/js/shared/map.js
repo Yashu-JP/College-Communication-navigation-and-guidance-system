@@ -6,7 +6,7 @@
  * fails) it falls back to the keyless Google Maps satellite embed so the map
  * always works.
  *
- * Exposes window.DBITMap: { mount(container, options), ensureStops(), seedStops }
+ * Exposes window.DBITMap: { mount(container, options), ensureStops() }
  */
 (function () {
   'use strict';
@@ -14,7 +14,6 @@
   var CFG = window.APP_CONFIG || {};
   var GM = CFG.googleMaps || {};
   var DBIT = window.DBIT;
-  var SEED_FLAG = 'dbit.v1.stopsSeeded';
 
   /* Verified coordinates (OpenStreetMap campus geometry + official pin). */
   var DEFAULT_STOPS = [
@@ -99,15 +98,9 @@
 
   function ensureStops() {
     if (!DBIT) return normalizeStops(DEFAULT_STOPS);
-    var stops = normalizeStops(DBIT.data.list('stops'));
-    var seeded = false;
-    try { seeded = window.localStorage.getItem(SEED_FLAG) === '1'; } catch (err) { /* ignore */ }
-    if (!stops.length && !seeded) {
-      DBIT.data.save('stops', DEFAULT_STOPS.map(function (s) { return Object.assign({}, s); }));
-      try { window.localStorage.setItem(SEED_FLAG, '1'); } catch (err) { /* ignore */ }
-      return normalizeStops(DEFAULT_STOPS);
-    }
-    return stops;
+    // Stops are seeded by the database migration and hydrated by app.js on
+    // bootstrap. Never write client-side data here.
+    return normalizeStops(DBIT.data.list('stops'));
   }
 
   /* ---------------------------------------------------------------------- */

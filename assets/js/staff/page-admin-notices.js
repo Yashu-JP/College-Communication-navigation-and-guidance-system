@@ -33,38 +33,51 @@
       }).join('');
     }
 
-    listEl.addEventListener('click', function (ev) {
+    listEl.addEventListener('click', async function (ev) {
       var btn = ev.target && ev.target.closest ? ev.target.closest('[data-action="delete-notice"]') : null;
       if (!btn) return;
       if (!window.confirm('Delete this notice? Students will no longer see it.')) return;
-      DBIT.data.remove('notices', btn.getAttribute('data-id'));
+      try {
+        await DBIT.api.remove('notices', btn.getAttribute('data-id'));
+      } catch (err) {
+        U.toast(err.message || 'Could not delete notice.', 'error');
+        return;
+      }
       render();
       U.toast('Notice deleted.', 'success');
     });
 
     window.publishNotice = async function (e) {
       e.preventDefault();
+      if (window.publishNotice._busy) return;
       var sesh = DBIT.getSession();
       if (!sesh || sesh.user.role !== 'staff') { U.toast('Staff sign-in required.', 'error'); return; }
       var title = U.cleanText($('an-title').value, 90);
       var cat = $('an-cat').value;
       var statusEl = $('an-status');
       var status = statusEl ? statusEl.value : 'Ongoing';
-      var body = U.cleanText($('an-body').value, 1200);
+      var bodyEl = $('an-body');
+      var body = String(bodyEl ? bodyEl.value : '').replace(/\r\n/g, '\n').trim().slice(0, 1200);
       var fileInput = $('an-file');
       var file = fileInput && fileInput.files && fileInput.files[0];
       if (!title || !body) { U.toast('Enter a notice title and details.', 'error'); return; }
 
-      DBIT.data.add('notices', {
-        id: 'notice-' + Date.now().toString(36) + '-' + U.randomHex(3),
-        title: title,
-        cat: cat,
-        status: status,
-        body: body,
-        fileName: file ? file.name.slice(0, 100) : '',
-        createdAt: Date.now(),
-        createdBy: sesh.user.displayName
-      });
+      window.publishNotice._busy = true;
+      try {
+        await DBIT.api.create('notices', {
+          id: 'notice-' + Date.now().toString(36) + '-' + U.randomHex(3),
+          title: title,
+          cat: cat,
+          status: status,
+          body: body,
+          fileName: file ? file.name.slice(0, 100) : ''
+        });
+      } catch (err) {
+        U.toast(err.message || 'Could not post notice.', 'error');
+        return;
+      } finally {
+        window.publishNotice._busy = false;
+      }
       e.target.reset();
       var label = $('an-file-label');
       if (label) label.textContent = 'Attach circular PDF or image';

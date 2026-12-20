@@ -104,7 +104,7 @@
     if (playBtn) {
       playBtn.addEventListener('click', function () {
         if (!activeRecording) return;
-        U.toast('Playback needs the stored media file, which this offline demo does not host.');
+        U.toast('Playback needs the stored media file, which this portal does not host yet.');
       });
     }
 

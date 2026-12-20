@@ -192,20 +192,25 @@
           return;
         }
 
+        if (form._busy) return;
         var wasEditing = editingId;
-        var savedId;
-        if (wasEditing) {
-          savedId = wasEditing;
-          DBIT.data.update('stops', wasEditing, {
-            name: name, line: line, desc: desc, lat: lat, lng: lng,
-            updatedAt: Date.now(), updatedBy: sesh.user.displayName
-          });
-        } else {
-          savedId = 'stop-' + Date.now().toString(36) + '-' + U.randomHex(3);
-          DBIT.data.add('stops', {
-            id: savedId, name: name, line: line, desc: desc, lat: lat, lng: lng,
-            createdAt: Date.now(), createdBy: sesh.user.displayName
-          });
+        var savedId = wasEditing || ('stop-' + Date.now().toString(36) + '-' + U.randomHex(3));
+        var payload = { name: name, line: line, desc: desc, lat: lat, lng: lng };
+        form._busy = true;
+        try {
+          var saved;
+          if (wasEditing) {
+            saved = await DBIT.api.update('stops', wasEditing, payload);
+          } else {
+            payload.id = savedId;
+            saved = await DBIT.api.create('stops', payload);
+          }
+          if (saved && saved.id) savedId = saved.id;
+        } catch (err) {
+          U.toast(err.message || 'Could not save stop.', 'error');
+          return;
+        } finally {
+          form._busy = false;
         }
 
         stops = window.DBITMap.ensureStops();
@@ -221,7 +226,7 @@
     }
 
     if (listEl) {
-      listEl.addEventListener('click', function (ev) {
+      listEl.addEventListener('click', async function (ev) {
         var btn = ev.target && ev.target.closest ? ev.target.closest('[data-action]') : null;
         if (!btn) return;
         var action = btn.getAttribute('data-action');
@@ -231,7 +236,12 @@
           var stop = H.findById(stops, id);
           if (!stop) return;
           if (!window.confirm('Remove "' + stop.name + '" from the campus map?')) return;
-          DBIT.data.remove('stops', id);
+          try {
+            await DBIT.api.remove('stops', id);
+          } catch (err) {
+            U.toast(err.message || 'Could not remove stop.', 'error');
+            return;
+          }
           stops = window.DBITMap.ensureStops();
           if (editingId === id) resetForm();
           if (selectedStopId === id) selectedStopId = null;

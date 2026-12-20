@@ -31,17 +31,23 @@
       }).join('');
     }
 
-    listEl.addEventListener('click', function (ev) {
+    listEl.addEventListener('click', async function (ev) {
       var btn = ev.target && ev.target.closest ? ev.target.closest('[data-action="delete-recording"]') : null;
       if (!btn) return;
       if (!window.confirm('Delete this recording from the student archive?')) return;
-      DBIT.data.remove('recordings', btn.getAttribute('data-id'));
+      try {
+        await DBIT.api.remove('recordings', btn.getAttribute('data-id'));
+      } catch (err) {
+        U.toast(err.message || 'Could not delete recording.', 'error');
+        return;
+      }
       render();
       U.toast('Recording deleted.', 'success');
     });
 
     window.publishRecording = async function (e) {
       e.preventDefault();
+      if (window.publishRecording._busy) return;
       var sesh = DBIT.getSession();
       if (!sesh || sesh.user.role !== 'staff') { U.toast('Staff sign-in required.', 'error'); return; }
       var title = U.cleanText($('ar-title').value, 100);
@@ -52,18 +58,23 @@
       if (!title) { U.toast('Enter a session or event title.', 'error'); return; }
 
       var type = cat === 'Podcast' ? 'podcast' : (cat === 'Workshop' ? 'academic' : 'cultural');
-      DBIT.data.add('recordings', {
-        id: 'rec-' + Date.now().toString(36) + '-' + U.randomHex(3),
-        title: title,
-        cat: cat,
-        type: type,
-        dur: dur,
-        fileName: file ? file.name.slice(0, 120) : '',
-        fileSize: file ? file.size : 0,
-        createdAt: Date.now(),
-        by: sesh.user.displayName,
-        createdBy: sesh.user.displayName
-      });
+      window.publishRecording._busy = true;
+      try {
+        await DBIT.api.create('recordings', {
+          id: 'rec-' + Date.now().toString(36) + '-' + U.randomHex(3),
+          title: title,
+          cat: cat,
+          type: type,
+          dur: dur,
+          fileName: file ? file.name.slice(0, 120) : '',
+          fileSize: file ? file.size : 0
+        });
+      } catch (err) {
+        U.toast(err.message || 'Could not publish recording.', 'error');
+        return;
+      } finally {
+        window.publishRecording._busy = false;
+      }
       e.target.reset();
       var label = $('ar-file-label');
       if (label) label.textContent = 'Select video or audio file';

@@ -46,7 +46,7 @@
     var avatar = document.querySelector('[data-component-id="avatar-editable"]');
     if (avatar) {
       avatar.addEventListener('click', function () {
-        U.toast('Profile photo upload is not available in demo mode.');
+        U.toast('Profile photo upload is not available yet.');
       });
     }
 

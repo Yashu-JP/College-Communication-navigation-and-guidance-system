@@ -42,7 +42,7 @@
       <p class="login-eyebrow">Don Bosco Institute of Technology</p>
       <h1 class="mt-gutter-sm font-display text-display-lg-mobile text-on-surface text-balance">Welcome to DBIT. Let’s get you in.</h1>
       <p class="mt-gutter-xs font-body text-body-lg text-on-surface-variant text-pretty">
-        New to campus? Activate with your class code — no USN or college email needed yet.
+        New to campus? Activate with your class code and verify your email to get a temporary ID — no USN needed yet.
       </p>
       <span class="login-stamp">
         <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
@@ -106,15 +106,6 @@
             </button>
           </form>
 
-          <!-- Demo helper (only shown in demo mode) -->
-          <div id="demo-student-box" class="dbit-demo-box hidden flex-col gap-gutter-xs">
-            <div class="flex items-center justify-between gap-gutter-sm">
-              <span class="font-label text-label-sm text-on-surface-variant uppercase tracking-wide">Demo student</span>
-              <button id="demo-fill-btn" type="button"
-                class="px-gutter-md py-gutter-xs rounded-full bg-surface-container border border-outline-variant font-label text-label-sm text-primary hover:bg-tertiary-container">Use demo details</button>
-            </div>
-            <p id="demo-student-creds" class="font-mono text-mono-sm text-on-surface-variant break-words"></p>
-          </div>
         </section>
 
         <!-- Panel: First-year activation wizard -->
@@ -137,7 +128,6 @@
                 spellcheck="false" placeholder="e.g. DBIT-FY26"
                 class="w-full rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-mono text-mono-sm text-on-surface placeholder:text-outline focus:border-primary focus:ring-0">
               <p class="font-body text-label-sm text-on-surface-variant">Shared by your faculty coordinator or class representative.</p>
-              <p id="demo-class-hint" class="hidden font-label text-label-sm text-primary"></p>
             </div>
 
             <div class="flex flex-col gap-gutter-xs">
@@ -145,6 +135,14 @@
               <input id="activate-full-name" name="fullName" type="text" required autocomplete="name" maxlength="60"
                 placeholder="As on your admission records"
                 class="w-full rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-0">
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="activate-email" class="font-label text-label-lg text-on-surface">Email for verification code</label>
+              <input id="activate-email" name="email" type="email" required autocomplete="email" maxlength="160"
+                placeholder="you@example.com"
+                class="w-full rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-0">
+              <p class="font-body text-label-sm text-on-surface-variant">We send your 6-digit activation code here.</p>
             </div>
 
             <div class="grid grid-cols-2 gap-gutter-sm">
@@ -217,10 +215,10 @@
               <p class="mt-gutter-xs font-body text-body-md text-on-surface-variant">Enter the 6-digit code to confirm activation.</p>
             </div>
 
-            <div id="demo-otp-box" class="dbit-demo-box hidden flex-col gap-gutter-xs">
-              <span class="font-label text-label-sm text-on-surface-variant uppercase tracking-wide">Demo mode</span>
-              <p class="font-body text-body-md text-on-surface-variant">No SMS or email is sent in demo mode. Your code is:</p>
-              <p id="demo-otp-code" class="font-mono text-headline-md text-primary tracking-widest"></p>
+            <div id="dev-otp-box" class="dbit-dev-otp-box hidden flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-on-surface-variant uppercase tracking-wide">Local development</span>
+              <p class="font-body text-body-md text-on-surface-variant">OTP delivery is not configured on this server, so the code is shown here:</p>
+              <p id="dev-otp-code" class="font-mono text-headline-md text-primary tracking-widest"></p>
             </div>
 
             <div class="flex flex-col gap-gutter-xs">

@@ -95,6 +95,7 @@
 
   window.sendMsg = async function (e) {
     e.preventDefault();
+    if (window.sendMsg._busy) return;
     var sesh = DBIT.getSession();
     if (!sesh || sesh.user.role !== 'student') { U.toast('Student sign-in required.', 'error'); return; }
     var input = $('chat-input');
@@ -103,18 +104,19 @@
     var fac = H.findById(DBIT.data.list('faculty'), activeFacultyId);
     if (!fac) { U.toast('Select a faculty member first.', 'error'); return; }
 
-    DBIT.data.add('messages', {
-      id: 'msg-' + Date.now().toString(36) + '-' + U.randomHex(4),
-      facultyId: fac.id,
-      facultyUsername: fac.username || '',
-      facultyOwnerId: fac.ownerId || '',
-      studentId: sesh.user.id,
-      studentName: sesh.user.fullName,
-      studentTempId: sesh.user.studentId,
-      from: 'student',
-      text: text,
-      createdAt: Date.now()
-    });
+    window.sendMsg._busy = true;
+    try {
+      await DBIT.api.create('messages', {
+        id: 'msg-' + Date.now().toString(36) + '-' + U.randomHex(4),
+        facultyId: fac.id,
+        text: text
+      });
+    } catch (err) {
+      U.toast(err.message || 'Could not send message.', 'error');
+      return;
+    } finally {
+      window.sendMsg._busy = false;
+    }
     input.value = '';
     renderMessages();
     var box = $('chat-messages');

@@ -22,7 +22,7 @@
   var COPY = {
     student: {
       title: 'Welcome to DBIT. Let’s get you in.',
-      copy: 'New to campus? Activate with your class code — no USN or college email needed yet. Faculty and admin use the same sign-in.'
+      copy: 'New to campus? Activate with your class code and verify your email to get a temporary ID — no USN needed yet. Faculty and admin use the same sign-in.'
     },
     staff: {
       title: 'Faculty & admin, right this way.',

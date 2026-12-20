@@ -1,217 +1,225 @@
 # DBIT Campus Portal — College Communication, Navigation & Guidance System
 
-A mobile-first campus portal for **Don Bosco Institute of Technology (DBIT), Kumbalagodu, Mysore Road, Bengaluru 560074**.
+**Live app:** https://college-communication-navigation-an.vercel.app/
 
-It connects first-year students with faculty, clubs, notices, recordings and a Google 3D campus map — without needing a WhatsApp group or sharing personal phone numbers.
+A mobile-first campus portal for **Don Bosco Institute of Technology (DBIT), Kumbalagodu, Mysore Road, Bengaluru 560074**. It connects first-year students with faculty, clubs, notices, recordings and a Google 3D campus map without needing a WhatsApp group or sharing personal phone numbers.
 
-## Repository contents
-
-This repository contains two related pieces:
-
-- **Full-stack app (`src/`, `public/`, `supabase/`, `package.json`)** — Express API with Supabase auth/backend. To run it, copy `.env.example` to `.env` and fill in the Supabase credentials, apply the migrations in `supabase/migrations`, run `npm install`, then `npm start` (default `http://localhost:3000`). Express serves the pages in `public/`.
-- **Standalone frontend portal (root `index.html`, `assets/`, and the root-level page folders)** — the client-side demo portal documented below. It needs no backend or Supabase: open root `index.html` through any static server (or host these files on GitHub Pages). Demo data is stored in the browser.
-
-The rest of this README covers the standalone frontend portal.
+The root portal is backed by an Express API and Supabase/PostgreSQL. Accounts, sessions and campus content are stored server-side; the browser receives only an HttpOnly session cookie and the data its signed-in role is allowed to see.
 
 ---
 
-## Quick start (standalone frontend portal)
+## Features
 
-One command starts a local server that serves the combined Student + Faculty/Admin portal:
+### Student portal
+- **Home** — signed-in profile with temporary student ID, branch, section and contact details.
+- **Noticeboard** — ongoing and upcoming notices published by staff.
+- **Faculty Directory** — browse faculty profiles and portfolios, and send private messages without exposing a phone number.
+- **Clubs Directory** — explore clubs with leader/team photos and submit membership requests.
+- **Live Recordings** — browse published recordings, podcasts and workshops.
+- **Campus Map** — Google Photorealistic 3D campus map with a satellite fallback, showing verified campus stops.
 
-```bash
-npm run demo
+### Faculty / Admin portal
+- **Admin Panel** — manage a faculty profile and links; create, disable or delete first-year class codes; generate student password-reset codes; disable, enable or delete student accounts.
+- **Manage Clubs** — add, edit or delete clubs, attach leader/member photos, and approve or decline join requests.
+- **Student Messages** — read and reply to student conversations addressed to your faculty profile.
+- **Manage Recordings** — publish and delete recordings.
+- **Manage Notices** — publish and delete notices.
+- **Manage Map** — preview the campus map and add, edit or delete stops with validated coordinates.
+
+### First-year activation
+1. Staff create or share a class code. Class codes can be restricted to a branch, given an expiry date and given a maximum number of uses.
+2. A new student enters the class code, full name, email address, branch and section.
+3. The student creates a password, then enters the 6-digit verification code sent to their email.
+4. The account is created with a temporary ID such as `DBIT-FY26-0001`, and the student is signed in immediately.
+
+A pending activation is resumed if the student reloads the page. Staff can generate a 15-minute reset code for a student who forgets their password.
+
+---
+
+## Architecture
+
+```text
+Browser (root portal HTML/CSS/JS)
+   │  same-origin fetch + HttpOnly cookie
+   ▼
+Express app (src/app.js)
+   ├── /api/portal/*  → portal API, server-side session checks, role guards
+   ├── /api/health    → Supabase connectivity check
+   ├── root pages     → role-protected student and staff pages
+   ├── /assets/*      → static CSS/JS/images
+   └── /api/*         → legacy institutional modules (separate Supabase Auth)
+   │
+   ▼  server-only service-role key
+Supabase PostgreSQL (portal_accounts, portal_class_codes,
+portal_sessions, portal_activations, portal_items)
 ```
 
-Open **http://localhost:4173/** (the actual URL is printed in the terminal).
+Key points:
+- **No browser-side auth or storage.** Root portal pages do not read accounts, sessions or content from `localStorage`. They hydrate an in-memory cache from `/api/portal/bootstrap` after the server verifies the session.
+- **Server-enforced guards.** Express redirects unauthenticated users away from protected pages and rejects unauthorised page/API requests. Client-side checks are only a UX layer.
+- **Server-only database access.** Portal tables have RLS enabled, no browser policies, and all privileges revoked from `public`, `anon` and `authenticated`. The browser never receives the Supabase secret key.
+- **Sessions.** Random 256-bit session tokens are stored hashed in `portal_sessions` and sent in an HttpOnly, SameSite=Lax cookie (`Secure` in production). Student sessions last 12 hours; staff sessions last 8 hours.
+- **Passwords and codes.** Passwords are hashed with salted `scrypt`. OTPs and password-reset codes are stored as SHA-256 hashes. Temporary IDs and class codes are generated server-side.
 
-- No `npm install`, backend, Supabase or `.env` is needed for this demo server — it uses only Node's built-in modules.
-- Port `4173` is chosen to avoid clashing with the Express backend on `3000`. If the port is busy, the server automatically tries the next ports; you can also set one with `PORT=4174 npm run demo` (PowerShell: `$env:PORT=4174; npm run demo`).
-- `scripts/serve-portal.js` exposes only the portal pages and `assets/`; it never serves `.env`, `.git`, `src/`, `public/`, `supabase/`, `node_modules` or other backend files.
-
-The root `index.html` is now the **single sign-in page** for both portals. Use the **Student** and **Faculty / Admin** tabs at the top; every feature of each portal is still on its own page and no separate link is needed. A signed-in session goes straight to the correct portal, and the unified page can also be opened with `?role=staff` or `?role=student`.
-
-> Opening `index.html` directly as a `file://` path will not work because login uses Web Crypto and browser storage. Serve it through `npm run demo` (or any static server / GitHub Pages).
-
----
-
-## Demo details (demo mode is ON by default)
-
-These are defined in `assets/js/shared/config.js` under `demo`.
-
-| Purpose | Value |
-| --- | --- |
-| Demo staff sign-in (faculty + admin view) | `faculty@dbit.edu.in` or `faculty` / `Dbit@2026` |
-| Demo student sign-in | `DBIT-FY26-0001` / `Student@2026` |
-| Demo first-year class code | `DBIT-FY26` |
-
-- The demo staff account has the unified **staff** role. There is no separate admin account: faculty sign in once and get the admin/management view alongside their portfolio.
-- The demo helpers on the login pages are only shown while `demoMode: true`.
-- **Change the demo secrets and set `demoMode: false` before sharing a real deployment.** In demo mode the activation OTP is displayed on screen; real OTP delivery requires `window.DBIT_OTP_SENDER` and a backend.
-
-### Trying first-year activation
-
-1. On the student sign-in card choose **I'm new here**.
-2. Enter a class code (use `DBIT-FY26` in demo mode), full name, branch and section.
-3. Set a password, then enter the 6-digit code shown in the demo box.
-4. The account receives a temporary student ID such as `DBIT-FY26-0002` and can sign in immediately — no USN or college email needed.
-
-First-year safeguards:
-
-- Only an active class code created by faculty works. Codes can be branch-restricted, limited by days/number of students, switched off or deleted from the staff panel.
-- One name can only activate once per branch + section (normalised, case-insensitive), so another student cannot claim an existing student's account.
-- Staff can later disable, delete or generate a 15-minute password reset code for any first-year account from the Admin Panel.
+### Repository layout
+```text
+index.html, assets/, <role-page>/*.html   Root portal frontend (served by Express)
+src/app.js                               Express wiring, page guards and route mounting
+src/server.js                            Local server entry point
+src/routes/portal.js                     /api/portal activation, auth, admin and content API
+src/lib/portal.js                        Sessions, validation, hashing, OTP and bootstrap helpers
+api/index.js                             Vercel serverless entry point (exports the Express app)
+vercel.json                              Rewrites all routes to the Express function
+supabase/migrations/                     Database schema (013 is the portal backend)
+public/, Backend/                        Legacy material not used by the root portal
+src/routes/*.js (existing modules)       Legacy /api/* institutional endpoints
+```
 
 ---
 
-## What works
+## Local setup
 
-### Unified sign-in
-- Root `index.html` — one page with **Student** and **Faculty / Admin** tabs. Student side: sign in, **I'm new here** first-year activation wizard, and forgot-password recovery. Faculty/Admin side: one staff sign-in. Signing out always returns to this page.
+### Prerequisites
+- Node.js 18 or newer (Node 20+ recommended)
+- A Supabase project
+- Supabase CLI or dashboard access to apply migrations
 
-### Student pages
-- `student-home/StudentHome.html` — signed-in profile details from the session.
-- `clubs-directory/ClubsDirectory.html` — browse clubs published by staff, see each club leader's photo, and submit membership requests.
-- `faculty-directory/FacultyDirectory.html` — view faculty portfolios and send private messages (student phone number is never shown).
-- `live-recordings/LiveRecordings.html` — browse published recordings/podcasts/workshops, with its own **Recordings** button in the student bottom taskbar.
-- `noticeboard/Noticeboard.html` — ongoing and upcoming notices.
-- `campus-map/CampusMap.html` — Google 3D campus map (or keyless satellite fallback) with verified stops.
+### 1. Install dependencies
+```bash
+npm install
+```
 
-### Staff (faculty + admin) pages
-- `admin-panel/AdminPanel.html` — faculty portfolio/resume/social links, first-year class-code management, first-year account management (reset codes, disable/enable, delete) and links to all management modules.
-- `admin-clubs/AdminClubs.html` — add, edit or delete clubs, attach leader and team member photos, and approve/decline join requests.
-- `admin-chat/AdminFacultyChat.html` — student conversation inbox with replies.
-- `admin-recordings/AdminRecordings.html` — publish and delete recordings.
-- `admin-notices/AdminNotices.html` — publish and delete notices.
-- `admin-map/AdminMap.html` — preview the campus map and add/edit/delete stops with validated coordinates.
+### 2. Configure environment variables
+Copy `.env.example` to `.env` and fill in the values. Never commit `.env` or expose `SUPABASE_SECRET_KEY` to the browser.
 
-All data created in the staff pages is immediately visible on the matching student pages in the same browser (persisted in `localStorage`).
+Required for the root portal:
+```dotenv
+PORT=3000
+NODE_ENV=development
+APP_BASE_URL=http://localhost:3000
 
-> `student-login/StudentLogin.html` and `admin-login/AdminLogin.html` are kept as standalone compatibility pages, but normal use starts at the unified root URL. Unauthenticated visits to any protected page redirect to the unified page with the right tab and return to the requested page after sign-in.
+SUPABASE_URL=https://<your-project-ref>.supabase.co
+SUPABASE_PUBLISHABLE_KEY=<publishable-anon-key>
+SUPABASE_SECRET_KEY=<service-role-secret-key>
+
+# Optional first-run staff account (created once if the email does not exist)
+PORTAL_ADMIN_EMAIL=<staff-email>
+PORTAL_ADMIN_PASSWORD=<strong-password-with-a-letter-and-number>
+PORTAL_ADMIN_USERNAME=faculty
+PORTAL_ADMIN_DISPLAY_NAME=Faculty Coordinator
+
+# Optional first class code (created once if the code does not exist)
+PORTAL_BOOTSTRAP_CLASS_CODE=<initial-class-code>
+PORTAL_BOOTSTRAP_CLASS_BRANCH=ANY
+PORTAL_BOOTSTRAP_CLASS_LABEL=First-Year class
+```
+
+### 3. Apply the database migration
+Apply `supabase/migrations/20261220120000_013_portal_backend.sql` to the Supabase project (for example with `supabase db push`, the dashboard SQL editor, or MCP migration tooling). It creates the `portal_*` tables, locks them down with RLS and seeds the five verified campus map stops.
+
+The existing migrations `001`–`012` belong to the legacy institutional modules and are only needed if those `/api/*` routes are used.
+
+### 4. Start the server
+```bash
+npm start
+```
+Open **http://localhost:3000**. Check `http://localhost:3000/api/health` to confirm Supabase connectivity and server credentials.
+
+`npm run dev` runs the same command. There is no separate static demo server.
 
 ---
 
-## Google 3D campus map setup
+## OTP delivery
 
-The map module lives in `assets/js/shared/map.js` and reads settings from `assets/js/shared/config.js`:
+Activation sends a 6-digit code to the email address entered by the student. Outgoing codes are delivered through an HTTP webhook configured on the server:
 
-```js
-googleMaps: {
-  apiKey: '',        // <-- put your Google Maps JavaScript API key here
-  mapId: '',         // optional Map ID for styling
-  center: { lat: 12.8822713, lng: 77.4448709 },
-  tilt: 62,
-  heading: 0,
-  range: 520,
-  fallbackZoom: 18
+```dotenv
+PORTAL_OTP_WEBHOOK_URL=https://your-mail-service.example/send-otp
+PORTAL_OTP_WEBHOOK_TOKEN=<optional-bearer-token>
+```
+
+The server sends a `POST` request with JSON:
+
+```json
+{
+  "code": "123456",
+  "fullName": "Student Name",
+  "email": "student@example.com",
+  "branch": "CSE",
+  "section": "A",
+  "classCode": "CLASS-CODE"
 }
 ```
 
-### To switch on the photorealistic 3D map
+A 2xx response marks the code as delivered. The webhook must handle its own email/SMS provider integration.
 
-1. In [Google Cloud Console](https://console.cloud.google.com/) create/select a project and enable billing.
-2. Enable **Maps JavaScript API** and **Map Tiles API**.
-3. Create an API key and restrict it:
-   - Application restriction: **HTTP referrers (websites)** — add your deployed domain and `http://localhost:*/*` for local testing.
-   - API restriction: **Maps JavaScript API** and **Map Tiles API**.
-4. Paste the key into `googleMaps.apiKey` in `assets/js/shared/config.js` (and optionally set `googleMaps.mapId`).
-5. Reload the map pages.
+For local development without a webhook, the code is logged to the server console and returned to the browser in a local-only box when `NODE_ENV` is not `production`. Set `PORTAL_OTP_ECHO=false` to disable that fallback. The echo mode is always disabled when `NODE_ENV=production`; if production has no webhook configured, activation fails with a clear configuration error instead of exposing the code.
 
-When a key is present the map uses the Google Photorealistic 3D Maps JavaScript API (`maps3d`, `Map3DElement`). If the key is missing, WebGL is unavailable, or the 3D library fails/times out, it automatically falls back to a keyless Google satellite embed using the same coordinates.
-
-### Verified campus stops seeded on first run
-
-| Stop | Category | Latitude | Longitude |
-| --- | --- | --- | --- |
-| Main Academic Block (includes ground-floor library) | Academic | 12.881902 | 77.444583 |
-| Central Garden | Student Life | 12.882210 | 77.444512 |
-| DBIT Playground | Student Life | 12.882810 | 77.445632 |
-| Don Bosco Girls Hostel | Student Life | 12.881055 | 77.445639 |
-| Kumbalagodu Bus Stop | Access | 12.879323 | 77.445708 |
-
-Campus pin: **12.8822713, 77.4448709** (Don Bosco Institute of Technology, Mysore Road, Kumbalagodu, Bengaluru 560074). Only add new stops with verified coordinates from Google Maps (right-click a point → copy coordinates).
-
-> API keys used in browser code are always visible to visitors. Always restrict your key by HTTP referrer and Google Cloud quotas. For a public production launch, proxy map requests or move sensitive operations to a backend.
+OTP settings: 6 digits, 10-minute expiry, 20-second resend cooldown and 5 incorrect attempts before the code is locked (resend the code or restart activation to try again).
 
 ---
 
-## How auth is structured
+## Security model and limitations
 
-- `assets/js/shared/guard.js` runs synchronously in `<head>` on every protected page. It reads the `data-role` (`student` or `staff`) and redirects unauthenticated or wrong-role visitors to the unified root page with `role` (correct tab) and `next` (return page) before the page content paints.
-- `assets/js/shared/app.js` exposes `window.DBIT`:
-  - passwords are hashed with PBKDF2-SHA256 (Web Crypto), never stored in plain text in `localStorage`;
-  - sessions have a role, expiry and server-style session token record (demo);
-  - unknown account lookups still do a dummy hash derivation to reduce timing differences;
-  - repeated failures trigger a progressive lockout;
-  - sign-in is separated by role: a staff account cannot sign in on the Student tab and a student account cannot sign in on the Faculty/Admin tab, even though both forms share one page;
-  - sign-out clears the session and returns to the unified page with the matching tab selected.
-- `assets/js/shared/auth-pages.js` controls the unified page and the two standalone compatibility login pages (student tabs, activation steps, OTP cooldown/resend, recovery, staff sign-in, demo autofill). It detects which forms exist on the page, so both forms work on the root page without conflicting.
-- `assets/js/shared/unified-login.js` only switches the **Student** / **Faculty / Admin** tab panels, hero copy and `?role=` URL on the root page.
-- `assets/js/shared/helpers.js`, `assets/js/student/page-*.js` and `assets/js/staff/page-*.js` contain the shared helpers and the controllers for the student and staff pages.
+Implemented protections:
+- Server-side role checks for every page and `/api/portal/*` mutation.
+- Students can read only their own private messages and their own club join requests; staff see messages addressed to their own faculty profiles.
+- Portal tables are unreachable directly from the browser Supabase client (RLS enabled, privileges revoked).
+- Login errors do not reveal whether an account exists. Five failed staff/student sign-in attempts trigger a temporary lockout that lengthens after repeated lockouts.
+- Activation enforces unique name + branch + section and unique email, including pending activations.
+- Password reset requires a staff-generated, hashed 6-digit code valid for 15 minutes and revokes existing sessions.
+- Input validation and sanitisation are applied server-side for class codes, profiles, notices, club data, links, photo data URLs and map coordinates.
+- Security headers include `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy` and HSTS on HTTPS.
 
-Every protected page loads scripts in this order at the end of `<body>`: `assets/js/shared/config.js` → `assets/js/shared/app.js` → `assets/js/shared/helpers.js` → page/map controller(s).
-
-### No fake Google OAuth button
-
-There is deliberately **no "Continue with Google" button**, because no Google OAuth client is configured. A real OAuth integration can be added later behind `window.DBIT` without changing the page flows.
-
----
-
-## Project layout
-
-```
-index.html                  Unified Student + Faculty/Admin sign-in page (single entry)
-scripts/
-  serve-portal.js           Single localhost demo server (`npm run demo`)
-assets/
-  css/
-    base.css                Theme tokens, fonts, paper canvas and mobile app shell
-    app.css                 Shared components: cards, buttons, taskbar, club photos, map, toast, OTP
-  js/
-    shared/                 Module 1 — shared core and login controllers
-      config.js             Demo flags, policies, seeds, Google Maps settings
-      tailwind-config.js    Shared Tailwind CDN theme (no inline config in pages)
-      app.js                window.DBIT auth, session, admin & data APIs
-      auth-pages.js         Sign-in, activation, recovery & staff login controller
-      unified-login.js      Student / Faculty-Admin tab switcher for index.html
-      guard.js              Synchronous route guard
-      helpers.js            Shared page controller helpers (safeImage, emptyCard, etc.)
-      map.js                Google 3D / satellite fallback map module
-    student/                Module 2 — student page controllers
-      page-home.js, page-clubs.js, page-faculty.js, page-notices.js,
-      page-recordings.js, page-map.js
-    staff/                  Module 3 — staff (faculty + admin) page controllers
-      page-admin.js, page-admin-clubs.js, page-admin-chat.js,
-      page-admin-notices.js, page-admin-recordings.js
-student-login/              Standalone student compatibility login page
-admin-login/                Standalone staff compatibility login page
-student-home/               Student dashboard
-clubs-directory/            Student clubs + join request
-faculty-directory/          Faculty profiles + private chat
-live-recordings/            Student recordings archive
-noticeboard/                Student noticeboard
-campus-map/                 Student Google 3D / satellite campus map
-admin-panel/                Faculty portfolio + first-year access management
-admin-clubs/                Manage clubs + join requests
-admin-chat/                 Faculty inbox / student chat replies
-admin-recordings/           Manage recordings
-admin-notices/              Manage notices
-admin-map/                  Manage map stops + live map preview
-```
-
-Every page keeps its markup, styling and behaviour in separate files: HTML pages contain no inline `<style>` or inline Tailwind config; shared styling lives in `assets/css/`; behaviour is split across the three `assets/js/` module folders (`shared/`, `student/`, `staff/`).
+Current limitations:
+- No per-IP rate limiting or bot protection is built in; put the deployment behind a provider with rate limiting/WAF or a reverse proxy if the portal is public.
+- Email delivery is delegated to the configured webhook; the repository does not bundle an SMTP provider.
+- File uploads are metadata-only for resumes and recordings; club leader photos are compressed in the browser and stored as data URLs in the item JSON. Profile photo upload is not implemented.
+- All staff accounts share staff-management capabilities; there is no separate super-admin role.
+- The bootstrap staff account is created only once. Changing `PORTAL_ADMIN_PASSWORD` later does not overwrite an existing account, and there is no staff password-reset UI.
+- The legacy `/api/*` routes under `src/routes/` use a separate Supabase Auth flow and are not part of the root portal sign-in. They remain mounted for backward compatibility.
 
 ---
 
-## Demo limitations / what needs a backend for production
+## API overview
 
-This build is a complete working front-end demo. Browser storage is per-browser and can be inspected or cleared by the user, so it is **not** a substitute for a server for real college use. A production version needs:
+All root portal endpoints are under `/api/portal` and use the HttpOnly portal session cookie.
 
-1. A backend database/API for students, staff, class codes, clubs, messages, notices, recordings and map stops.
-2. Real OTP delivery (SMS/email) via `window.DBIT_OTP_SENDER`, plus rate limiting on the server.
-3. Real file storage for resumes, circular attachments, recording media and club leader photos (the demo stores file names only for resumes/attachments/media, and compresses club photos to small square JPEG data URLs inside `localStorage`).
-4. Real Google OAuth / institutional SSO if required later.
-5. HTTPS hosting with a restricted Google Maps API key.
-6. Replacing the client-side `window.DBIT` implementation with API calls while keeping the same page controllers.
+| Area | Endpoints |
+| --- | --- |
+| Activation | `POST /auth/activation/begin`, `/password`, `/resend`, `/verify`, `/restart`, `/cancel`; `GET /auth/activation` |
+| Session | `GET /auth/session`, `POST /auth/signin`, `POST /auth/signout`, `POST /auth/reset-password` |
+| Portal data | `GET /bootstrap`; `GET /data/:collection`; `POST /data/:collection`; `PATCH /data/:collection/:id`; `DELETE /data/:collection/:id` |
+| Clubs | `POST /data/clubs/:id/join` (student); `PATCH /data/clubs/:id/requests/:reqId` (staff) |
+| Admin | `GET /admin/students`; `POST /admin/students/:id/reset-code`; `PATCH /admin/students/:id/status`; `DELETE /admin/students/:id`; CRUD under `/admin/class-codes` |
 
-The legacy single-file prototype that originally lived in `index.html` is preserved in the git history; the current `index.html` is the unified Student + Faculty/Admin sign-in entry page.
+Collections: `clubs`, `faculty`, `messages`, `recordings`, `notices`, `stops`.
+
+---
+
+## Deploying on Vercel
+
+This repository is configured to deploy the Express server as a single Vercel Function:
+
+- `api/index.js` exports the app from `src/app.js`.
+- `vercel.json` rewrites every route to `/api`, so pages, assets and `/api/portal/*` all go through Express guards.
+- `functions["api/index.js"].includeFiles` bundles the root HTML pages and `assets/` with the function.
+- `.vercelignore` keeps local secrets, `node_modules`, the legacy `public/` pages, `Backend/` and `supabase/` out of the deployment.
+
+Before deploying:
+1. Apply the portal migration to the production Supabase project.
+2. Set these environment variables in the Vercel project (Production, and Preview if used):
+   - `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`
+   - `PORTAL_ADMIN_EMAIL`, `PORTAL_ADMIN_PASSWORD`, and optionally `PORTAL_ADMIN_USERNAME`, `PORTAL_ADMIN_DISPLAY_NAME`, `PORTAL_ADMIN_DESIGNATION`, `PORTAL_ADMIN_DEPARTMENT`
+   - `PORTAL_BOOTSTRAP_CLASS_CODE` and class options if a first class code is wanted
+   - `PORTAL_OTP_WEBHOOK_URL` and optional `PORTAL_OTP_WEBHOOK_TOKEN`
+   - `APP_BASE_URL=https://college-communication-navigation-an.vercel.app`
+3. Ensure Vercel provides `NODE_ENV=production` (it does by default), so cookies are `Secure` and local OTP echo is disabled.
+4. Deploy with the Vercel CLI (`vercel --prod`) or by connecting the Git repository to the Vercel project.
+
+After deployment, verify:
+- `GET https://college-communication-navigation-an.vercel.app/api/health` returns `ok: true` with `supabase.adminConfigured: true`.
+- Visiting a protected page while signed out redirects to the unified sign-in page.
+- Staff sign-in and first-year activation work with the production OTP webhook.
+
+The legacy `public/` pages are not served by this deployment. The legacy `/api/*` routes remain mounted but need their own Supabase Auth configuration if used.

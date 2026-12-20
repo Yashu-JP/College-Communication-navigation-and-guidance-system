@@ -172,19 +172,17 @@
       return;
     }
     var noteInput = $('apply-note-input');
-    reqs.push({
-      id: 'req-' + Date.now().toString(36) + '-' + U.randomHex(3),
-      userId: user.id,
-      name: user.fullName,
-      usn: user.studentId,
-      note: noteInput ? U.cleanText(noteInput.value, 160) : '',
-      status: 'pending',
-      createdAt: Date.now()
-    });
-    club.requests = reqs;
-    DBIT.data.save('clubs', clubs);
+    var note = noteInput ? U.cleanText(noteInput.value, 160) : '';
+    try {
+      await DBIT.api.joinClub(selectedClubId, note);
+    } catch (err) {
+      if (statusEl) statusEl.textContent = err.message || 'Could not send join request.';
+      U.toast(err.message || 'Could not send join request.', 'error');
+      return;
+    }
     if (noteInput) noteInput.value = '';
-    statusEl.textContent = 'Pending approval for ' + club.name + '.';
+    renderClubs();
+    openClubProfile(selectedClubId, false);
     U.toast('Join request sent — the club leader will review it.', 'success');
   };
 

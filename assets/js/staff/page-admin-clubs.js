@@ -53,8 +53,8 @@
     });
   }
 
-  /* Resize and center-crop any chosen picture into a small square JPEG so the
-     demo's localStorage stays light and the directory loads fast. */
+  /* Resize and center-crop any chosen picture into a small square JPEG so
+     photos stay light and the directory loads fast. */
   function readLeaderPhoto(file, done) {
     if (!file) { done(''); return; }
     if (!/^image\/(png|jpeg|webp)$/i.test(file.type || '')) {
@@ -246,20 +246,18 @@
       try { form.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (err) { /* ignore */ }
     }
 
-    function setRequestStatus(clubId, reqId, status) {
-      var clubs = DBIT.data.list('clubs');
-      var club = H.findById(clubs, clubId);
-      if (!club) return;
-      var req = H.findById(Array.isArray(club.requests) ? club.requests : [], reqId);
-      if (!req) return;
-      req.status = status;
-      req.decidedAt = Date.now();
-      DBIT.data.save('clubs', clubs);
+    async function setRequestStatus(clubId, reqId, status) {
+      try {
+        await DBIT.api.decideClubRequest(clubId, reqId, status);
+      } catch (err) {
+        U.toast(err.message || 'Could not update join request.', 'error');
+        return;
+      }
       renderAll();
       U.toast(status === 'approved' ? 'Request approved — welcome them in.' : 'Request declined.', 'success');
     }
 
-    listEl.addEventListener('click', function (ev) {
+    listEl.addEventListener('click', async function (ev) {
       var btn = ev.target && ev.target.closest ? ev.target.closest('[data-action]') : null;
       if (!btn) return;
       var action = btn.getAttribute('data-action');
@@ -271,7 +269,12 @@
       }
       if (action === 'delete-club') {
         if (!window.confirm('Delete this club and its join requests?')) return;
-        DBIT.data.remove('clubs', id);
+        try {
+          await DBIT.api.remove('clubs', id);
+        } catch (err) {
+          U.toast(err.message || 'Could not delete club.', 'error');
+          return;
+        }
         if (editingClubId === id) resetClubForm();
         renderAll();
         U.toast('Club removed from the directory.', 'success');
@@ -370,40 +373,34 @@
 
       var clubs = DBIT.data.list('clubs');
       var existing = editingClubId ? H.findById(clubs, editingClubId) : null;
-      if (existing) {
-        existing.name = name;
-        existing.handle = '@' + handleRaw;
-        existing.cat = cat === 'cultural' ? 'cultural' : 'technical';
-        existing.does = does;
-        existing.specialty = specialty;
-        existing.role = role;
-        existing.members = members;
-        existing.updatedAt = Date.now();
-        existing.updatedBy = sesh.user.displayName;
-        DBIT.data.save('clubs', clubs);
-        resetClubForm();
-        renderAll();
-        U.toast('Club changes saved.', 'success');
-        return;
-      }
-
-      DBIT.data.add('clubs', {
-        id: 'club-' + Date.now().toString(36) + '-' + U.randomHex(3),
+      var payload = {
         name: name,
         handle: '@' + handleRaw,
         cat: cat === 'cultural' ? 'cultural' : 'technical',
         does: does,
         specialty: specialty,
         role: role,
-        members: members,
-        requests: [],
-        createdAt: Date.now(),
-        createdBy: sesh.user.displayName
-      });
+        members: members
+      };
+      if (window.publishAdminClub._busy) return;
+      window.publishAdminClub._busy = true;
+      try {
+        if (existing) {
+          await DBIT.api.update('clubs', existing.id, payload);
+        } else {
+          payload.id = 'club-' + Date.now().toString(36) + '-' + U.randomHex(3);
+          await DBIT.api.create('clubs', payload);
+        }
+      } catch (err) {
+        U.toast(err.message || 'Could not save club.', 'error');
+        return;
+      } finally {
+        window.publishAdminClub._busy = false;
+      }
 
       resetClubForm();
       renderAll();
-      U.toast('Club added to the directory.', 'success');
+      U.toast(existing ? 'Club changes saved.' : 'Club added to the directory.', 'success');
     };
 
     renderAll();

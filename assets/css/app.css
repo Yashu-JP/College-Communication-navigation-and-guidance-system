@@ -704,7 +704,7 @@ main a.rounded-md:hover {
   pointer-events: none;
 }
 
-.dbit-demo-box {
+.dbit-dev-otp-box {
   border: 1px dashed #D9BFB5;
   background: rgba(250, 246, 241, 0.85);
   border-radius: 16px;

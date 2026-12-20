@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "rewrites": [
+    { "source": "/(.*)", "destination": "/api" }
+  ],
+  "functions": {
+    "api/index.js": {
+      "includeFiles": "{index.html,assets/**,student-login/**,admin-login/**,student-home/**,clubs-directory/**,faculty-directory/**,live-recordings/**,noticeboard/**,campus-map/**,admin-panel/**,admin-clubs/**,admin-chat/**,admin-recordings/**,admin-notices/**,admin-map/**}"
+    }
+  }
+}

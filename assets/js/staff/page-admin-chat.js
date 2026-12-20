@@ -125,6 +125,7 @@
 
   window.sendTeacherReply = async function (e) {
     e.preventDefault();
+    if (window.sendTeacherReply._busy) return;
     var sesh = DBIT.getSession();
     if (!sesh || sesh.user.role !== 'staff') { U.toast('Staff sign-in required.', 'error'); return; }
     var thread = findThread(activeThreadKey);
@@ -133,18 +134,20 @@
     var text = input ? U.cleanText(input.value, 1000) : '';
     if (!text) { if (input) input.focus(); return; }
 
-    DBIT.data.add('messages', {
-      id: 'msg-' + Date.now().toString(36) + '-' + U.randomHex(4),
-      facultyId: thread.facultyId,
-      facultyUsername: thread.facultyUsername,
-      studentId: thread.studentId,
-      studentName: thread.studentName,
-      studentTempId: thread.studentTempId,
-      from: 'faculty',
-      by: sesh.user.displayName,
-      text: text,
-      createdAt: Date.now()
-    });
+    window.sendTeacherReply._busy = true;
+    try {
+      await DBIT.api.create('messages', {
+        id: 'msg-' + Date.now().toString(36) + '-' + U.randomHex(4),
+        facultyId: thread.facultyId,
+        studentId: thread.studentId,
+        text: text
+      });
+    } catch (err) {
+      U.toast(err.message || 'Could not send reply.', 'error');
+      return;
+    } finally {
+      window.sendTeacherReply._busy = false;
+    }
     input.value = '';
     refresh(false);
     var box = $('teacher-chat-messages');

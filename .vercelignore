@@ -1,15 +1,11 @@
-# Deploy only the standalone static portal at the repository root.
-# Keep local secrets, the Express/Supabase backend and the legacy public/ copy
-# out of the Vercel deployment.
+# Local secrets and tooling
 .env
 .env.*
 .git
 .gitignore
 node_modules
 Backend
-package.json
-package-lock.json
+
+# Not needed by the deployed root portal
 public/
-scripts/
-src/
 supabase/

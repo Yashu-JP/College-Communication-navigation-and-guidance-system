@@ -117,19 +117,13 @@
     } catch (err) { /* ignore */ }
   }
 
-  function warnIfStorageBlocked() {
-    if (DBIT.storageOk === false) {
-      showMsg($('login-notice'), 'This browser is blocking local storage. Accounts will not persist between pages — allow site storage or open the app in a normal window.', 'error');
-    }
-  }
-
   /* ====================================================================== */
   /* Student login page                                                     */
   /* ====================================================================== */
 
-  function initStudentPage() {
+  function initStudentPage(initialPending) {
     var next = getNextParam();
-    var state = { tab: 'signin', step: 1, pending: null, success: false, resendTimer: null, resendLeft: 0 };
+    var state = { tab: 'signin', step: 1, pending: initialPending || null, success: false, resendTimer: null, resendLeft: 0 };
 
     var tabs = $('auth-tabs');
     var tabSignin = $('tab-signin');
@@ -141,9 +135,6 @@
     var successPanel = $('activate-success');
     var stepBars = [$('step-bar-1'), $('step-bar-2'), $('step-bar-3')];
     var stepLabel = $('activation-step-label');
-
-    // Fresh activation every time the page is opened (avoids stale OTP state).
-    DBIT.cancelActivation();
 
     /* ---- Tabs & panels ---- */
     function styleTab(btn, active) {
@@ -199,30 +190,6 @@
       opt.textContent = 'Section ' + s;
       sectionSelect.appendChild(opt);
     });
-
-    /* ---- Demo helpers ---- */
-    if (CFG.demoMode && CFG.demo && CFG.demo.student) {
-      var demoBox = $('demo-student-box');
-      showFlex(demoBox);
-      $('demo-student-creds').textContent = CFG.demo.student.fullName + ' · ' + CFG.demo.student.studentId + ' · ' + CFG.demo.student.password;
-      $('demo-fill-btn').addEventListener('click', function () {
-        hideRecovery();
-        showTab('signin');
-        $('signin-identifier').value = CFG.demo.student.studentId;
-        $('signin-password').value = CFG.demo.student.password;
-        hideMsg($('signin-msg'));
-        focusLater($('signin-submit'));
-      });
-    }
-
-    var classHint = DBIT.demoClassHint();
-    if (CFG.demoMode && classHint) {
-      var hintEl = $('demo-class-hint');
-      hintEl.textContent = 'Demo class code filled in: ' + classHint.code + ' (replace it with your class code when you have one).';
-      hintEl.classList.remove('hidden');
-      var classInput = $('activate-class-code');
-      if (!classInput.value) classInput.value = classHint.code;
-    }
 
     /* ---- Activation wizard ---- */
     function stopResendTimer() {
@@ -308,7 +275,39 @@
       box.appendChild(title);
       box.appendChild(meta);
       box.appendChild(cls);
+      if (pending.email) {
+        var emailLine = document.createElement('p');
+        emailLine.className = 'font-body text-label-sm text-on-surface-variant pt-gutter-xs break-words';
+        emailLine.textContent = (pending.step === 'otp' ? 'Code sent to: ' : 'Verification email: ') + pending.email;
+        box.appendChild(emailLine);
+      }
     }
+
+    function resumePendingActivation() {
+      if (!state.pending) return;
+      showTab('activate');
+      renderPendingSummary(state.pending);
+      $('activate-password').value = '';
+      $('activate-confirm').value = '';
+      $('activate-otp').value = '';
+      hideFlex($('dev-otp-box'));
+      if (state.pending.step === 'otp') {
+        var email = state.pending.email || 'your email';
+        var expired = state.pending.otpExpiresAt && state.pending.otpExpiresAt <= Date.now();
+        showMsg(
+          $('activate-step3-msg'),
+          expired ? 'Your code has expired. Tap "Resend code" to get a new one.'
+            : 'Enter the 6-digit code sent to ' + email + '.',
+          expired ? 'error' : 'info'
+        );
+        setActivateStep(3);
+      } else {
+        hideMsg($('activate-step2-msg'));
+        setActivateStep(2);
+      }
+    }
+
+    resumePendingActivation();
 
     $('activate-step1').addEventListener('submit', async function (event) {
       event.preventDefault();
@@ -318,14 +317,15 @@
         classCode: $('activate-class-code').value,
         fullName: $('activate-full-name').value,
         branch: $('activate-branch').value,
-        section: $('activate-section').value
+        section: $('activate-section').value,
+        email: $('activate-email') ? $('activate-email').value : ''
       };
       DBIT.utils.setBusy(btn, true, 'Checking…');
       try {
         var res = await DBIT.beginActivation(payload);
         if (!res.ok) {
           showMsg($('activate-step1-msg'), res.error, 'error');
-          var fieldMap = { classCode: 'activate-class-code', fullName: 'activate-full-name', branch: 'activate-branch', section: 'activate-section' };
+          var fieldMap = { classCode: 'activate-class-code', fullName: 'activate-full-name', branch: 'activate-branch', section: 'activate-section', email: 'activate-email' };
           focusLater($(fieldMap[res.field] || 'activate-class-code'));
           return;
         }
@@ -342,8 +342,8 @@
       }
     });
 
-    $('activate-step2-back').addEventListener('click', function () {
-      DBIT.cancelActivation();
+    $('activate-step2-back').addEventListener('click', async function () {
+      await DBIT.cancelActivation();
       state.pending = null;
       hideMsg($('activate-step2-msg'));
       setActivateStep(1);
@@ -368,12 +368,13 @@
         state.pending = res.pending;
         $('activate-otp').value = '';
         hideMsg($('activate-step3-msg'));
-        if (res.demoCode) {
-          $('demo-otp-code').textContent = res.demoCode;
-          showFlex($('demo-otp-box'));
+        if (res.devCode) {
+          $('dev-otp-code').textContent = res.devCode;
+          showFlex($('dev-otp-box'));
         } else {
-          hideFlex($('demo-otp-box'));
-          showMsg($('activate-step3-msg'), 'We sent a 6-digit code to your registered contact. Enter it below.', 'info');
+          hideFlex($('dev-otp-box'));
+          var sentTo = res.pending && res.pending.email ? res.pending.email : 'your email';
+          showMsg($('activate-step3-msg'), 'We sent a 6-digit code to ' + sentTo + '. Enter it below.', 'info');
         }
         setActivateStep(3);
         startResendCooldown((CFG.otp && CFG.otp.resendCooldownSeconds) || 20);
@@ -389,15 +390,15 @@
       if (btn.disabled) return;
       if (btn.dataset.restart === '1') {
         stopResendTimer();
-        DBIT.cancelActivation();
+        await DBIT.cancelActivation();
         state.pending = null;
         state.success = false;
         delete btn.dataset.restart;
         btn.textContent = 'Resend code';
-        hideFlex($('demo-otp-box'));
+        $('activate-step3-submit').disabled = false;
+        hideFlex($('dev-otp-box'));
         hideMsg($('activate-step3-msg'));
         hideMsg($('activate-step2-msg'));
-        $('activate-class-code').value = (CFG.demoMode && DBIT.demoClassHint()) ? DBIT.demoClassHint().code : $('activate-class-code').value;
         setActivateStep(1);
         return;
       }
@@ -414,9 +415,11 @@
         }
         state.pending = res.pending;
         $('activate-otp').value = '';
-        if (res.demoCode) {
-          $('demo-otp-code').textContent = res.demoCode;
-          showFlex($('demo-otp-box'));
+        if (res.devCode) {
+          $('dev-otp-code').textContent = res.devCode;
+          showFlex($('dev-otp-box'));
+        } else {
+          hideFlex($('dev-otp-box'));
         }
         showMsg($('activate-step3-msg'), 'A new code has been generated. Enter it above.', 'success');
         startResendCooldown((CFG.otp && CFG.otp.resendCooldownSeconds) || 20);
@@ -428,17 +431,24 @@
       }
     });
 
-    $('activate-step3-back').addEventListener('click', function () {
+    $('activate-step3-back').addEventListener('click', async function () {
       stopResendTimer();
-      var res = DBIT.restartPasswordStep();
-      if (!res.ok) {
-        showMsg($('activate-step3-msg'), res.error, 'error');
+      var res;
+      try {
+        res = await DBIT.restartPasswordStep();
+      } catch (err) {
+        showMsg($('activate-step3-msg'), err.message || 'Could not restart activation.', 'error');
+        return;
+      }
+      if (!res || !res.ok) {
+        showMsg($('activate-step3-msg'), (res && res.error) || 'Could not restart activation.', 'error');
         return;
       }
       state.pending = res.pending;
       $('activate-password').value = '';
       $('activate-confirm').value = '';
-      hideFlex($('demo-otp-box'));
+      $('activate-step3-submit').disabled = false;
+      hideFlex($('dev-otp-box'));
       hideMsg($('activate-step3-msg'));
       hideMsg($('activate-step2-msg'));
       setActivateStep(2);
@@ -466,7 +476,7 @@
         stopResendTimer();
         state.success = true;
         state.pending = null;
-        hideFlex($('demo-otp-box'));
+        hideFlex($('dev-otp-box'));
         $('success-who').textContent = res.user.fullName + ' · 1st Semester · ' +
           DBIT.labels.branchShort(res.user.branch) + ' · ' + DBIT.labels.sectionText(res.user.section);
         $('success-temp-id').textContent = res.user.studentId;
@@ -516,7 +526,7 @@
           return;
         }
         if (res.user.role !== 'student') {
-          DBIT.signOut();
+          await DBIT.signOut();
           var staffHint = $('role-tab-staff')
             ? 'Switch to the “Faculty / Admin” tab above to sign in.'
             : 'Use the “Faculty or admin? Sign in here” link below.';
@@ -598,17 +608,6 @@
 
   function initStaffPage() {
     var next = getNextParam();
-    if (CFG.demoMode && CFG.demo && CFG.demo.staff) {
-      var box = $('demo-staff-box');
-      showFlex(box);
-      $('demo-staff-creds').textContent = CFG.demo.staff.email + ' · ' + CFG.demo.staff.password;
-      $('demo-staff-fill-btn').addEventListener('click', function () {
-        $('staff-email').value = CFG.demo.staff.email;
-        $('staff-password').value = CFG.demo.staff.password;
-        hideMsg($('staff-signin-msg'));
-        focusLater($('staff-signin-submit'));
-      });
-    }
 
     $('staff-signin-form').addEventListener('submit', async function (event) {
       event.preventDefault();
@@ -636,7 +635,7 @@
         }
         if (res.user.role !== 'staff') {
           // A student account should use the student portal, never staff pages.
-          DBIT.signOut();
+          await DBIT.signOut();
           var studentHint = $('role-tab-student')
             ? 'Switch to the “Student” tab above to sign in.'
             : 'Please use the student sign-in instead.';
@@ -674,17 +673,22 @@
       return;
     }
 
-    warnIfStorageBlocked();
-
     var page = document.body.getAttribute('data-page') || '';
     var hasStudentForm = !!$('signin-form');
     var hasStaffForm = !!$('staff-signin-form');
+    var pendingActivation = null;
+    if (hasStudentForm) {
+      try {
+        var actRes = await DBIT.loadActivation();
+        if (actRes && actRes.ok && actRes.pending) pendingActivation = actRes.pending;
+      } catch (err) { /* start fresh if activation resume is unavailable */ }
+    }
     if (page === 'unified-login' || (hasStudentForm && hasStaffForm)) {
       // Both portals share one entry page but keep completely separate forms.
-      if (hasStudentForm) initStudentPage();
+      if (hasStudentForm) initStudentPage(pendingActivation);
       if (hasStaffForm) initStaffPage();
     } else if (page === 'student-login' || hasStudentForm) {
-      initStudentPage();
+      initStudentPage(pendingActivation);
     } else if (page === 'admin-login' || hasStaffForm) {
       initStaffPage();
     }

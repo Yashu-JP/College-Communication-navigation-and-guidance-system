@@ -119,14 +119,25 @@
       linkedin: normalizeLink($('fac-linkedin-input') ? $('fac-linkedin-input').value : ''),
       github: normalizeLink($('fac-github-input') ? $('fac-github-input').value : ''),
       social: normalizeLink($('fac-social-input') ? $('fac-social-input').value : ''),
-      resumeName: resumeName,
-      updatedAt: Date.now()
+      resumeName: resumeName
     };
-    if (existing) DBIT.data.update('faculty', existing.id, rec);
-    else DBIT.data.add('faculty', rec);
+    if (window.saveFacultyProfile._busy) return;
+    window.saveFacultyProfile._busy = true;
+    var saved;
+    try {
+      saved = existing
+        ? await DBIT.api.update('faculty', existing.id, rec)
+        : await DBIT.api.create('faculty', rec);
+    } catch (err) {
+      if (status) status.textContent = err.message || 'Could not save the portfolio.';
+      U.toast(err.message || 'Could not save the portfolio.', 'error');
+      return;
+    } finally {
+      window.saveFacultyProfile._busy = false;
+    }
 
     e.target.reset();
-    fillPortfolioForm(rec);
+    fillPortfolioForm(saved);
     renderPortfolioList();
     U.toast('Portfolio saved and published to students.', 'success');
   };
@@ -205,7 +216,7 @@
         : 'bg-surface-container-high text-on-surface-variant';
       var extra = [];
       if (s.classCode) extra.push('Class ' + s.classCode);
-      if (s.seeded) extra.push('Built-in demo account');
+      if (s.seeded) extra.push('Built-in account');
       if (s.resetExpiresAt && s.resetExpiresAt > Date.now()) extra.push('Reset code active until ' + U.formatDateTime(s.resetExpiresAt));
       return '<article class="rounded-DEFAULT bg-surface-container-low border border-outline-variant p-gutter-md flex flex-col gap-gutter-sm">' +
         '<div class="flex items-start justify-between gap-gutter-sm">' +
@@ -257,13 +268,18 @@
     renderPortfolioList();
     var savedList = $('faculty-saved-list');
     if (savedList) {
-      savedList.addEventListener('click', function (ev) {
+      savedList.addEventListener('click', async function (ev) {
         var btn = ev.target && ev.target.closest ? ev.target.closest('[data-action="delete-faculty"]') : null;
         if (!btn) return;
         var rec = H.findById(DBIT.data.list('faculty'), btn.getAttribute('data-id'));
         if (!rec) return;
         if (!window.confirm('Delete the portfolio for ' + rec.name + '?')) return;
-        DBIT.data.remove('faculty', rec.id);
+        try {
+          await DBIT.api.remove('faculty', rec.id);
+        } catch (err) {
+          U.toast(err.message || 'Could not delete portfolio.', 'error');
+          return;
+        }
         if (rec.ownerId === currentUser.id) fillPortfolioForm(null);
         renderPortfolioList();
         U.toast('Portfolio deleted.', 'success');

@@ -39,6 +39,12 @@ function createSupabaseServerClient(req, res) {
   const { url, publishableKey } = getSupabaseEnv();
 
   return createServerClient(url, publishableKey, {
+    cookieOptions: {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: process.env.NODE_ENV === 'production',
+      path: '/',
+    },
     cookies: {
       getAll() {
         return parseCookieHeader(req.headers.cookie ?? '');

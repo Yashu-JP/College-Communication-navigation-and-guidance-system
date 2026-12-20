@@ -92,7 +92,7 @@ async function verifyAdminApprovalCode(rawCode, userEmail) {
   const submitted = String(rawCode || '').trim().toUpperCase();
   if (!submitted) return { ok: false, reason: 'Admin approval ID is required.' };
 
-  const requiredPrefix = (process.env.ADMIN_APPROVAL_PREFIX || '').trim().toUpperCase();
+  const requiredPrefix = (process.env.ADMIN_APPROVAL_PREFIX || 'FCDBIT').trim().toUpperCase();
   if (requiredPrefix) {
     const prefixRegex = new RegExp(`^${requiredPrefix}\\d+$`);
     if (!prefixRegex.test(submitted)) {

@@ -527,62 +527,141 @@ async function deliverPortalOtp(payload) {
 
 let bootstrapPromise = null;
 
+/*
+ * Creates or synchronises the master staff account. The account is a real
+ * portal_accounts row with a salted scrypt password hash. Credentials come
+ * from server-only configuration, never from browser code or the database.
+ */
+async function upsertPortalStaffAccount(admin, options) {
+  const opts = options || {};
+  const email = String(opts.email || '').trim().toLowerCase();
+  const password = String(opts.password || '');
+
+  if (!email && !password) return { ok: false, skipped: true, reason: 'missing' };
+  if (!email) return { ok: false, error: 'PORTAL_ADMIN_EMAIL is required.' };
+  if (!password) return { ok: false, error: 'PORTAL_ADMIN_PASSWORD is required.' };
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return { ok: false, error: 'PORTAL_ADMIN_EMAIL is not a valid email address.' };
+  }
+  const pwErr = validatePassword(password);
+  if (pwErr) return { ok: false, error: `PORTAL_ADMIN_PASSWORD rejected: ${pwErr}` };
+
+  const displayName = cleanText(opts.displayName || 'Faculty Coordinator', 80) || 'Faculty Coordinator';
+  const designation = cleanText(opts.designation || 'Faculty Coordinator', 80) || 'Faculty Coordinator';
+  const department = cleanText(opts.department || 'First Year', 80) || 'First Year';
+  const rawUser = String(opts.username || email.split('@')[0] || 'faculty')
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9_.-]/g, '');
+  const requestedUsername = rawUser || 'faculty';
+
+  const { data: existing, error: findErr } = await admin
+    .from('portal_accounts')
+    .select('*')
+    .eq('email', email)
+    .maybeSingle();
+  if (findErr) throw findErr;
+
+  if (existing) {
+    if (existing.role !== 'staff') {
+      return {
+        ok: false,
+        error: `An account with email ${email} already exists with role ${existing.role}; refusing to overwrite it.`,
+      };
+    }
+
+    const passwordMatches = await verifyPassword(password, existing.password_hash, existing.password_salt);
+    const patch = {};
+    if (!passwordMatches) {
+      const pw = await hashPassword(password);
+      patch.password_hash = pw.hash;
+      patch.password_salt = pw.salt;
+      patch.failed_attempts = 0;
+      patch.lockouts = 0;
+      patch.locked_until = null;
+    }
+    if (existing.status !== 'active') patch.status = 'active';
+    if (existing.display_name !== displayName) patch.display_name = displayName;
+    if (existing.full_name !== displayName) patch.full_name = displayName;
+    if (existing.designation !== designation) patch.designation = designation;
+    if (existing.department !== department) patch.department = department;
+
+    if (!Object.keys(patch).length) {
+      return { ok: true, action: 'unchanged', account: existing };
+    }
+
+    const { data: updated, error: updateErr } = await admin
+      .from('portal_accounts')
+      .update(patch)
+      .eq('id', existing.id)
+      .select('*')
+      .single();
+    if (updateErr) throw updateErr;
+    return {
+      ok: true,
+      action: passwordMatches ? 'updated' : 'password-reset',
+      account: updated,
+    };
+  }
+
+  let username = requestedUsername;
+  for (let attempt = 0; attempt < 20; attempt += 1) {
+    const { data: clash, error: clashErr } = await admin
+      .from('portal_accounts')
+      .select('id')
+      .eq('username', username)
+      .maybeSingle();
+    if (clashErr) throw clashErr;
+    if (!clash) break;
+    username = `${requestedUsername}${attempt + 2}`;
+  }
+
+  const pw = await hashPassword(password);
+  const now = new Date().toISOString();
+  const { data: created, error: insertErr } = await admin
+    .from('portal_accounts')
+    .insert({
+      id: `staff-${Date.now().toString(36)}-${crypto.randomBytes(3).toString('hex')}`,
+      role: 'staff',
+      email,
+      username,
+      full_name: displayName,
+      display_name: displayName,
+      designation,
+      department,
+      status: 'active',
+      password_hash: pw.hash,
+      password_salt: pw.salt,
+      created_at: now,
+      activated_at: now,
+      last_login_at: now,
+      seeded: false,
+    })
+    .select('*')
+    .single();
+  if (insertErr) throw insertErr;
+  return { ok: true, action: 'created', account: created };
+}
+
 async function runPortalBootstrap(admin) {
-  const email = String(process.env.PORTAL_ADMIN_EMAIL || '').trim().toLowerCase();
+  const email = String(process.env.PORTAL_ADMIN_EMAIL || '').trim();
   const password = String(process.env.PORTAL_ADMIN_PASSWORD || '');
 
-  if (email && password) {
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      console.warn('[portal bootstrap] PORTAL_ADMIN_EMAIL is not a valid email; skipping staff setup.');
-    } else {
-      const pwErr = validatePassword(password);
-      if (pwErr) {
-        console.warn(`[portal bootstrap] PORTAL_ADMIN_PASSWORD rejected: ${pwErr}`);
-      } else {
-        const { data: existing } = await admin
-          .from('portal_accounts')
-          .select('id')
-          .eq('email', email)
-          .maybeSingle();
-        if (!existing) {
-          const rawUser = String(process.env.PORTAL_ADMIN_USERNAME || email.split('@')[0] || 'faculty')
-            .trim()
-            .toLowerCase()
-            .replace(/[^a-z0-9_.-]/g, '');
-          let username = rawUser || 'faculty';
-          for (let attempt = 0; attempt < 20; attempt += 1) {
-            const { data: clash } = await admin
-              .from('portal_accounts')
-              .select('id')
-              .eq('username', username)
-              .maybeSingle();
-            if (!clash) break;
-            username = `${rawUser || 'faculty'}${attempt + 2}`;
-          }
-          const pw = await hashPassword(password);
-          const now = new Date().toISOString();
-          const displayName = cleanText(process.env.PORTAL_ADMIN_DISPLAY_NAME || 'Faculty Coordinator', 80) || 'Faculty Coordinator';
-          const { error } = await admin.from('portal_accounts').insert({
-            id: `staff-${Date.now().toString(36)}-${crypto.randomBytes(3).toString('hex')}`,
-            role: 'staff',
-            email,
-            username,
-            full_name: displayName,
-            display_name: displayName,
-            designation: cleanText(process.env.PORTAL_ADMIN_DESIGNATION || 'Faculty Coordinator', 80) || 'Faculty Coordinator',
-            department: cleanText(process.env.PORTAL_ADMIN_DEPARTMENT || 'First Year', 80) || 'First Year',
-            status: 'active',
-            password_hash: pw.hash,
-            password_salt: pw.salt,
-            created_at: now,
-            activated_at: now,
-            last_login_at: now,
-            seeded: false,
-          });
-          if (error) console.error('[portal bootstrap] staff setup failed:', error.message);
-          else console.log(`[portal bootstrap] created staff account ${username} <${email}>`);
-        }
-      }
+  if (email || password) {
+    const result = await upsertPortalStaffAccount(admin, {
+      email,
+      password,
+      username: process.env.PORTAL_ADMIN_USERNAME,
+      displayName: process.env.PORTAL_ADMIN_DISPLAY_NAME,
+      designation: process.env.PORTAL_ADMIN_DESIGNATION,
+      department: process.env.PORTAL_ADMIN_DEPARTMENT,
+    });
+    if (!result.ok) {
+      console.warn(`[portal bootstrap] ${result.error || 'staff setup skipped.'}`);
+    } else if (result.action !== 'unchanged') {
+      console.log(
+        `[portal bootstrap] staff account ${result.action}: ${result.account.username} <${result.account.email}>`
+      );
     }
   }
 
@@ -822,6 +901,7 @@ module.exports = {
   requirePortalStaffPage,
   deliverPortalOtp,
   ensurePortalBootstrap,
+  upsertPortalStaffAccount,
   findAccountForIdentifier,
   findDuplicateStudent,
   findStudentByEmail,

@@ -5,7 +5,8 @@
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",
-    "dev": "node src/server.js"
+    "dev": "node src/server.js",
+    "seed:staff": "node scripts/seed-staff.js"
   },
   "dependencies": {
     "@supabase/ssr": "^0.9.0",

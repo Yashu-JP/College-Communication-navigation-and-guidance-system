@@ -8,4 +8,5 @@ Backend
 
 # Not needed by the deployed root portal
 public/
+scripts/
 supabase/

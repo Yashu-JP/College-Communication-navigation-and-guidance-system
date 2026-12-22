@@ -102,7 +102,7 @@ SUPABASE_URL=https://<your-project-ref>.supabase.co
 SUPABASE_PUBLISHABLE_KEY=<publishable-anon-key>
 SUPABASE_SECRET_KEY=<service-role-secret-key>
 
-# Optional first-run staff account (created once if the email does not exist)
+# Master faculty/admin staff account (created or synchronised server-side)
 PORTAL_ADMIN_EMAIL=<staff-email>
 PORTAL_ADMIN_PASSWORD=<strong-password-with-a-letter-and-number>
 PORTAL_ADMIN_USERNAME=faculty
@@ -126,6 +126,23 @@ npm start
 Open **http://localhost:3000**. Check `http://localhost:3000/api/health` to confirm Supabase connectivity and server credentials.
 
 `npm run dev` runs the same command. There is no separate static demo server.
+
+### Master faculty/admin account
+
+Faculty and admin share one real staff account stored in `portal_accounts` with a salted scrypt password hash. Configure it with server-only environment variables:
+
+```dotenv
+PORTAL_ADMIN_EMAIL=admin@dbit.edu.in
+PORTAL_ADMIN_PASSWORD=<strong-password-with-a-letter-and-number>
+PORTAL_ADMIN_USERNAME=admin
+PORTAL_ADMIN_DISPLAY_NAME=Portal Administrator
+PORTAL_ADMIN_DESIGNATION=Administrator
+PORTAL_ADMIN_DEPARTMENT=Administration
+```
+
+- On the first `/api/portal/*` request the server creates the staff account if it does not exist, or updates its password/status/display fields when the environment values change. This makes the env-defined account the authoritative master login and lets you recover access by updating `PORTAL_ADMIN_PASSWORD` and redeploying.
+- To create or update it immediately without waiting for a request, run `npm run seed:staff` (reads the same env vars, or pass `-- --email ... --password ...`).
+- Never commit real credentials to the repository. In production set them in Vercel's server environment variables (or run `seed:staff` locally against the production Supabase project so the account row exists in the database).
 
 ---
 
@@ -176,7 +193,7 @@ Current limitations:
 - Email delivery is delegated to the configured webhook; the repository does not bundle an SMTP provider.
 - File uploads are metadata-only for resumes and recordings; club leader photos are compressed in the browser and stored as data URLs in the item JSON. Profile photo upload is not implemented.
 - All staff accounts share staff-management capabilities; there is no separate super-admin role.
-- The bootstrap staff account is created only once. Changing `PORTAL_ADMIN_PASSWORD` later does not overwrite an existing account, and there is no staff password-reset UI.
+- The master staff account is driven by `PORTAL_ADMIN_EMAIL` / `PORTAL_ADMIN_PASSWORD`; if those env vars are not set, existing staff accounts remain usable but no new staff account is created automatically. Changing the password in the environment updates the matching staff account (and clears its lockout), and there is no in-app staff password-reset UI.
 - The legacy `/api/*` routes under `src/routes/` use a separate Supabase Auth flow and are not part of the root portal sign-in. They remain mounted for backward compatibility.
 
 ---
@@ -210,12 +227,13 @@ Before deploying:
 1. Apply the portal migration to the production Supabase project.
 2. Set these environment variables in the Vercel project (Production, and Preview if used):
    - `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`
-   - `PORTAL_ADMIN_EMAIL`, `PORTAL_ADMIN_PASSWORD`, and optionally `PORTAL_ADMIN_USERNAME`, `PORTAL_ADMIN_DISPLAY_NAME`, `PORTAL_ADMIN_DESIGNATION`, `PORTAL_ADMIN_DEPARTMENT`
+   - `PORTAL_ADMIN_EMAIL`, `PORTAL_ADMIN_PASSWORD`, and optionally `PORTAL_ADMIN_USERNAME`, `PORTAL_ADMIN_DISPLAY_NAME`, `PORTAL_ADMIN_DESIGNATION`, `PORTAL_ADMIN_DEPARTMENT` (the master faculty/admin account)
    - `PORTAL_BOOTSTRAP_CLASS_CODE` and class options if a first class code is wanted
    - `PORTAL_OTP_WEBHOOK_URL` and optional `PORTAL_OTP_WEBHOOK_TOKEN`
    - `APP_BASE_URL=https://college-communication-navigation-an.vercel.app`
 3. Ensure Vercel provides `NODE_ENV=production` (it does by default), so cookies are `Secure` and local OTP echo is disabled.
 4. Deploy with the Vercel CLI (`vercel --prod`) or by connecting the Git repository to the Vercel project.
+5. If you cannot set the `PORTAL_ADMIN_*` env vars in Vercel yet, run `npm run seed:staff` locally against the production Supabase project. The staff account is stored in Supabase, so the deployed portal can sign it in immediately.
 
 After deployment, verify:
 - `GET https://college-communication-navigation-an.vercel.app/api/health` returns `ok: true` with `supabase.adminConfigured: true`.
